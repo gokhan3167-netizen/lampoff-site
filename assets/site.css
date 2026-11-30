@@ -411,9 +411,6 @@ body.navopen .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:v
 .fcopy .ig{display:inline-flex;align-items:center;gap:7px;color:var(--soft);text-decoration:none}
 .fcopy .ig:hover{color:var(--ink)}
 .fcopy .ig svg{width:17px;height:17px}
-.fcopy .fr:has(.so){gap:8px}
-footer.ft .fcopy .ig.so{display:inline-flex;justify-content:center;align-items:center;width:36px;height:36px;padding:0;margin:0;border:1.5px solid currentColor;border-radius:50%;box-sizing:border-box;flex:none}
-footer.ft .fcopy .ig.so svg{width:18px;height:18px}
 .shot.tall{max-width:300px;margin-inline:auto;border-radius:22px;overflow:hidden;border:5px solid #23272D;box-shadow:0 0 0 1px #3A4048}
 .shot.tall img{width:100%;height:auto}
 /* 2D ↔ 3D kaydırıcı */
