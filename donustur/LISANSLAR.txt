@@ -63,4 +63,4 @@ Kaynak kodu:
   - LibreDWG: https://www.gnu.org/software/libredwg/ , https://github.com/LibreDWG/libredwg
   - libredwg-web (WebAssembly derlemesi ve sarmalayıcı, sürüm 0.8.8): https://github.com/mlightcad/libredwg-web , npm @mlightcad/libredwg-web@0.8.8
   - LampOff'un DXF yazıcısı ve işçi: kaynak/dwgdxf.mjs, kaynak/dwgworker.mjs
-Kaynak kodunu istemek için: lampoff.info@gmail.com
+Kaynak kodunu istemek için: info@lampofflighting.com
