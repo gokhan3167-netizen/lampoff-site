@@ -482,3 +482,8 @@ footer.ft .fso .ig.so:hover{color:var(--ink)}
 footer.ft .fso .ig.so svg{width:24px;height:24px}
 @media (max-width:1100px){footer.ft .wrap{grid-template-columns:1.3fr 1fr 1fr 1fr}footer.ft .fso{grid-column:1/-1}footer.ft .fso .sogrid{grid-template-columns:repeat(7,48px)}}
 @media (max-width:860px){footer.ft .wrap{grid-template-columns:1fr 1fr}footer.ft .fso .sogrid{grid-template-columns:repeat(4,48px)}}
+/* Studio bekleme listesi formu (Melis 3 Ara) */
+.haber{margin:36px 0 8px;padding:26px;border:1px solid var(--rule);border-radius:14px;background:#121519}
+.haber h2{margin:0 0 6px}.haber .yform{margin-top:16px}
+.yform select{font:inherit;font-size:15px;color:#eef1f4;background:#121519;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;outline:none}
+.yform select:focus{border-color:rgba(242,154,31,.6)}
