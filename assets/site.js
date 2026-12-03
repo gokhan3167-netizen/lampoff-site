@@ -7,7 +7,7 @@ function fake(){f.reset();Array.prototype.forEach.call(f.querySelectorAll('label
 f.addEventListener('submit',function(ev){ev.preventDefault();if(!f.reportValidity())return;
 ok.hidden=true;er.hidden=true;b.disabled=true;b.textContent=f.dataset.sending||'…';
 var d={};new FormData(f).forEach(function(v,k){d[k]=typeof v=='string'?v.trim():v});d._captcha='false';
-if(d._honey||Date.now()-t0<4000||String(d.yorum||'').split(/\s+/).length<2){fake();b.disabled=false;b.textContent=bt;return}
+if(d._honey||Date.now()-t0<4000||('yorum' in d&&String(d.yorum).split(/\s+/).length<2)){fake();b.disabled=false;b.textContent=bt;return}
 d.kontrol='lampoff-insan-'+Math.round((Date.now()-t0)/1000);
 fetch(f.action,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
 .then(function(r){return r.json().then(function(j){if(!r.ok||String(j.success)!=='true')throw 0})})
