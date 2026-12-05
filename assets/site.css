@@ -487,3 +487,10 @@ footer.ft .fso .ig.so svg{width:24px;height:24px}
 .haber h2{margin:0 0 6px}.haber .yform{margin-top:16px}
 .yform select{font:inherit;font-size:15px;color:#eef1f4;background:#121519;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;outline:none}
 .yform select:focus{border-color:rgba(242,154,31,.6)}
+/* Studio galerisi (Melis 5 Ara) */
+.stgh{margin:22px 0 10px;font:600 13px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--steel)}
+.stgal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stgal a{display:block;border-radius:10px;overflow:hidden;background:#121519}
+.stgal img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform .3s}
+.stgal a:hover img{transform:scale(1.03)}
+@media (max-width:700px){.stgal{grid-template-columns:repeat(2,1fr)}}
