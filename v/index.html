@@ -1,0 +1,115 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LampOff · Salt-okunur plan</title><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#16191D"><link rel="icon" href="../assets/favicon.png"><link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link href="../assets/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--stage:#16191D;--deck:#1E2227;--rule:#2C3138;--steel:#8A9099;--ink:#F2F2EE;--soft:#B9BEC6;--amber:#F29A1F;--cond:'Barlow Condensed','Arial Narrow',sans-serif;--body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--stage);color:var(--ink);font:15px/1.4 var(--body)}
+header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+header img{width:32px;height:32px;border-radius:7px}header .t{flex:1;min-width:180px}header h1{margin:0;font:600 20px/1.1 var(--cond);letter-spacing:.02em}
+header .m{color:var(--soft);font-size:13px}.ro{font:600 12px var(--cond);text-transform:uppercase;letter-spacing:.08em;color:var(--amber);border:1px solid var(--amber);border-radius:99px;padding:2px 9px;white-space:nowrap}
+nav{display:flex;gap:4px;padding:8px 14px;border-bottom:1px solid var(--rule);overflow-x:auto}
+nav button,.btn{background:var(--deck);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:7px 13px;font:600 15px var(--cond);letter-spacing:.03em;cursor:pointer;white-space:nowrap;text-decoration:none}
+nav button[aria-selected=true]{background:var(--amber);border-color:var(--amber);color:#16191D}
+nav .sp{flex:1}
+main{position:relative}#plan{display:block;width:100%;height:calc(100vh - 150px);height:calc(100dvh - 150px);touch-action:none;background:#101215;cursor:grab}
+#plan text{font-family:var(--cond);paint-order:stroke;stroke:#101215;stroke-width:.06px}
+.tbl{overflow:auto;padding:8px 14px 40px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 13px var(--cond);text-transform:uppercase;letter-spacing:.06em;color:var(--steel);position:sticky;top:0;background:var(--stage)}
+td.n{font:600 15px var(--cond);color:var(--amber)}.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid #0006}
+#vPatch td:nth-child(4){white-space:nowrap}.uh td{background:var(--deck);font:600 14px var(--cond);letter-spacing:.04em}
+.msg{max-width:520px;margin:60px auto;padding:0 20px;text-align:center;color:var(--soft)}.msg h2{font:600 24px var(--cond);color:var(--ink)}
+footer{padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);color:var(--steel);font-size:12px;border-top:1px solid var(--rule)}
+[hidden]{display:none!important}
+.zb{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}.zb button{width:40px;height:40px;font-size:20px;padding:0}
+</style></head><body>
+<header><img src="../assets/logo-96.png" alt="LampOff"><div class="t"><h1 id="ttl">LampOff</h1><div class="m" id="meta"></div></div><span class="ro" data-i="ro">Salt-okunur</span></header>
+<nav id="tabs" hidden><button data-tab="plan" aria-selected="true" data-i="plan">Plan</button><button data-tab="focus" data-i="focus">Focus listesi</button><button data-tab="patch" data-i="patch">Patch</button><span class="sp"></span><button id="dl" data-i="dl">.loff indir</button></nav>
+<main>
+<section id="vPlan" hidden><svg id="plan" xmlns="http://www.w3.org/2000/svg"></svg><div class="zb"><button class="btn" id="zi" aria-label="+">+</button><button class="btn" id="zo" aria-label="−">−</button><button class="btn" id="zf" aria-label="⤢">⤢</button></div></section>
+<section id="vFocus" class="tbl" hidden></section>
+<section id="vPatch" class="tbl" hidden></section>
+<div id="msg" class="msg"><h2 data-i="load">Plan açılıyor…</h2></div>
+</main>
+<footer><span data-i="foot">Plan linkin içinde taşınır, sunucuya gönderilmez. Paylaşıldığı anın kopyasıdır. 3D görünüm ve düzenleme LampOff uygulamasında.</span> · <a href="../" style="color:var(--amber)">lampofflighting.com</a></footer>
+<script>
+(()=>{"use strict";
+const EN=!/^tr/i.test(navigator.language||"");
+const T={ro:"Read-only",plan:"Plan",focus:"Focus list",patch:"Patch",dl:"Download .loff",load:"Opening plan…",
+foot:"The plan travels inside the link and is never sent to a server. It is a snapshot from when it was shared. 3D view and editing are in the LampOff app.",
+bad:"This link could not be opened",badT:"The link may be incomplete. Ask for it again, or open the .loff file in the LampOff app.",
+old:"Your browser is too old to open this link",oldT:"Update the browser (Chrome, Safari 16.4+, Firefox 113+) and try again.",
+none:"No plan in this link",noneT:"Shared LampOff plans open here.",
+ch:"Ch",type:"Type",pos:"Position",purp:"Purpose",gel:"Filter",gobo:"Gobo",note:"Note",uni:"Universe",addr:"Address",chn:"Ch count",mode:"Mode",model:"Fixture",
+fx:"fixtures",shared:"Shared",stage:"Stage",floor:"Floor",nouni:"Not patched"};
+const TR={ch:"Ch",type:"Tip",pos:"Yer",purp:"Amaç",gel:"Filtre",gobo:"Gobo",note:"Not",uni:"Universe",addr:"Adres",chn:"Ch sayısı",mode:"Mod",model:"Fixture",
+bad:"Bu link açılamadı",badT:"Link eksik kopyalanmış olabilir. Linki yeniden isteyin ya da .loff dosyasını LampOff uygulamasında açın.",
+old:"Tarayıcınız bu linki açmak için eski",oldT:"Tarayıcıyı güncelleyin (Chrome, Safari 16.4+, Firefox 113+) ve yeniden deneyin.",
+none:"Bu linkte plan yok",noneT:"Paylaşılan LampOff planları burada açılır.",fx:"fixture",shared:"Paylaşım",stage:"Sahne",floor:"Zemin",nouni:"Patch yok"};
+const L=k=>EN?T[k]:(TR[k]||null);
+if(EN){document.documentElement.lang="en";document.querySelectorAll("[data-i]").forEach(e=>{const v=T[e.dataset.i];v&&(e.textContent=v)})}
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+const fail=(h,t)=>{$("msg").hidden=!1;$("msg").replaceChildren(Object.assign(document.createElement("h2"),{textContent:h}),Object.assign(document.createElement("p"),{textContent:t}))};
+const u8=x=>{x=x.replace(/-/g,"+").replace(/_/g,"/");const s=atob(x+"===".slice((x.length+3)%4)),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function dec(h){const v=h[0];let u=u8(h.slice(2));if(v==="1"){if(!window.DecompressionStream)throw"old";const c=new DecompressionStream("deflate-raw"),w=c.writable.getWriter();w.write(u).catch(()=>{});w.close().catch(()=>{});u=new Uint8Array(await new Response(c.readable).arrayBuffer())}else if(v!=="0")throw"bad";return JSON.parse(new TextDecoder().decode(u))}
+const S=v=>v==null?"":String(v),num=v=>{v=+v;return isFinite(v)?v:0};
+const gelTxt=g=>!g?"":typeof g==="object"?S(g.c||g.n):S(g),gelCol=g=>g&&typeof g==="object"&&/^#[0-9a-f]{3,8}$/i.test(g.h||"")?g.h:"";
+const TC={profile:"#F29A1F",spot:"#FF5D8F",wash:"#5B9BFF",beam:"#B07CFF",par:"#FFC266",bar:"#43C59E",fresnel:"#F2D06B",strobe:"#EDEDED",blinder:"#FFE08A",follow:"#FF7A45",hazer:"#8A9099"};
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+function txt(p,x,y,s,t,a){const e=el("text",Object.assign({x,y,"font-size":s,fill:"#F2F2EE","text-anchor":"middle","dominant-baseline":"central"},a||{}),p);e.textContent=t;return e}
+function seg(p){const L2=num(p.len)/2,a=(p.orient==="v"?90:0)+num(p.ang),r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r),x=num(p.x),y=num(p.y);return[x-c*L2,y-s*L2,x+c*L2,y+s*L2]}
+function posOf(f,P){let best=null,bd=.45;for(const p of P.pipes||[]){let d;if(p.orient==="z")d=Math.hypot(num(f.x)-num(p.x),num(f.y)-num(p.y));else{const[a,b,c,e]=seg(p),dx=c-a,dy=e-b,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((num(f.x)-a)*dx+(num(f.y)-b)*dy)/l));d=Math.hypot(num(f.x)-a-t*dx,num(f.y)-b-t*dy)}d<bd&&(bd=d,best=p)}return best?S(best.name):(num(f.y)>num((P.stage||{}).d)?"FOH":L("floor")||"Zemin")}
+let VB,FULL,svg;
+function setVB(v){VB=v;svg.setAttribute("viewBox",v.join(" "))}
+function draw(P){svg=$("plan");svg.replaceChildren();const st=P.stage||{w:12,d:9},W=num(st.w)||12,D=num(st.d)||9,g=el("g",{},svg);
+let x0=-W/2-1,x1=W/2+1,y0=-1,y1=D+1;const grow=(x,y)=>{x<x0&&(x0=x);x>x1&&(x1=x);y<y0&&(y0=y);y>y1&&(y1=y)};
+el("rect",{x:-W/2,y:0,width:W,height:D,fill:"#1E2227",stroke:"#3A4048","stroke-width":.04},g);
+txt(g,0,D+.35,.32,L("stage")||"Sahne",{fill:"#5C636D"});
+for(const s of P.shapes||[]){const c=/^#[0-9a-f]{3,8}$/i.test(s.c||"")?s.c:"#6B737E",x=num(s.x1),y=num(s.y1),X=num(s.x2),Y=num(s.y2);grow(x,y);grow(X,Y);
+ if(s.type==="line")el("line",{x1:x,y1:y,x2:X,y2:Y,stroke:c,"stroke-width":num(s.sw)||.05},g);
+ else if(s.type==="rect"||s.type==="ell"){const a={x:Math.min(x,X),y:Math.min(y,Y),width:Math.abs(X-x),height:Math.abs(Y-y),fill:s.fill?c:"none","fill-opacity":s.fill?.55:1,stroke:c,"stroke-width":num(s.sw)||.04};s.type==="ell"?el("ellipse",{cx:(x+X)/2,cy:(y+Y)/2,rx:a.width/2,ry:a.height/2,fill:a.fill,"fill-opacity":a["fill-opacity"],stroke:c,"stroke-width":a["stroke-width"]},g):el("rect",a,g)}
+ else if(s.type==="person")el("circle",{cx:x,cy:y,r:.25,fill:"none",stroke:"#8A9099","stroke-width":.04},g);
+ else{const z=.3*(num(s.sc)||1);el("rect",{x:x-z,y:y-z,width:2*z,height:2*z,fill:"#2C3138",stroke:"#5C636D","stroke-width":.03,transform:`rotate(${num(s.rot)} ${x} ${y})`},g)}
+ if(s.t&&s.type!=="line")txt(g,(x+X)/2,(y+Y)/2,.26,S(s.t),{fill:"#B9BEC6"})}
+for(const p of P.pipes||[]){if(p.orient==="z"){const x=num(p.x),y=num(p.y);grow(x,y);el("rect",{x:x-.2,y:y-.2,width:.4,height:.4,fill:"none",stroke:"#C9CED6","stroke-width":.06},g);txt(g,x,y-.45,.26,S(p.name),{fill:"#B9BEC6"});continue}
+ const[a,b,c,e]=seg(p);grow(a,b);grow(c,e);el("line",{x1:a,y1:b,x2:c,y2:e,stroke:"#C9CED6","stroke-width":.22,"stroke-linecap":"square","stroke-opacity":.35},g);el("line",{x1:a,y1:b,x2:c,y2:e,stroke:"#C9CED6","stroke-width":.05,"stroke-dasharray":".25 .12"},g);
+ if(p.name&&!(p.el&&p.el.i))txt(g,a+(p.orient==="v"?0:-.2),b+(p.orient==="v"?-.35:0),.28,S(p.name),{"text-anchor":p.orient==="v"?"middle":"end",fill:"#B9BEC6"})}
+for(const m of P.meas||[]){const q=m.pts||[];if(q.length<2)continue;el("polyline",{points:q.map(p=>num(p.x)+","+num(p.y)).join(" "),fill:"none",stroke:"#5B9BFF","stroke-width":.03,"stroke-dasharray":".15 .1"},g);let l=0;for(let i=1;i<q.length;i++)l+=Math.hypot(num(q[i].x)-num(q[i-1].x),num(q[i].y)-num(q[i-1].y));const mid=q[Math.floor(q.length/2)-(q.length%2?0:1)],nx=q[Math.floor(q.length/2)];txt(g,(num(mid.x)+num(nx.x))/2,(num(mid.y)+num(nx.y))/2-.22,.24,l.toFixed(2).replace(/\.?0+$/,"")+" m",{fill:"#8CB8FF"})}
+for(const t of P.texts||[]){const x=num(t.x),y=num(t.y);grow(x,y);txt(g,x,y,num(t.s)||.3,S(t.t),{"text-anchor":"start",fill:"#B9BEC6","font-weight":t.b?600:400})}
+const gc={};for(const G of P.fgroups||[])for(const id of G.ids||[])gc[id]||(gc[id]=G.col);
+for(const f of P.fixtures||[]){const x=num(f.x),y=num(f.y),c=TC[f.type]||"#F29A1F",gl=gelCol(f.gel);grow(x,y);
+ const k=el("g",{transform:`translate(${x} ${y}) rotate(${num(f.rot)})`},g);
+ if(f.type==="bar"||f.type==="blinder")el("rect",{x:-.32,y:-.13,width:.64,height:.26,rx:.05,fill:gl||"#16191D",stroke:c,"stroke-width":.05},k);
+ else{el("circle",{r:.24,fill:gl||"#16191D",stroke:c,"stroke-width":.05},k);el("line",{x1:0,y1:.24,x2:0,y2:.38,stroke:c,"stroke-width":.05},k)}
+ if(gc[f.id])el("circle",{cx:x,cy:y,r:.33,fill:"none",stroke:gc[f.id],"stroke-width":.03,"stroke-opacity":.8},g);
+ const n=S(f.num||f.chan);n&&txt(g,x,y-.48,.26,n,{fill:"#FFC266","font-weight":600})}
+const pad=.6;FULL=[x0-pad,y0-pad,x1-x0+2*pad,y1-y0+2*pad];setVB(FULL.slice())}
+function zoom(k,cx,cy){const[x,y,w,h]=VB;cx==null&&(cx=x+w/2,cy=y+h/2);const nw=Math.min(Math.max(w*k,1),FULL[2]*4),r=nw/w;setVB([cx-(cx-x)*r,cy-(cy-y)*r,nw,h*r])}
+function toU(e){const r=svg.getBoundingClientRect(),s=Math.max(VB[2]/r.width,VB[3]/r.height),ox=(r.width*s-VB[2])/2,oy=(r.height*s-VB[3])/2;return[VB[0]-ox+(e.clientX-r.left)*s,VB[1]-oy+(e.clientY-r.top)*s,s]}
+function wire(){const pts=new Map();let pd=0;
+ svg.addEventListener("wheel",e=>{e.preventDefault();const[u,v]=toU(e);zoom(Math.exp(e.deltaY*.0015),u,v)},{passive:!1});
+ svg.addEventListener("pointerdown",e=>{svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+ svg.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId);if(pts.size===1){const[, ,s]=toU(e);setVB([VB[0]-(e.clientX-o[0])*s,VB[1]-(e.clientY-o[1])*s,VB[2],VB[3]])}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd&&d){const[u,v]=toU({clientX:(a[0]+b[0])/2,clientY:(a[1]+b[1])/2});zoom(pd/d,u,v)}pd=d}});
+ const up=e=>{pts.delete(e.pointerId);pts.size<2&&(pd=0)};svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+ $("zi").onclick=()=>zoom(.75);$("zo").onclick=()=>zoom(1/.75);$("zf").onclick=()=>setVB(FULL.slice())}
+function table(host,cols,rows){const t=document.createElement("table"),h=t.createTHead().insertRow();cols.forEach(c=>{const th=document.createElement("th");th.textContent=c;h.appendChild(th)});const b=t.createTBody();
+ for(const r of rows){const tr=b.insertRow();if(r.head){tr.className="uh";const td=tr.insertCell();td.colSpan=cols.length;td.textContent=r.head;continue}r.forEach((v,i)=>{const td=tr.insertCell();if(v&&v.sw){const s=document.createElement("span");s.className="sw";s.style.background=v.sw;td.appendChild(s);td.append(v.t)}else td.textContent=S(v);i===0&&(td.className="n")})}
+ host.replaceChildren(t)}
+const nk=f=>{const n=parseFloat(f.num||f.chan);return isFinite(n)?n:1e9};
+function lists(P){const F=(P.fixtures||[]).slice().sort((a,b)=>nk(a)-nk(b)),md=f=>S(f.model)||S(f.type);
+ table($("vFocus"),[L("ch")||T.ch,L("model")||T.model,L("pos")||T.pos,L("purp")||T.purp,L("gel")||T.gel,L("gobo")||T.gobo,L("note")||T.note],
+  F.map(f=>[S(f.num||f.chan),md(f),posOf(f,P),S(f.purpose),gelCol(f.gel)?{sw:gelCol(f.gel),t:gelTxt(f.gel)}:gelTxt(f.gel),S(f.gobo&&f.gobo.n||f.gobo),S(f.note)]));
+ const by={};for(const f of P.fixtures||[]){const u=S(f.uni)||"";(by[u]||(by[u]=[])).push(f)}const rows=[];
+ Object.keys(by).sort((a,b)=>(a===""?1e9:+a||0)-(b===""?1e9:+b||0)).forEach(u=>{rows.push({head:u?(L("uni")||T.uni)+" "+u:(L("nouni")||T.nouni)});by[u].sort((a,b)=>(+a.addr||1e6)-(+b.addr||1e6)).forEach(f=>{const a=+f.addr,c=+f.chn;rows.push([S(f.num||f.chan),md(f),S(f.mode),a?(c>1?a+"–"+(a+c-1):String(a)):"",c||""])})});
+ table($("vPatch"),[L("ch")||T.ch,L("model")||T.model,L("mode")||T.mode,L("addr")||T.addr,L("chn")||T.chn],rows)}
+function show(tab){document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));$("vPlan").hidden=tab!=="plan";$("vFocus").hidden=tab!=="focus";$("vPatch").hidden=tab!=="patch"}
+async function boot(){const h=(location.hash.match(/^#v=(.+)$/)||[])[1];if(!h){fail(L("none")||T.none,L("noneT")||T.noneT);return}
+ let P;try{P=await dec(decodeURIComponent(h))}catch(e){e==="old"?fail(L("old")||T.old,L("oldT")||T.oldT):fail(L("bad")||T.bad,L("badT")||T.badT);return}
+ if(!P||!Array.isArray(P.fixtures)){fail(L("bad")||T.bad,L("badT")||T.badT);return}
+ const M=P.meta||{},tt=S(M.title)||"LampOff";document.title=tt+" · LampOff";$("ttl").textContent=tt;
+ const d=P.shr?new Date(+P.shr):null;$("meta").textContent=[S(M.venue),S(M.date),S(M.designer),S(M.rev),P.fixtures.length+" "+(L("fx")||T.fx),d&&!isNaN(d)?(L("shared")||T.shared)+" "+d.toLocaleDateString(EN?undefined:"tr-TR"):""].filter(Boolean).join(" · ");
+ $("msg").hidden=!0;$("tabs").hidden=!1;draw(P);wire();lists(P);show("plan");
+ document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+ $("dl").onclick=()=>{const o=Object.assign({},P);delete o.shr;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download=(tt.replace(/[\\/:*?"<>|]+/g,"").trim()||"plan")+".loff";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}}
+addEventListener("hashchange",()=>location.reload());boot()})();
+</script></body></html>
