@@ -1,18 +1,18 @@
 // Sahne sayfasındaki 3D görüntüleyici: döndür ve içinde gez.
 // Paketleme: _kurulum/sahne3d/README.md
-import { Scene, Color, PerspectiveCamera, WebGLRenderer, HemisphereLight, DirectionalLight, GridHelper, Box3, Vector3, Euler, Clock, SRGBColorSpace, ACESFilmicToneMapping } from 'three';
+import { Scene, Color, PerspectiveCamera, WebGLRenderer, HemisphereLight, DirectionalLight, GridHelper, Box3, Vector3, Euler, Clock, SRGBColorSpace, ACESFilmicToneMapping, FogExp2, SpotLight, Object3D, Group, Mesh, CylinderGeometry, ShaderMaterial, AdditiveBlending, DoubleSide, SphereGeometry, MeshBasicMaterial } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 export async function mount(el, url, T) {
-  el.innerHTML = `<div class="s3-bar"><button type="button" class="btn s3-orbit" aria-pressed="true">${T.orbit}</button><button type="button" class="btn s3-walk" aria-pressed="false">${T.walk}</button><button type="button" class="btn s3-full">${T.full}</button></div>
+  el.innerHTML = `<div class="s3-bar"><button type="button" class="btn s3-orbit" aria-pressed="true">${T.orbit}</button><button type="button" class="btn s3-walk" aria-pressed="false">${T.walk}</button><button type="button" class="btn s3-lights" aria-pressed="true">${T.lights}</button><button type="button" class="btn s3-full">${T.full}</button></div>
     <div class="s3-stage"><canvas></canvas><p class="s3-hint"></p><div class="s3-pad" hidden><button type="button" data-m="f" aria-label="${T.fwd}">▲</button><button type="button" data-m="l" aria-label="${T.left}">◀</button><button type="button" data-m="b" aria-label="${T.back}">▼</button><button type="button" data-m="r" aria-label="${T.right}">▶</button></div><p class="s3-load">${T.loading}</p></div>`;
   const stage = el.querySelector('.s3-stage'), canvas = el.querySelector('canvas'), hint = el.querySelector('.s3-hint'), pad = el.querySelector('.s3-pad');
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = ACESFilmicToneMapping;
   const scene = new Scene(); scene.background = new Color(0x0b0d10);
-  scene.add(new HemisphereLight(0xffffff, 0x445566, 2.4));
+  const hemi = new HemisphereLight(0xffffff, 0x445566, 2.4); scene.add(hemi);
   const sun = new DirectionalLight(0xffffff, 1.6); sun.position.set(8, 15, 10); scene.add(sun);
   const cam = new PerspectiveCamera(55, 1, 0.05, 2000);
   const orbit = new OrbitControls(cam, canvas); orbit.enableDamping = true;
@@ -27,6 +27,47 @@ export async function mount(el, url, T) {
   const span = Math.max(size.x, size.z, 4);
   const grid = new GridHelper(Math.ceil(span * 2), Math.ceil(span * 2), 0x3a3f46, 0x1d2126); grid.position.set(ctr.x, 0.001, ctr.z); scene.add(grid);
   el.querySelector('.s3-load').remove();
+
+  // Gösteri ışığı: haze + hareketli hüzmeler (LampOff Studio havası).
+  // Asma yerleri şimdilik modelin üst arka bölgesinden tahmin edilir; ileride LampOff projesindeki gerçek fikstür yerleri kullanılabilir.
+  const rig = new Group(); scene.add(rig);
+  const beamMat = (col) => new ShaderMaterial({
+    uniforms: { c: { value: new Color(col) }, a: { value: 0.5 } },
+    vertexShader: 'varying float vy; void main(){ vy = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 c; uniform float a; varying float vy; void main(){ gl_FragColor = vec4(c, a * pow(vy, 1.6)); }',
+    transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide,
+  });
+  const COLS = [0xff3d6e, 0x3da8ff, 0xffb23d, 0x9b5cff, 0x3dffb5, 0xffffff];
+  const N = Math.max(4, Math.min(8, Math.round(size.x / 2.5)));
+  const hY = Math.max(4, box.max.y * 0.82), hZ = ctr.z - size.z * 0.22, beamLen = hY * 1.25;
+  const fixtures = [];
+  for (let i = 0; i < N; i++) {
+    const col = COLS[i % COLS.length];
+    const head = new Object3D(); head.position.set(ctr.x + (i / (N - 1) - 0.5) * size.x * 0.7, hY, hZ); rig.add(head);
+    const cone = new Mesh(new CylinderGeometry(0.06, Math.tan(0.13) * beamLen, beamLen, 32, 1, true), beamMat(col));
+    cone.geometry.translate(0, -beamLen / 2, 0); head.add(cone);
+    head.add(new Mesh(new SphereGeometry(0.16, 12, 8), new MeshBasicMaterial({ color: col })));
+    let spot = null;
+    if (i % 2 === 0) { spot = new SpotLight(col, 900, beamLen * 1.3, 0.16, 0.5, 2); spot.position.copy(head.position); scene.add(spot); scene.add(spot.target); }
+    fixtures.push({ head, cone, spot, ph: i * 0.9, col });
+  }
+  const tmp = new Vector3();
+  const aimRig = (t) => {
+    for (const f of fixtures) {
+      const rx = Math.sin(t * 0.45 + f.ph) * 0.55, rz = Math.cos(t * 0.33 + f.ph * 1.3) * 0.35;
+      f.head.rotation.set(rz, 0, rx);
+      if (f.spot) { tmp.set(0, -beamLen, 0).applyEuler(f.head.rotation).add(f.head.position); f.spot.target.position.copy(tmp); }
+    }
+  };
+  let show = true;
+  const setShow = (on) => {
+    show = on; rig.visible = on; fixtures.forEach((f) => f.spot && (f.spot.visible = on));
+    scene.fog = on ? new FogExp2(0x1a2029, 0.007) : null;
+    hemi.intensity = on ? 1.0 : 2.4; sun.intensity = on ? 0.45 : 1.6; grid.visible = !on;
+    el.querySelector('.s3-lights').setAttribute('aria-pressed', String(on));
+  };
+  el.querySelector('.s3-lights').addEventListener('click', () => setShow(!show));
+  setShow(true);
 
   const orbitHome = () => { cam.position.set(ctr.x + span * 0.9, Math.max(size.y, 3) * 1.2 + span * 0.35, ctr.z + span * 1.1); orbit.target.set(ctr.x, size.y * 0.3, ctr.z); orbit.update(); };
   orbitHome();
@@ -76,6 +117,7 @@ export async function mount(el, url, T) {
       if (keys.has('l')) cam.position.addScaledVector(side, -v);
       cam.position.y = EYE;
     }
+    if (show) aimRig(clock.elapsedTime);
     if (!walking) orbit.update();
     renderer.render(scene, cam);
   });
