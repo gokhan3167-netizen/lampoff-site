@@ -1,13 +1,13 @@
 // Sahne sayfasındaki 3D görüntüleyici: döndür ve içinde gez.
 // Paketleme: _kurulum/sahne3d/README.md
-import { Scene, Color, PerspectiveCamera, WebGLRenderer, HemisphereLight, DirectionalLight, GridHelper, Box3, Vector3, Euler, Clock, SRGBColorSpace, ACESFilmicToneMapping, FogExp2, SpotLight, Object3D, Group, Mesh, CylinderGeometry, ShaderMaterial, AdditiveBlending, DoubleSide, SphereGeometry, MeshBasicMaterial, Raycaster } from 'three';
+import { Scene, Color, PerspectiveCamera, WebGLRenderer, HemisphereLight, DirectionalLight, GridHelper, Box3, Vector3, SRGBColorSpace, ACESFilmicToneMapping, FogExp2, SpotLight, Object3D, Group, Mesh, CylinderGeometry, ShaderMaterial, AdditiveBlending, DoubleSide, SphereGeometry, MeshBasicMaterial } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 export async function mount(el, url, T) {
-  el.innerHTML = `<div class="s3-bar"><button type="button" class="btn s3-orbit" aria-pressed="true">${T.orbit}</button><button type="button" class="btn s3-walk" aria-pressed="false">${T.walk}</button><button type="button" class="btn s3-lights" aria-pressed="true">${T.lights}</button><button type="button" class="btn s3-full">${T.full}</button></div>
-    <div class="s3-stage"><canvas></canvas><p class="s3-hint"></p><div class="s3-pad" hidden><button type="button" data-m="f" aria-label="${T.fwd}">▲</button><button type="button" data-m="l" aria-label="${T.left}">◀</button><button type="button" data-m="b" aria-label="${T.back}">▼</button><button type="button" data-m="r" aria-label="${T.right}">▶</button></div><p class="s3-load">${T.loading}</p></div>`;
-  const stage = el.querySelector('.s3-stage'), canvas = el.querySelector('canvas'), hint = el.querySelector('.s3-hint'), pad = el.querySelector('.s3-pad');
+  el.innerHTML = `<div class="s3-bar"><button type="button" class="btn s3-home">${T.reset}</button><button type="button" class="btn s3-lights" aria-pressed="true">${T.lights}</button><button type="button" class="btn s3-full">${T.full}</button></div>
+    <div class="s3-stage"><canvas></canvas><p class="s3-hint"></p><p class="s3-load">${T.loading}</p></div>`;
+  const stage = el.querySelector('.s3-stage'), canvas = el.querySelector('canvas'), hint = el.querySelector('.s3-hint');
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = ACESFilmicToneMapping;
@@ -28,7 +28,7 @@ export async function mount(el, url, T) {
   const grid = new GridHelper(Math.ceil(span * 2), Math.ceil(span * 2), 0x3a3f46, 0x1d2126); grid.position.set(ctr.x, 0.001, ctr.z); scene.add(grid);
   el.querySelector('.s3-load').remove();
 
-  // Gösteri ışığı: haze + hareketli hüzmeler (LampOff Studio havası).
+  // Gösteri ışığı: haze + sabit hüzmeler (LampOff Studio havası).
   // Asma yerleri şimdilik modelin üst arka bölgesinden tahmin edilir; ileride LampOff projesindeki gerçek fikstür yerleri kullanılabilir.
   const rig = new Group(); scene.add(rig);
   const beamMat = (col) => new ShaderMaterial({
@@ -51,14 +51,12 @@ export async function mount(el, url, T) {
     if (i % 2 === 0) { spot = new SpotLight(col, 900, beamLen * 1.3, 0.16, 0.5, 2); spot.position.copy(head.position); scene.add(spot); scene.add(spot.target); }
     fixtures.push({ head, cone, spot, ph: i * 0.9, col });
   }
+  // Sabit duruş: dıştaki kafalar içe, hepsi biraz sahneye doğru.
   const tmp = new Vector3();
-  const aimRig = (t) => {
-    for (const f of fixtures) {
-      const rx = Math.sin(t * 0.45 + f.ph) * 0.55, rz = Math.cos(t * 0.33 + f.ph * 1.3) * 0.35;
-      f.head.rotation.set(rz, 0, rx);
-      if (f.spot) { tmp.set(0, -beamLen, 0).applyEuler(f.head.rotation).add(f.head.position); f.spot.target.position.copy(tmp); }
-    }
-  };
+  fixtures.forEach((f, i) => {
+    f.head.rotation.set(0.15, 0, -(i / (N - 1) - 0.5) * 0.6);
+    if (f.spot) { tmp.set(0, -beamLen, 0).applyEuler(f.head.rotation).add(f.head.position); f.spot.target.position.copy(tmp); }
+  });
   let show = true;
   const setShow = (on) => {
     show = on; rig.visible = on; fixtures.forEach((f) => f.spot && (f.spot.visible = on));
@@ -69,74 +67,15 @@ export async function mount(el, url, T) {
   el.querySelector('.s3-lights').addEventListener('click', () => setShow(!show));
   setShow(true);
 
+  // Tek mod: sol tuş döndür, tekerlek imlecin olduğu yere yaklaşır (salonun içine girilebilir), sağ tuş / iki parmak kaydırır.
+  orbit.zoomToCursor = true; orbit.screenSpacePanning = true; orbit.minDistance = 0.3; orbit.maxDistance = span * 4;
+  orbit.listenToKeyEvents(canvas); canvas.tabIndex = 0;
   const orbitHome = () => { cam.position.set(ctr.x + span * 0.9, Math.max(size.y, 3) * 1.2 + span * 0.35, ctr.z + span * 1.1); orbit.target.set(ctr.x, size.y * 0.3, ctr.z); orbit.update(); };
-  orbitHome();
-
-  // İçinde gez: sürükle bak, WASD / oklar ya da ekrandaki tuşlarla yürü.
-  const EYE = 1.7, look = new Euler(0, 0, 0, 'YXZ'), keys = new Set();
-  let walking = false, drag = null, feet = 0;
-  // zemin takibi: basamak ve rampaları çık (en çok 0,5 m), duvardan geçme
-  const ray = new Raycaster(), DOWN = new Vector3(0, -1, 0), from = new Vector3(), dir = new Vector3();
-  const groundAt = (x, z, top) => { from.set(x, top, z); ray.set(from, DOWN); ray.far = Infinity; return ray.intersectObject(model, true).map((h) => h.point.y); };
-  const spawn = () => {
-    const x = ctr.x, z = box.max.z - Math.min(2, size.z * 0.1);
-    const ys = groundAt(x, z, box.max.y + 1).filter((y) => y < box.min.y + 4);
-    feet = ys.length ? ys[0] : box.min.y; cam.position.set(x, feet + EYE, z);
-  };
-  const blocked = (v) => {
-    if (v.lengthSq() < 1e-8) return false;
-    from.set(cam.position.x, feet + 1.1, cam.position.z); dir.copy(v).normalize(); ray.set(from, dir); ray.far = v.length() + 0.35;
-    return ray.intersectObject(model, true).length > 0;
-  };
-  const setMode = (w) => {
-    walking = w; orbit.enabled = !w; pad.hidden = !w;
-    el.querySelector('.s3-orbit').setAttribute('aria-pressed', String(!w)); el.querySelector('.s3-walk').setAttribute('aria-pressed', String(w));
-    hint.textContent = w ? T.walkHint : T.orbitHint;
-    if (w) { spawn(); look.set(0, 0, 0); cam.quaternion.setFromEuler(look); }
-    else orbitHome();
-  };
-  canvas.addEventListener('pointerdown', (e) => { if (walking) { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!walking || !drag) return;
-    look.y -= (e.clientX - drag.x) * 0.004; look.x = Math.max(-1.3, Math.min(1.3, look.x - (e.clientY - drag.y) * 0.004));
-    cam.quaternion.setFromEuler(look); drag = { x: e.clientX, y: e.clientY };
-  });
-  canvas.addEventListener('pointerup', () => { drag = null; });
-  const keyMap = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
-  canvas.tabIndex = 0;
-  canvas.addEventListener('keydown', (e) => { if (walking && keyMap[e.code]) { keys.add(keyMap[e.code]); e.preventDefault(); } });
-  canvas.addEventListener('keyup', (e) => keys.delete(keyMap[e.code]));
-  pad.querySelectorAll('button').forEach((b) => {
-    const m = b.dataset.m;
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); keys.add(m); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => keys.delete(m)));
-  });
-  el.querySelector('.s3-orbit').addEventListener('click', () => setMode(false));
-  el.querySelector('.s3-walk').addEventListener('click', () => { setMode(true); canvas.focus({ preventScroll: true }); });
+  orbitHome(); hint.textContent = T.orbitHint;
+  el.querySelector('.s3-home').addEventListener('click', orbitHome);
   el.querySelector('.s3-full').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen?.()));
-  setMode(false);
 
   const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   new ResizeObserver(resize).observe(stage); resize();
-  const clock = new Clock(), fwd = new Vector3(), side = new Vector3(), mv = new Vector3();
-  renderer.setAnimationLoop(() => {
-    const dt = Math.min(clock.getDelta(), 0.1);
-    if (walking && keys.size) {
-      cam.getWorldDirection(fwd); fwd.y = 0; fwd.normalize(); side.crossVectors(fwd, cam.up).normalize();
-      const v = 2.5 * dt;
-      mv.set(0, 0, 0);
-      if (keys.has('f')) mv.addScaledVector(fwd, v);
-      if (keys.has('b')) mv.addScaledVector(fwd, -v);
-      if (keys.has('r')) mv.addScaledVector(side, v);
-      if (keys.has('l')) mv.addScaledVector(side, -v);
-      if (!blocked(mv)) {
-        const ys = groundAt(cam.position.x + mv.x, cam.position.z + mv.z, feet + 0.5);
-        if (ys.length) { cam.position.add(mv); feet = ys[0]; }
-      }
-    }
-    if (walking) cam.position.y += (feet + EYE - cam.position.y) * Math.min(1, dt * 12);
-    if (show) aimRig(clock.elapsedTime);
-    if (!walking) orbit.update();
-    renderer.render(scene, cam);
-  });
+  renderer.setAnimationLoop(() => { orbit.update(); renderer.render(scene, cam); });
 }
