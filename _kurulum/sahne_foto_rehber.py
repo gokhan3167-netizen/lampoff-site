@@ -1,4 +1,5 @@
-# Sahne başvuru formu: "Nasıl çekilir?" penceresi için doğru / yanlış örnek çizimleri (SVG).
+# Sahne başvuru formu: "Nasıl çekilir?" penceresi. Görseller 3D salon modelinden üretilir (_kurulum/sahne-foto/);
+# aşağıdaki SVG çizimleri eski taslaktır, kullanılmıyor.
 # sahneler_sayfalar.py içinden kullanılır. Her sahne 320×200 yatay telefon karesi.
 
 W, H = 320, 200
@@ -222,13 +223,20 @@ def _svg(body, ok, L, k, defs):
             f'<g transform="translate(22 22)"><circle r="13" fill="{col}"/>{mark}</g></svg>')
 
 
+def img(i, ok, L):
+    """3D salon modelinden üretilmiş örnek görüntü (assets/sahne-foto/, üretici: _kurulum/sahne-foto/)."""
+    lab = L('Doğru örnek', 'Right example') if ok else L('Yanlış örnek', 'Wrong example')
+    return (f'<div class="s-g-img {"ok" if ok else "no"}"><img src="{{{{foto}}}}{i + 1}-{"ok" if ok else "no"}.jpg" loading="lazy" width="960" height="600" alt="{lab}">'
+            f'<i aria-hidden="true">{"✓" if ok else "✕"}</i></div>')
+
+
 def guide_html(L, shots):
     """shots: SHOTS listesi (başlıklar). <dialog> ve her adım için içerik döndürür."""
     steps = ''
     for i, ((good, bad, gt, bt, tip), (_, t1, e1, t2, e2)) in enumerate(zip(GUIDE, shots)):
         steps += (f'<section class="s-g-step" data-i="{i}" hidden><h3>{L(t1, e1)}</h3><p class="s-g-sub">{L(t2, e2)}</p>'
-                  f'<div class="s-g-pair"><figure class="ok">{svg(good(), True, L)}<figcaption><b>{L("Doğru", "Right")}</b> {L(*gt)}</figcaption></figure>'
-                  f'<figure class="no">{svg(bad(), False, L)}<figcaption><b>{L("Yanlış", "Wrong")}</b> {L(*bt)}</figcaption></figure></div>'
+                  f'<div class="s-g-pair"><figure class="ok">{img(i, True, L)}<figcaption><b>{L("Doğru", "Right")}</b> {L(*gt)}</figcaption></figure>'
+                  f'<figure class="no">{img(i, False, L)}<figcaption><b>{L("Yanlış", "Wrong")}</b> {L(*bt)}</figcaption></figure></div>'
                   f'<p class="s-g-tip">💡 {L(*tip)}</p></section>')
     gen = ''.join(f'<li>{L(a, b)}</li>' for a, b in GENERAL)
     return (f'<dialog class="s-guide" aria-label="{L("Fotoğraf nasıl çekilir", "How to take the photos")}">'
