@@ -20,7 +20,7 @@ const T = {
     rigging: 'Asma noktaları ve yük', power: 'Elektrik', inventory: 'Mevcut ışık parkı', notes: 'Notlar',
     contact: 'Teknik iletişim', website: 'Web sitesi', files: 'Çizimler ve dosyalar', updated: 'Son güncelleme',
     lampoffMade: 'Çizim LampOff tarafından hazırlandı, sahne onayladı', lampoffShort: 'LampOff çizdi',
-    verified: 'Sahne doğruladı', verifiedLong: 'Bu bilgileri sahnenin kendisi doğruladı.',
+    verified: 'Doğrulandı', verifiedBy: 'Sahne onaylı', verifiedLong: 'Bu bilgileri sahnenin kendisi doğruladı.',
     unverified: 'Bu bilgiler henüz sahne tarafından doğrulanmadı.',
     notFound: 'Bu sahne bulunamadı ya da yayından kaldırıldı.',
     report: 'Hatalı ya da izinsiz içerik bildir', reportSent: 'Bildiriminiz alındı. En kısa sürede inceleyeceğiz.',
@@ -46,7 +46,7 @@ const T = {
     rigging: 'Rigging points and loads', power: 'Power', inventory: 'House lighting inventory', notes: 'Notes',
     contact: 'Technical contact', website: 'Website', files: 'Drawings and files', updated: 'Last updated',
     lampoffMade: 'Drawing prepared by LampOff, approved by the venue', lampoffShort: 'Drawn by LampOff',
-    verified: 'Verified by venue', verifiedLong: 'The venue itself has verified this information.',
+    verified: 'Verified', verifiedBy: 'By the venue', verifiedLong: 'The venue itself has verified this information.',
     unverified: 'This information has not been verified by the venue yet.',
     notFound: 'This venue was not found or has been removed.',
     report: 'Report wrong or unauthorised content', reportSent: 'Thank you, your report was received. We will review it shortly.',
@@ -74,6 +74,8 @@ const nameOf = (v) => (L === 'en' && v.name_en) || v.name;
 const textOf = (v, k) => (L === 'en' && v[k + '_en']) || v[k];
 // Dosya adresi: tam adres aynen; değilse R2 köküne (config) göre; kök boşsa sitedeki sahneler/dosyalar/ klasörüne göre.
 const fileUrl = (p) => /^https?:\/\//.test(p) ? p : (cfg.files ? cfg.files.replace(/\/?$/, '/') : new URL(links.files, location.href).href) + p.replace(/^\//, '');
+// "Doğrulandı" damgası
+const stamp = (v, small) => `<span class="s-stamp${small ? ' sm' : ''}" title="${esc(T.verifiedLong)}" role="img" aria-label="${esc(T.verified + ' – ' + T.verifiedLong)}"><b>✓ ${esc(T.verified)}</b>${small ? '' : `<small>${esc(T.verifiedBy)}${v.updated ? ' · ' + esc(new Date(v.updated).toLocaleDateString(L, { month: 'short', year: 'numeric' })) : ''}</small>`}</span>`;
 const domainOf = (u) => { try { return new URL(/^https?:/.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } };
 
 async function loadData() {
@@ -127,7 +129,7 @@ async function list() {
       <b>${esc(nameOf(v))}</b><span>${esc(v.city)}${v.country && v.country !== 'TR' ? ', ' + esc(v.country) : ''} · ${esc(T.types[v.type] || '')}</span>
       ${v.w && v.d ? `<small>${esc(T.dims)}: ${v.w} × ${v.d} ${T.m}</small>` : ''}
       <span class="s-chips">${[...new Set((v.files || []).map((f) => T.kshort[f.kind] || T.kshort.other))].map((k) => `<i>${esc(k)}</i>`).join('')}</span>
-      ${v.verified || v.lampoff ? `<span class="s-badges">${v.verified ? `<em class="s-badge ok">${esc(T.verified)}</em>` : ''}${v.lampoff ? `<em class="s-badge">${esc(T.lampoffShort)}</em>` : ''}</span>` : ''}</a>`).join('') : `<p class="yempty">${esc(T.none)}</p>`;
+      ${v.lampoff ? `<span class="s-badges"><em class="s-badge">${esc(T.lampoffShort)}</em></span>` : ''}${v.verified ? stamp(v, true) : ''}</a>`).join('') : `<p class="yempty">${esc(T.none)}</p>`;
   };
   q.addEventListener('input', draw); ty.addEventListener('change', draw); draw();
 }
@@ -148,9 +150,9 @@ async function venue() {
   const ext = (p) => p.split('.').pop().toLowerCase();
   const btn = (f) => /\.pdf$/i.test(f.path) ? T.openPdf : f.kind === 'photo' ? T.openPhoto : ext(f.path).toUpperCase() + ' ' + T.dl;
   root.innerHTML = `
-    <p class="kicker">${esc(v.city)}${v.country && v.country !== 'TR' ? ', ' + esc(v.country) : ''} · ${esc(T.types[v.type] || '')}</p>
-    <h1>${esc(nameOf(v))}</h1>
-    <p class="s-badges">${v.verified ? `<span class="s-badge ok big" title="${esc(T.verifiedLong)}">✓ ${esc(T.verified)}</span>` : ''}${v.lampoff ? `<span class="s-badge big">${esc(T.lampoffMade)}</span>` : ''}</p>
+    <div class="s-head"><div><p class="kicker">${esc(v.city)}${v.country && v.country !== 'TR' ? ', ' + esc(v.country) : ''} · ${esc(T.types[v.type] || '')}</p>
+    <h1>${esc(nameOf(v))}</h1></div>${v.verified ? stamp(v) : ''}</div>
+    ${v.lampoff ? `<p class="s-badges"><span class="s-badge big">${esc(T.lampoffMade)}</span></p>` : ''}
     ${v.verified ? '' : `<p class="tnote">${esc(T.unverified)}</p>`}
     ${tiles.length ? `<div class="s-stats">${tiles.map((x) => `<div><b>${x[1]} ${T.m}</b><span>${esc(x[0])}</span></div>`).join('')}</div>` : ''}
     ${model ? `<h2>${esc(T.v3.title)}</h2><div class="s-3d"></div>

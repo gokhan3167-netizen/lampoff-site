@@ -23,7 +23,6 @@
 .s-badge{display:inline-block;font-style:normal;font-size:12px;color:#060708;background:#f29a1f;border-radius:999px;padding:2px 9px;align-self:flex-start}
 .s-badges{display:flex;flex-wrap:wrap;gap:6px;margin:0}
 .s-card .s-badges{margin-top:6px}
-.s-badge.ok{background:#57c98a}
 .s-badges:empty{display:none}
 .s-badge.big{font-size:13px;padding:4px 12px;margin:0 0 12px}
 .s-warn{padding:12px 14px;border-radius:12px;background:rgba(242,154,31,.08);border:1px solid rgba(242,154,31,.35);font-size:14px}
@@ -62,3 +61,17 @@
 .s3-hint{position:absolute;left:12px;top:10px;margin:0;font-size:12px;color:#c9ced4;background:rgba(6,7,8,.7);padding:5px 9px;border-radius:8px;pointer-events:none;max-width:70%}
 .s3-load{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#8b939c}
 @media (max-width:640px){.s-stats b{font-size:22px}.s-stats div{padding:12px}}
+
+/* "Doğrulandı" damgası (Melis 10 Ara): mürekkep damga görünümü */
+.s-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.s-head h1{margin-bottom:14px}
+.s-stamp{flex:none;display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin:6px 8px 0 0;padding:9px 16px 8px;color:#3fd98a;border:3px solid currentColor;outline:1.5px solid currentColor;outline-offset:3px;border-radius:7px;transform:rotate(-9deg);font-family:var(--cond);text-transform:uppercase;user-select:none;opacity:.93;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.s-stamp b{font-size:24px;font-weight:800;letter-spacing:.14em;line-height:1}
+.s-stamp small{font-size:11px;font-weight:700;letter-spacing:.2em;line-height:1;padding-top:4px;border-top:1.5px solid currentColor}
+.s-card .s-stamp{color:#3fd98a}
+.s-card:has(.s-stamp.sm){padding-bottom:58px}
+.s-stamp.sm{position:absolute;bottom:16px;right:16px;margin:0;padding:5px 9px 4px;border-width:2px;outline-width:1px;outline-offset:2px;border-radius:5px;transform:rotate(-10deg)}
+.s-stamp.sm b{font-size:12.5px;letter-spacing:.12em}
+@media (max-width:640px){.s-head{flex-direction:column;gap:6px}.s-stamp:not(.sm){margin:0 0 14px 6px}.s-stamp b{font-size:20px}}
