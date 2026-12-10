@@ -11,13 +11,13 @@ from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = 'https://lampofflighting.com'
-VER = '3'
+VER = '4'
 
 SRC = {'tr': '/studio/', 'en': '/en/studio/'}
 BASE = {'tr': '/sahneler/', 'en': '/en/venues/'}
 SUB = {  # sayfa anahtarı -> (tr yolu, en yolu)
     'list': ('', ''), 'venue': ('sahne/', 'venue/'), 'add': ('ekle/', 'add/'),
-    'request': ('talep/', 'request/'), 'admin': ('yonetim/', 'admin/'), 'terms': ('kosullar/', 'terms/'),
+    'request': ('talep/', 'request/'), 'terms': ('kosullar/', 'terms/'),
 }
 PRIVACY = {'tr': '/gizlilik.html#sahneler', 'en': '/en/privacy.html#venues'}
 
@@ -73,6 +73,8 @@ def page(lang, key, title, desc, body, robots='index,follow', script=True):
     links = {k: rel(p, url(lang, k)) for k in SUB}
     links['privacy'] = rel(p, PRIVACY[lang])
     links['app'] = rel(p, '/indir/' if lang == 'tr' else '/en/download/')
+    links['data'] = rel(p, '/sahneler/veri.json')
+    links['files'] = rel(p, '/sahneler/dosyalar/')
     import json
     data = json.dumps(links, ensure_ascii=False).replace('"', '&quot;')
     body = body.replace('{{links}}', data)
@@ -101,11 +103,11 @@ def steps(items):
 
 STEPS = {
     'tr': {
-        'list': [('Sahne yükler', 'Planını, şartnamesini, DWG ya da MVR dosyasını ekler.'), ('LampOff kontrol eder', 'Her yüklemeye yayından önce bakarız.'), ('Herkes bakar', 'Işıkçılar ve prodüksiyonlar ücretsiz görür ve indirir.')],
+        'list': [('Sahne gönderir', 'Planını, şartnamesini, DWG ya da MVR dosyasını formla iletir.'), ('LampOff teyit eder', 'Sahneyle teyit eder, dosyaları kontrol edip yayınlarız.'), ('Herkes bakar', 'Işıkçılar ve prodüksiyonlar ücretsiz görür ve indirir.')],
         'request': [('Formu doldurun', 'Sahnenizi ve neye ihtiyacınız olduğunu yazın.'), ('Size dönelim', '3 iş günü içinde kapsam ve fiyatla.'), ('Çizelim', 'Planı, şartnameyi ve MVR dosyasını hazırlayıp onayınıza sunalım.'), ('Yayınlayalım', 'Onaylarsanız kütüphanede “LampOff çizdi” etiketiyle görünür.')],
     },
     'en': {
-        'list': [('A venue uploads', 'Its plan, tech spec, DWG or MVR file.'), ('LampOff reviews', 'We check every upload before it goes live.'), ('Anyone can view', 'Designers and productions view and download for free.')],
+        'list': [('A venue submits', 'Its plan, tech spec, DWG or MVR file, via the form.'), ('LampOff verifies', 'We confirm with the venue, check the files and publish.'), ('Anyone can view', 'Designers and productions view and download for free.')],
         'request': [('Fill in the form', 'Tell us about your venue and what you need.'), ('We reply', 'Within 3 business days, with scope and price.'), ('We draw', 'Plan, tech spec and MVR file, sent for your approval.'), ('We publish', 'Once you approve, it appears in the library with a “Drawn by LampOff” badge.')],
     },
 }
@@ -130,11 +132,10 @@ TX = {
   venue_title='Sahne – LampOff sahne kütüphanesi', venue_desc='Sahne planı, teknik şartname ve çizimler.',
   add_title='Sahnenizi ekleyin – LampOff', add_desc='Sahnenizin planını ve teknik şartnamesini LampOff sahne kütüphanesine ekleyin.',
   add_kicker='Sahne kütüphanesi', add_h1='Sahnenizi ekleyin.',
-  add_lead='Planınızı ve teknik şartnamenizi yükleyin; kontrol ettikten sonra yayınlarız. Yalnızca sahne adına yetkili kişiler yükleyebilir.',
+  add_lead='Formu doldurun, dosyalarınızı bir bağlantıyla paylaşın. Sahnenizle teyit edip kontrol ettikten sonra yayınlarız. Yalnızca sahne adına yetkili kişiler başvurabilir.',
   req_title='Sahne çizimi talebi – LampOff', req_desc='Sahnenizin planını, teknik şartnamesini ve MVR dosyasını LampOff hazırlasın.',
   req_kicker='Sahne kütüphanesi', req_h1='Sahnenizin çizimini biz hazırlayalım.',
   req_lead='Güncel planınız yoksa ya da eski çizimlerinizin MVR ve LampOff formatında olmasını istiyorsanız, sahnenizi biz çizelim.',
-  admin_title='Sahne kütüphanesi yönetimi – LampOff',
   terms_title='Sahne kütüphanesi kullanım koşulları – LampOff', terms_desc='LampOff sahne kütüphanesine yükleme ve kullanım koşulları.',
  ),
  'en': dict(
@@ -146,63 +147,78 @@ TX = {
   venue_title='Venue – LampOff venue library', venue_desc='Stage plan, technical specification and drawings.',
   add_title='Add your venue – LampOff', add_desc='Add your venue’s stage plan and technical specification to the LampOff venue library.',
   add_kicker='Venue library', add_h1='Add your venue.',
-  add_lead='Upload your plan and technical specification; we publish it after review. Only people authorised by the venue may upload.',
+  add_lead='Fill in the form and share your files with a link. We publish after confirming with your venue and checking the files. Only people authorised by the venue may submit.',
   req_title='Request a venue drawing – LampOff', req_desc='Have LampOff prepare your venue’s stage plan, technical specification and MVR file.',
   req_kicker='Venue library', req_h1='Let us draw your venue.',
   req_lead='No up-to-date plan, or want your old drawings in MVR and LampOff format? Let us draw your venue.',
-  admin_title='Venue library admin – LampOff',
   terms_title='Venue library terms of use – LampOff', terms_desc='Terms for uploading to and using the LampOff venue library.',
  ),
 }
 
 
+HONEY = '<input type="text" name="_honey" tabindex="-1" autocomplete="off" class="yhp" aria-hidden="true">'
+
+
+def consent(lang, what_tr, what_en):
+    if lang == 'tr':
+        return f'<label class="ychk"><input type="checkbox" name="kvkk_rizasi" value="evet" required><span><a href="{{{{privacy}}}}" target="_blank">Aydınlatma metnini</a> okudum; {what_tr} FormSubmit aracılığıyla ABD’deki sunucular üzerinden LampOff’a e-postayla iletilmesine açık rıza veriyorum.</span></label>'
+    return f'<label class="ychk"><input type="checkbox" name="kvkk_rizasi" value="evet" required><span>I have read the <a href="{{{{privacy}}}}" target="_blank">privacy notice</a> and consent to {what_en} reaching LampOff by email via FormSubmit, whose servers are in the USA.</span></label>'
+
+
 def add_form(lang):
     tr = lang == 'tr'
-    opts = ''.join(f'<option value="{k}">{v}</option>' for k, v in TYPES[lang])
+    opts = ''.join(f'<option value="{v}">{v}</option>' for k, v in TYPES[lang])
     L = (lambda a, b: a if tr else b)
-    return f'''<template id="s-add-form"><form class="sform" novalidate>
+    return f'''<form class="sform" novalidate>{HONEY}
 <fieldset><legend><span class="n">1</span>{L("Sahne", "Venue")}</legend>
-<div class="yrow"><label><span>{L("Sahne adı", "Venue name")} *</span><input name="name" required minlength="2" maxlength="120" placeholder="{L("Örn. Kadıköy Sahne", "e.g. Riverside Theatre")}"></label>
-<label><span>{L("Sahne tipi", "Venue type")}</span><select name="venue_type">{opts}</select></label></div>
-<div class="yrow"><label><span>{L("Şehir", "City")} *</span><input name="city" required maxlength="80"></label>
-<label><span>{L("Ülke kodu (TR, DE…)", "Country code (TR, DE…)")}</span><input name="country" maxlength="2" pattern="[A-Za-z]{{2}}" value="{L("TR", "")}" placeholder="TR"></label></div>
+<div class="yrow"><label><span>{L("Sahne adı", "Venue name")} *</span><input name="sahne_adi" required minlength="2" maxlength="120" placeholder="{L("Örn. Kadıköy Sahne", "e.g. Riverside Theatre")}"></label>
+<label><span>{L("Sahne tipi", "Venue type")}</span><select name="sahne_tipi">{opts}</select></label></div>
+<div class="yrow"><label><span>{L("Şehir", "City")} *</span><input name="sehir" required maxlength="80"></label>
+<label><span>{L("Ülke", "Country")}</span><input name="ulke" maxlength="60" value="{L("Türkiye", "")}"></label></div>
+<div class="yrow"><label><span>{L("Sahnenin web sitesi", "Venue website")} *</span><input type="url" name="web_sitesi" required maxlength="300" placeholder="https://"></label>
+<label><span>{L("Sahnenin santral / iletişim telefonu", "Venue switchboard / public phone")}</span><input type="tel" name="sahne_telefonu" maxlength="40"></label></div>
 </fieldset>
-<fieldset><legend><span class="n">2</span>{L("Teknik bilgiler", "Technical details")}<small>{L("isteğe bağlı ama çok işe yarar", "optional but very useful")}</small></legend>
-<div class="yrow3"><label><span>{L("Sahne genişliği (m)", "Stage width (m)")}</span><input name="w" inputmode="decimal"></label>
-<label><span>{L("Derinlik (m)", "Depth (m)")}</span><input name="d" inputmode="decimal"></label>
-<label><span>{L("Yükseklik / grid (m)", "Height / grid (m)")}</span><input name="h" inputmode="decimal"></label></div>
-<label><span>{L("Asma noktaları ve yük kapasiteleri", "Rigging points and load capacities")}</span><textarea name="rigging" maxlength="2000" placeholder="{L("Örn. 24 motor noktası, her biri 500 kg; ön truss 12 m", "e.g. 24 motor points, 500 kg each; front truss 12 m")}"></textarea></label>
-<label><span>{L("Elektrik (güç, faz, soket)", "Power (capacity, phases, connectors)")}</span><textarea name="power" maxlength="1000" placeholder="{L("Örn. 3 × 125 A CEE, 2 × 63 A", "e.g. 3 × 125 A CEE, 2 × 63 A")}"></textarea></label>
-<label><span>{L("Mevcut ışık parkı ve konsol", "House lighting inventory and console")}</span><textarea name="inventory" maxlength="4000" placeholder="{L("Örn. 24 × Robe MegaPointe, 12 × LED wash, grandMA3 light", "e.g. 24 × Robe MegaPointe, 12 × LED wash, grandMA3 light")}"></textarea></label>
-<label><span>{L("Notlar (yükleme kapısı, erişim, kısıtlar)", "Notes (load-in door, access, restrictions)")}</span><textarea name="notes" maxlength="4000" placeholder="{L("Örn. yükleme kapısı 3 × 4 m, sahneye rampa ile ulaşılır", "e.g. load-in door 3 × 4 m, ramp access to stage")}"></textarea></label>
-<div class="yrow"><label><span>{L("Teknik iletişim e-postası (yayınlanır; kurumsal adres önerilir)", "Technical contact email (published; use a company address)")}</span><input type="email" name="contact_email" maxlength="120"></label>
-<label><span>{L("Web sitesi", "Website")}</span><input type="url" name="website" maxlength="300" placeholder="https://"></label></div>
+<fieldset><legend><span class="n">2</span>{L("Siz", "You")}<small>{L("yayınlanmaz, sadece teyit için", "not published, only for verification")}</small></legend>
+<div class="yrow"><label><span>{L("Adınız", "Your name")} *</span><input name="gonderen_ad" required minlength="2" maxlength="120" autocomplete="name"></label>
+<label><span>{L("Sahnedeki göreviniz", "Your role at the venue")} *</span><input name="gorev" required maxlength="120" placeholder="{L("Örn. teknik müdür", "e.g. technical manager")}"></label></div>
+<label><span>{L("E-postanız *  (sahnenin alan adındaki kurumsal adresiniz teyidi hızlandırır)", "Your email *  (a company address on the venue’s domain speeds up verification)")}</span><input type="email" name="gonderen_email" required maxlength="120" autocomplete="email"></label>
 </fieldset>
-<fieldset><legend><span class="n">3</span>{L("Dosyalar", "Files")}</legend>
-<label><span>{L("PDF (zorunlu), DWG, DXF, MVR, 3D model (GLB), JPG, PNG · dosya başına en fazla 50 MB. 3D modeliniz yoksa sorun değil: PDF planınızdan biz çıkarabiliriz.", "PDF (required), DWG, DXF, MVR, 3D model (GLB), JPG, PNG · up to 50 MB each. No 3D model? No problem: we can build one from your PDF plan.")}</span><input type="file" name="files" multiple required accept=".pdf,.dwg,.dxf,.mvr,.glb,.jpg,.jpeg,.png,.webp"></label>
-<p class="tnote">{L("Yalnızca sahne ve teknik alan planlarını yükleyin. Tahliye, güvenlik ya da bina sistemleri planları, kişilerin tanınabildiği fotoğraflar ve kişisel veri içeren dosyalar yüklemeyin.", "Upload stage and technical-area plans only. Do not upload evacuation, security or building-systems plans, photos where people can be recognised, or files with personal data.")}</p>
+<fieldset><legend><span class="n">3</span>{L("Teknik bilgiler", "Technical details")}<small>{L("isteğe bağlı ama çok işe yarar", "optional but very useful")}</small></legend>
+<div class="yrow3"><label><span>{L("Sahne genişliği (m)", "Stage width (m)")}</span><input name="w" inputmode="decimal" maxlength="8"></label>
+<label><span>{L("Derinlik (m)", "Depth (m)")}</span><input name="d" inputmode="decimal" maxlength="8"></label>
+<label><span>{L("Yükseklik / grid (m)", "Height / grid (m)")}</span><input name="h" inputmode="decimal" maxlength="8"></label></div>
+<label><span>{L("Asma noktaları ve yük kapasiteleri", "Rigging points and load capacities")}</span><textarea name="asma" maxlength="2000" placeholder="{L("Örn. 24 motor noktası, her biri 500 kg; ön truss 12 m", "e.g. 24 motor points, 500 kg each; front truss 12 m")}"></textarea></label>
+<label><span>{L("Elektrik (güç, faz, soket)", "Power (capacity, phases, connectors)")}</span><textarea name="elektrik" maxlength="1000" placeholder="{L("Örn. 3 × 125 A CEE, 2 × 63 A", "e.g. 3 × 125 A CEE, 2 × 63 A")}"></textarea></label>
+<label><span>{L("Mevcut ışık parkı ve konsol", "House lighting inventory and console")}</span><textarea name="isik_parki" maxlength="4000" placeholder="{L("Örn. 24 × Robe MegaPointe, 12 × LED wash, grandMA3 light", "e.g. 24 × Robe MegaPointe, 12 × LED wash, grandMA3 light")}"></textarea></label>
+<label><span>{L("Notlar (yükleme kapısı, erişim, kısıtlar)", "Notes (load-in door, access, restrictions)")}</span><textarea name="notlar" maxlength="4000" placeholder="{L("Örn. yükleme kapısı 3 × 4 m, sahneye rampa ile ulaşılır", "e.g. load-in door 3 × 4 m, ramp access to stage")}"></textarea></label>
+<label><span>{L("Sayfada yayınlanacak teknik iletişim e-postası (kurumsal adres önerilir)", "Technical contact email to publish (use a company address)")}</span><input type="email" name="yayinlanacak_email" maxlength="120"></label>
 </fieldset>
-<fieldset><legend><span class="n">4</span>{L("Onay", "Confirm")}</legend>
-<label class="ychk"><input type="checkbox" name="authority" required><span>{L("Bu sahne adına yükleme yapmaya yetkiliyim ve dosyaların hak sahibiyim ya da hak sahibinden izin aldım.", "I am authorised to upload on behalf of this venue, and I own the rights to these files or have permission from the rights holder.")}</span></label>
-<label class="ychk"><input type="checkbox" name="license" required><span>{L('<a href="{{terms}}" target="_blank">Kullanım koşullarını</a> ve <a href="{{privacy}}" target="_blank">aydınlatma metnini</a> okudum; dosyaların koşullardaki lisansla herkese açık yayınlanmasını kabul ediyorum. E-posta ve IP adresimin kayıt için Supabase aracılığıyla yurt dışındaki (AB) sunuculara aktarılmasına açık rıza veriyorum.', 'I have read the <a href="{{terms}}" target="_blank">terms of use</a> and the <a href="{{privacy}}" target="_blank">privacy notice</a>; I agree that the files are published under the licence in the terms. I consent to my email and IP address being stored for this purpose on Supabase servers in the EU.')}</span></label>
+<fieldset><legend><span class="n">4</span>{L("Dosyalar", "Files")}</legend>
+<label><span>{L("Dosyalarınızın paylaşım bağlantısı (Google Drive, Dropbox, WeTransfer…) *", "Share link to your files (Google Drive, Dropbox, WeTransfer…) *")}</span><input type="url" name="dosya_baglantisi" required maxlength="600" placeholder="https://"></label>
+<p class="tnote">{L("En az bir PDF (sahne planı ya da teknik şartname) olsun. DWG, DXF, MVR, 3D model (GLB) ve sahne fotoğrafları da ekleyebilirsiniz. 3D modeliniz yoksa sorun değil: PDF planınızdan biz çıkarabiliriz. Tahliye, güvenlik ya da bina sistemleri planları, kişilerin tanınabildiği fotoğraflar ve kişisel veri içeren dosyalar paylaşmayın.", "Include at least one PDF (stage plan or technical specification). You can also add DWG, DXF, MVR, a 3D model (GLB) and stage photos. No 3D model? No problem: we can build one from your PDF plan. Do not share evacuation, security or building-systems plans, photos where people can be recognised, or files with personal data.")}</p>
 </fieldset>
-<button class="btn go" type="submit">{L("Onaya gönder", "Submit for review")}</button><p class="ymsg" hidden></p>
-</form></template>'''
+<fieldset><legend><span class="n">5</span>{L("Onay", "Confirm")}</legend>
+<label class="ychk"><input type="checkbox" name="yetki_beyani" value="evet" required><span>{L("Bu sahne adına başvurmaya yetkiliyim ve dosyaların hak sahibiyim ya da hak sahibinden izin aldım.", "I am authorised to submit on behalf of this venue, and I own the rights to these files or have permission from the rights holder.")}</span></label>
+<label class="ychk"><input type="checkbox" name="kosullar" value="evet" required><span>{L('<a href="{{terms}}" target="_blank">Kullanım koşullarını</a> okudum; dosyaların koşullardaki lisansla herkese açık yayınlanmasını kabul ediyorum.', 'I have read the <a href="{{terms}}" target="_blank">terms of use</a> and agree that the files are published under the licence in the terms.')}</span></label>
+{consent(lang, "bu formdaki bilgilerin", "the details in this form")}
+</fieldset>
+<button class="btn go" type="submit">{L("Gönder", "Submit")}</button><p class="ymsg" hidden></p>
+</form>'''
 
 
 def req_form(lang):
     tr = lang == 'tr'
     L = (lambda a, b: a if tr else b)
-    return f'''<form class="sform" novalidate>
-<div class="yrow"><label><span>{L("Sahne adı", "Venue name")} *</span><input name="venue_name" required minlength="2" maxlength="120"></label>
-<label><span>{L("Şehir", "City")} *</span><input name="city" required maxlength="80"></label></div>
-<div class="yrow"><label><span>{L("Adınız", "Your name")} *</span><input name="contact_name" required minlength="2" maxlength="120" autocomplete="name"></label>
-<label><span>{L("Ülke kodu", "Country code")}</span><input name="country" maxlength="2" pattern="[A-Za-z]{{2}}" value="{L("TR", "")}" placeholder="TR"></label></div>
-<div class="yrow"><label><span>E-posta *</span><input type="email" name="contact_email" required maxlength="120" autocomplete="email"></label>
-<label><span>{L("Telefon (isteğe bağlı)", "Phone (optional)")}</span><input type="tel" name="contact_phone" maxlength="40" autocomplete="tel"></label></div>
-<label><span>{L("Ne istiyorsunuz? (plan, teknik şartname, MVR, 3D model; sahnenin kabaca boyutu)", "What do you need? (plan, tech spec, MVR, 3D model; rough stage size)")} *</span><textarea name="what_needed" required minlength="5" maxlength="4000"></textarea></label>
-<label class="ychk"><input type="checkbox" name="has_existing"><span>{L("Elimizde eski çizim ya da ölçü var", "We have old drawings or measurements")}</span></label>
-<label class="ychk"><input type="checkbox" name="consent" required><span>{L('<a href="{{privacy}}" target="_blank">Aydınlatma metnini</a> okudum; bilgilerimin bu talebe cevap vermek için kullanılmasına ve Supabase aracılığıyla AB’deki sunuculara aktarılmasına açık rıza veriyorum.', 'I have read the <a href="{{privacy}}" target="_blank">privacy notice</a> and consent to my details being used to answer this request and stored on Supabase servers in the EU.')}</span></label>
+    return f'''<form class="sform" novalidate>{HONEY}
+<div class="yrow"><label><span>{L("Sahne adı", "Venue name")} *</span><input name="sahne_adi" required minlength="2" maxlength="120"></label>
+<label><span>{L("Şehir", "City")} *</span><input name="sehir" required maxlength="80"></label></div>
+<div class="yrow"><label><span>{L("Adınız", "Your name")} *</span><input name="ad" required minlength="2" maxlength="120" autocomplete="name"></label>
+<label><span>{L("Ülke", "Country")}</span><input name="ulke" maxlength="60" value="{L("Türkiye", "")}"></label></div>
+<div class="yrow"><label><span>E-posta *</span><input type="email" name="email" required maxlength="120" autocomplete="email"></label>
+<label><span>{L("Telefon (isteğe bağlı)", "Phone (optional)")}</span><input type="tel" name="telefon" maxlength="40" autocomplete="tel"></label></div>
+<label><span>{L("Ne istiyorsunuz? (plan, teknik şartname, MVR, 3D model; sahnenin kabaca boyutu)", "What do you need? (plan, tech spec, MVR, 3D model; rough stage size)")} *</span><textarea name="istek" required minlength="5" maxlength="4000"></textarea></label>
+<label class="ychk"><input type="checkbox" name="elde_cizim_var" value="evet"><span>{L("Elimizde eski çizim ya da ölçü var", "We have old drawings or measurements")}</span></label>
+{consent(lang, "bilgilerimin bu talebe cevap vermek için kullanılmasına ve", "my details being used to answer this request and")}
 <button class="btn go" type="submit">{L("Talebi gönder", "Send request")}</button><p class="ymsg" hidden></p>
 </form>'''
 
@@ -210,26 +226,26 @@ def req_form(lang):
 def terms(lang):
     if lang == 'tr':
         return '''<main id="main" class="doc"><h1>Sahne kütüphanesi kullanım koşulları</h1><p class="meta">Son güncelleme: 10 Aralık 2026</p>
-<p>Bu koşullar lampofflighting.com/sahneler adresindeki sahne kütüphanesine (bundan sonra “kütüphane”) dosya yükleyenler ve kütüphaneyi kullananlar için geçerlidir. Kütüphaneyi Melis Karaman (“LampOff”) işletir. İletişim: <a href="mailto:info@lampofflighting.com">info@lampofflighting.com</a>.</p>
-<h2>LampOff’un rolü</h2><p>LampOff, sahnelerin kendi yüklediği bilgi ve dosyaları barındırır ve yayınlar. 5651 sayılı Kanun kapsamında yer sağlayıcıdır. Yüklenen içeriğin doğruluğundan ve hukuka uygunluğundan yükleyen sorumludur. LampOff her yüklemeyi yayından önce kontrol eder, ama bu kontrol içeriğin doğru ya da eksiksiz olduğunu garanti etmez.</p>
-<h2>Kimler yükleyebilir</h2><p>Yalnızca ilgili sahnenin işletmecisi ya da onun adına yetkili kişiler yükleyebilir. Yükleyen, e-posta adresini doğrular ve sahne adına yükleme yetkisi olduğunu, dosyaların hak sahibi olduğunu ya da hak sahibinden (ör. çizimi yapan mimar veya tasarımcı) izin aldığını beyan eder. LampOff, sahnenin isteği ve onayıyla sahne adına çizim ve 3D model hazırlayıp yayınlayabilir; bunlar “LampOff tarafından hazırlandı” etiketiyle gösterilir.</p>
+<p>Bu koşullar lampofflighting.com/sahneler adresindeki sahne kütüphanesine (bundan sonra “kütüphane”) dosya gönderenler ve kütüphaneyi kullananlar için geçerlidir. Kütüphaneyi Melis Karaman (“LampOff”) işletir. İletişim: <a href="mailto:info@lampofflighting.com">info@lampofflighting.com</a>.</p>
+<h2>LampOff’un rolü</h2><p>LampOff, sahnelerin kendi gönderdiği bilgi ve dosyaları kontrol edip yayınlar. Gönderilen içeriğin doğruluğundan ve hukuka uygunluğundan gönderen sorumludur. LampOff her başvuruyu yayından önce sahneyle teyit etmeye çalışır ve kontrol eder, ama bu kontrol içeriğin doğru ya da eksiksiz olduğunu garanti etmez.</p>
+<h2>Kimler başvurabilir</h2><p>Yalnızca ilgili sahnenin işletmecisi ya da onun adına yetkili kişiler başvurabilir. Başvuran adını, sahnedeki görevini ve iletişim bilgilerini verir; sahne adına başvurma yetkisi olduğunu, dosyaların hak sahibi olduğunu ya da hak sahibinden (ör. çizimi yapan mimar veya tasarımcı) izin aldığını beyan eder. LampOff, sahnenin isteği ve onayıyla sahne adına çizim ve 3D model hazırlayıp yayınlayabilir; bunlar “LampOff tarafından hazırlandı” etiketiyle gösterilir. Bilgileri sahnenin kendisiyle (ör. kurumsal e-posta adresi ya da sahnenin herkese açık telefonu üzerinden) teyit ettiğimiz sahneler “Sahne doğruladı” etiketiyle gösterilir.</p>
 <h2>Yüklenebilecek içerik</h2><ul><li>Sahne ve teknik alan planları, kesitler, teknik şartnameler, ışık ve ses parkı listeleri, DWG/DXF/MVR dosyaları, 3D modeller (GLB), sahne fotoğrafları.</li><li>Yüklenmemesi gerekenler: tahliye, güvenlik ve bina sistemleri planları; kişilerin tanınabildiği fotoğraflar; kişisel veri (yetkili kişi adı, kişisel telefon gibi); başkasına ait olup izni alınmamış çizimler; zararlı yazılım.</li></ul>
-<h2>Lisans</h2><p>Yükleyen, yüklediği dosya ve bilgiler için LampOff’a dünya çapında, ücretsiz, münhasır olmayan, yükleme yayında kaldıkça süren bir lisans verir: içeriği barındırma, görüntüleme için biçimini dönüştürme (ör. önizleme), yüklenen planlardan sahnenin 3D modelini hazırlama ve bunları kütüphanede ve LampOff uygulamalarında herkese açık yayınlama. LampOff’un hazırladığı 3D model, sahne onayladıktan sonra yayınlanır. Ziyaretçiler, kütüphanedeki içeriği bir prodüksiyonu planlamak amacıyla görüntüleyebilir, indirebilir ve kendi çalışmalarında (ör. ışık planı, rider) kullanabilir. İçeriğin kendisini satmak, başka bir veritabanında toplu yeniden yayınlamak ya da sahneyi yanıltıcı biçimde temsil etmek yasaktır. Telif hakkı hak sahibinde kalır.</p>
+<h2>Lisans</h2><p>Gönderen, gönderdiği dosya ve bilgiler için LampOff’a dünya çapında, ücretsiz, münhasır olmayan, yükleme yayında kaldıkça süren bir lisans verir: içeriği barındırma, görüntüleme için biçimini dönüştürme (ör. önizleme), yüklenen planlardan sahnenin 3D modelini hazırlama ve bunları kütüphanede ve LampOff uygulamalarında herkese açık yayınlama. LampOff’un hazırladığı 3D model, sahne onayladıktan sonra yayınlanır. Ziyaretçiler, kütüphanedeki içeriği bir prodüksiyonu planlamak amacıyla görüntüleyebilir, indirebilir ve kendi çalışmalarında (ör. ışık planı, rider) kullanabilir. İçeriğin kendisini satmak, başka bir veritabanında toplu yeniden yayınlamak ya da sahneyi yanıltıcı biçimde temsil etmek yasaktır. Telif hakkı hak sahibinde kalır.</p>
 <h2>Önemli güvenlik uyarısı</h2><p>Asma noktası, yük kapasitesi, elektrik ve ölçü bilgileri sahne tarafından verilir ve değişmiş olabilir. Bu bilgilere dayanarak kurulum yapmadan önce her zaman sahnenin teknik ekibiyle teyit edin. LampOff, kütüphanedeki bilgilerin kullanımından doğan zararlardan, kanunen sınırlanamayan haller dışında sorumlu değildir.</p>
-<h2>Onay, ret ve kaldırma</h2><p>Her yükleme önce onay kuyruğuna girer. Bu koşullara uymayan, eksik ya da şüpheli yüklemeleri reddederiz ve gerekçesini yükleyene e-postayla bildiririz. Yayındaki bir içerik hakkında sahne, hak sahibi ya da herhangi biri her sahne sayfasındaki “Hatalı ya da izinsiz içerik bildir” formuyla veya <a href="mailto:info@lampofflighting.com">info@lampofflighting.com</a> adresinden bildirimde bulunabilir. Usulüne uygun bildirimleri inceler, hukuka aykırı bulduğumuz içeriği yayından kaldırır ve kararımızı gerekçesiyle bildiririz. Kişilik hakkı ihlali başvurularına en geç 24 saat içinde cevap veririz. Kararımıza itiraz etmek için aynı adrese yazabilirsiniz.</p>
-<h2>Kayıtlar</h2><p>5651 sayılı Kanun ve ilgili yönetmelik gereği yükleme ve bildirimlere ait trafik bilgisini (IP adresi, zaman) mevzuattaki süre boyunca saklarız. Kişisel verilerin işlenmesi için <a href="../../gizlilik.html#sahneler">gizlilik politikasına</a> bakın.</p>
-<h2>Hesap ve kötüye kullanım</h2><p>Aynı anda en fazla 5 sahne onay bekleyebilir. Koşulları tekrar tekrar ihlal edenlerin yükleme yapmasını engelleyebiliriz.</p>
+<h2>Onay, ret ve kaldırma</h2><p>Hiçbir başvuru kendiliğinden yayınlanmaz. Bu koşullara uymayan, eksik ya da şüpheli başvuruları yayınlamayız ve gerekçesini gönderene e-postayla bildiririz. Yayındaki bir içerik hakkında sahne, hak sahibi ya da herhangi biri her sahne sayfasındaki “Hatalı ya da izinsiz içerik bildir” formuyla veya <a href="mailto:info@lampofflighting.com">info@lampofflighting.com</a> adresinden bildirimde bulunabilir. Usulüne uygun bildirimleri inceler, hukuka aykırı bulduğumuz içeriği yayından kaldırır ve kararımızı gerekçesiyle bildiririz. Kişilik hakkı ihlali başvurularına en geç 24 saat içinde cevap veririz. Kararımıza itiraz etmek için aynı adrese yazabilirsiniz.</p>
+<h2>Kayıtlar</h2><p>Başvuru ve bildirim e-postalarını, yayınlanan içeriğin kaynağını gösterebilmek için içerik yayında kaldıkça saklarız. Kişisel verilerin işlenmesi için <a href="../../gizlilik.html#sahneler">gizlilik politikasına</a> bakın.</p>
+<h2>Kötüye kullanım</h2><p>Koşulları tekrar tekrar ihlal edenlerin başvurularını kabul etmeyebiliriz.</p>
 <h2>Değişiklikler ve uygulanacak hukuk</h2><p>Bu koşulları değiştirirsek güncel hâli bu sayfada yayınlanır. Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır; tüketicilerin kendi ülkelerindeki zorunlu hakları saklıdır.</p></main>'''
     return '''<main id="main" class="doc"><h1>Venue library terms of use</h1><p class="meta">Last updated: 10 December 2026</p>
-<p>These terms apply to anyone who uploads to or uses the venue library at lampofflighting.com/en/venues (the “library”). The library is operated by Melis Karaman (“LampOff”), Turkey. Contact and single point of contact: <a href="mailto:info@lampofflighting.com">info@lampofflighting.com</a> (English or Turkish).</p>
-<h2>LampOff’s role</h2><p>LampOff hosts and publishes information and files uploaded by venues. It is a hosting provider under Turkish Law No. 5651 and a hosting service under the EU Digital Services Act. The uploader is responsible for the accuracy and lawfulness of uploaded content. LampOff reviews every upload before publication, but this review does not guarantee that content is correct or complete.</p>
-<h2>Who may upload</h2><p>Only the venue operator or people authorised by it. The uploader verifies their email address and confirms that they are authorised to upload on behalf of the venue and that they own the rights to the files or have permission from the rights holder (for example the architect or designer who made the drawing). At a venue’s request and with its approval, LampOff may prepare and publish drawings and 3D models on the venue’s behalf; these are shown with a “Prepared by LampOff” badge.</p>
+<p>These terms apply to anyone who submits to or uses the venue library at lampofflighting.com/en/venues (the “library”). The library is operated by Melis Karaman (“LampOff”), Turkey. Contact and single point of contact: <a href="mailto:info@lampofflighting.com">info@lampofflighting.com</a> (English or Turkish).</p>
+<h2>LampOff’s role</h2><p>LampOff reviews and publishes information and files submitted by venues. The submitter is responsible for the accuracy and lawfulness of the content. LampOff tries to confirm every submission with the venue and reviews it before publication, but this review does not guarantee that content is correct or complete.</p>
+<h2>Who may submit</h2><p>Only the venue operator or people authorised by it. The submitter gives their name, role at the venue and contact details, and confirms that they are authorised to submit on behalf of the venue and that they own the rights to the files or have permission from the rights holder (for example the architect or designer who made the drawing). At a venue’s request and with its approval, LampOff may prepare and publish drawings and 3D models on the venue’s behalf; these are shown with a “Prepared by LampOff” badge. Venues whose information we have confirmed with the venue itself (for example via a company email address or the venue’s public phone number) are shown with a “Verified by venue” badge.</p>
 <h2>What may be uploaded</h2><ul><li>Stage and technical-area plans, sections, technical specifications, lighting and sound inventories, DWG/DXF/MVR files, 3D models (GLB), photos of the stage.</li><li>Not allowed: evacuation, security and building-systems plans; photos in which people can be recognised; personal data (such as a staff member’s name or private phone number); drawings owned by others without permission; malware.</li></ul>
-<h2>Licence</h2><p>The uploader grants LampOff a worldwide, royalty-free, non-exclusive licence, lasting as long as the upload is published, to host the content, convert its format for display (e.g. previews), build a 3D model of the venue from the uploaded plans, and publish these openly in the library and in LampOff apps. A 3D model prepared by LampOff is published only after the venue approves it. Visitors may view and download library content and use it in their own work (e.g. lighting plots, riders) to plan a production. Selling the content itself, bulk republishing it in another database, or misrepresenting the venue is not allowed. Copyright stays with the rights holder.</p>
+<h2>Licence</h2><p>The submitter grants LampOff a worldwide, royalty-free, non-exclusive licence, lasting as long as the upload is published, to host the content, convert its format for display (e.g. previews), build a 3D model of the venue from the uploaded plans, and publish these openly in the library and in LampOff apps. A 3D model prepared by LampOff is published only after the venue approves it. Visitors may view and download library content and use it in their own work (e.g. lighting plots, riders) to plan a production. Selling the content itself, bulk republishing it in another database, or misrepresenting the venue is not allowed. Copyright stays with the rights holder.</p>
 <h2>Important safety notice</h2><p>Rigging, load, power and dimension data are provided by the venue and may have changed. Always confirm them with the venue’s technical team before load-in. Except where liability cannot be limited by law, LampOff is not liable for damage arising from the use of library information.</p>
-<h2>Review, rejection and removal</h2><p>Every upload first enters a review queue. We reject uploads that break these terms or are incomplete or suspicious, and tell the uploader why by email. Anyone (the venue, a rights holder or any other person) can report published content with the “Report wrong or unauthorised content” form on each venue page or by writing to <a href="mailto:info@lampofflighting.com">info@lampofflighting.com</a>. We review reports, remove content we find unlawful or in breach of these terms, and give a statement of reasons to the uploader and, where we have their email, the reporter. You can contest our decision by writing to the same address.</p>
-<h2>Records</h2><p>Under Turkish Law No. 5651 we keep traffic data (IP address, time) for uploads and reports for the period required by law. For personal data, see the <a href="../../privacy.html#venues">privacy policy</a>.</p>
-<h2>Abuse</h2><p>At most 5 venues per user can be pending review at a time. We may block repeat offenders from uploading.</p>
+<h2>Review, rejection and removal</h2><p>Nothing is published automatically. We do not publish submissions that break these terms or are incomplete or suspicious, and tell the submitter why by email. Anyone (the venue, a rights holder or any other person) can report published content with the “Report wrong or unauthorised content” form on each venue page or by writing to <a href="mailto:info@lampofflighting.com">info@lampofflighting.com</a>. We review reports, remove content we find unlawful or in breach of these terms, and give a statement of reasons to the uploader and, where we have their email, the reporter. You can contest our decision by writing to the same address.</p>
+<h2>Records</h2><p>We keep submission and report emails for as long as the related content is published, so we can show where it came from. For personal data, see the <a href="../../privacy.html#venues">privacy policy</a>.</p>
+<h2>Abuse</h2><p>We may refuse submissions from repeat offenders.</p>
 <h2>Changes and governing law</h2><p>If we change these terms, the current version is published on this page. These terms are governed by the laws of the Republic of Turkey; mandatory consumer rights in your own country are not affected.</p></main>'''
 
 
@@ -248,13 +264,11 @@ def build():
              + ('Tüm sahneler' if tr else 'All venues') + '</a></p><div data-s-page="venue" data-s-links="{{links}}"></div></div></main>')
         page(lang, 'add', t['add_title'], t['add_desc'],
              '<main id="main" class="pg">' + hero(t['add_kicker'], t['add_h1'], t['add_lead']) +
-             '<div class="wrap soonbody">' + add_form(lang) + '<div data-s-page="add" data-s-links="{{links}}"></div>'
+             '<div class="wrap soonbody"><div data-s-page="add" data-s-links="{{links}}">' + add_form(lang) + '</div>'
              f'<p class="tnote">{"Çiziminiz yok mu?" if tr else "No drawing yet?"} <a href="{{{{request}}}}">{t["req_btn"]}</a></p></div></main>')
         page(lang, 'request', t['req_title'], t['req_desc'],
              '<main id="main" class="pg">' + hero(t['req_kicker'], t['req_h1'], t['req_lead']) +
              '<div class="wrap soonbody">' + steps(STEPS[lang]['request']) + '<div data-s-page="request" data-s-links="{{links}}">' + req_form(lang) + '</div></div></main>')
-        page(lang, 'admin', t['admin_title'], '', '<main id="main" class="pg"><div class="wrap soonbody" style="padding-top:32px"><h1>'
-             + t['admin_title'].split(' – ')[0] + '</h1><div data-s-page="admin" data-s-links="{{links}}"></div></div></main>', robots='noindex,nofollow')
         page(lang, 'terms', t['terms_title'], t['terms_desc'], terms(lang), script=False)
 
 

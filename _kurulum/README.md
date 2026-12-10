@@ -1,24 +1,98 @@
-# Sahne kütüphanesi kurulumu
+# Sahne kütüphanesi: işleyiş ve kurulum
 
-Bu klasör sitede yayınlanan sayfaların parçası değildir; kurulum dosyalarıdır.
+Sunucu kodu ve veritabanı yok. Sayfalar statik, sahne listesi `sahneler/veri.json` dosyasında,
+dosyalar Cloudflare R2'de. Başvurular, bildirimler ve çizim talepleri FormSubmit ile
+info@lampofflighting.com adresine e-posta olarak gelir.
 
-- `sahneler-supabase.sql`: veritabanı tabloları, erişim kuralları (RLS) ve dosya deposu.
-- `sahneler_sayfalar.py`: `sahneler/` ve `en/venues/` sayfalarını üretir. Menü ya da metin değişince `python3 _kurulum/sahneler_sayfalar.py` ile yeniden üretin.
+- Sayfalar: `/sahneler/` (TR) ve `/en/venues/` (EN). Üretici: `python3 _kurulum/sahneler_sayfalar.py`
+  (menü ve altbilgi studio/ sayfalarından kopyalanır; studio değişince tekrar çalıştırın).
+- Kod: `assets/sahneler.js`, stil: `assets/sahneler.css`, 3D görüntüleyici: `assets/sahne3d.js` (kaynağı `_kurulum/sahne3d/`).
+- Ayar: `assets/sahneler-config.js` içindeki `files` = R2 adresi.
 
-Supabase ayarı yapılana kadar sayfalar "hazırlanıyor" yazısı gösterir; site bozulmaz.
+## Bir başvuru geldiğinde
 
-## Supabase'i açma (bir kez, ~15 dakika)
+1. E-postadaki **alan_adi_eslesmesi** satırına bakın.
+   - `EVET`: gönderenin e-postası sahnenin web sitesiyle aynı alan adında. Bu adrese kısa bir teyit e-postası atmak yeterli.
+   - `HAYIR`: sahnenin **kendi web sitesindeki** telefonu arayıp gönderenin orada çalıştığını teyit edin. Formdaki telefona değil, sitedeki numaraya güvenin.
+2. Dosya bağlantısını açın: en az bir PDF var mı, kişisel veri, tahliye veya güvenlik planı, tanınabilir yüz var mı?
+3. Ölçüler mantıklı mı (form 2–120 m dışını zaten kabul etmez)?
+4. Uygunsa yayınlayın (aşağıda), uygun değilse gerekçesiyle gönderene yazın.
 
-1. supabase.com'da hesap açın, **New project** deyin. Bölge: **Central EU (Frankfurt)**. Plan: Free.
-2. **SQL Editor**'de `sahneler-supabase.sql` dosyasının tamamını yapıştırıp **Run** deyin.
-3. **Authentication > URL Configuration**: Site URL `https://lampofflighting.com`. Redirect URLs'e şunları ekleyin:
-   `https://lampofflighting.com/sahneler/**` ve `https://lampofflighting.com/en/venues/**`
-4. **Authentication > Emails > SMTP Settings**: kendi e-posta sunucunuzu (info@lampofflighting.com) girin. Supabase'in yerleşik e-postası saatte yalnızca birkaç giriş bağlantısı gönderir.
-   İsterseniz "Magic Link" e-posta şablonunu Türkçe/İngilizce yazın.
-5. **Project Settings > API**: "Project URL" ve "anon public" anahtarı `assets/sahneler-config.js` içine yazın.
-   `service_role` anahtarını asla siteye koymayın.
-6. Siteyi yayınladıktan sonra `/sahneler/yonetim/` sayfasında kendi e-postanızla bir kez giriş yapın, sonra SQL Editor'de:
-   `insert into public.admins(user_id) select id from auth.users where email = 'SIZIN-EPOSTANIZ';`
-7. (Önerilir) **Database > Extensions**'tan `pg_cron`'u açıp SQL dosyasının sonundaki temizlik işini çalıştırın.
+## Sahne yayınlama
 
-Not: Free planda proje 1 hafta hiç kullanılmazsa uyku moduna geçer. Gerçek kullanım başlayınca Pro plana (ayda 25 $'dan başlıyor) geçin.
+1. Dosyaları R2'deki depoya, sahnenin kısa adıyla bir klasöre yükleyin: `kadikoy-sahne-istanbul/plan.pdf`.
+   Dosya adlarında Türkçe karakter ve boşluk kullanmayın.
+2. `sahneler/veri.json` içindeki `sahneler` listesine bir kayıt ekleyin:
+
+```json
+{
+  "slug": "kadikoy-sahne-istanbul",
+  "name": "Kadıköy Sahne",
+  "name_en": "Kadikoy Stage",
+  "city": "İstanbul", "country": "TR", "type": "theatre",
+  "w": 14, "d": 10, "h": 8.5,
+  "rigging": "16 motor noktası, her biri 500 kg",
+  "power": "2 × 125 A CEE",
+  "inventory": "12 × LED wash, grandMA3 light",
+  "notes": "Yükleme kapısı 3 × 4 m",
+  "contact_email": "teknik@kadikoysahne.com",
+  "website": "https://kadikoysahne.com",
+  "verified": true,
+  "lampoff": false,
+  "updated": "2026-12-10",
+  "files": [
+    { "kind": "plan", "title": "Sahne planı 2026.pdf", "path": "kadikoy-sahne-istanbul/plan.pdf", "size": 2400000 },
+    { "kind": "cad", "title": "Plan.dwg", "path": "kadikoy-sahne-istanbul/plan.dwg" },
+    { "kind": "model3d", "title": "3D model", "path": "kadikoy-sahne-istanbul/model.glb" }
+  ]
+}
+```
+
+- `type`: theatre, concert, club, outdoor, multi, tv, other.
+- `kind`: plan, rider, cad, mvr, model3d, photo, other. `size` bayt cinsinden, isteğe bağlı.
+- `verified: true` yalnızca sahneyle teyit edildiyse ("Sahne doğruladı" rozeti çıkar).
+- `lampoff: true` çizimi LampOff hazırladıysa ve sahne onayladıysa.
+- `rigging_en`, `power_en`, `inventory_en`, `notes_en` yazılırsa İngilizce sayfada onlar görünür.
+- Yayından kaldırmak için kaydı silin ya da `"yayinda": false` ekleyin; R2'deki dosyaları da silin.
+- 3D model metre biriminde, Y ekseni yukarı GLB olmalı (sitedeki Dönüştürücü'nün çıktısı böyle). 10 MB altında tutun.
+- Kaydettikten sonra JSON'un bozulmadığını kontrol edin: `python3 -m json.tool sahneler/veri.json`.
+
+R2 henüz kurulmadıysa (`files` boş) dosyalar `sahneler/dosyalar/` klasöründen okunur. Bu sadece birkaç küçük dosya için;
+sitenin toplam boyutunu büyütmemek için asıl yer R2.
+
+## Cloudflare kurulumu (bir kerelik, Melis)
+
+Hesap, alan adı ve faturalama sahibin elinde olmalı; şifre veya anahtar kimseyle paylaşılmaz.
+
+1. **Hesap:** cloudflare.com'da ücretsiz hesap açın, iki adımlı doğrulamayı açın.
+2. **Alan adı:** "Add a domain" ile lampofflighting.com'u ekleyin (Free plan). Cloudflare mevcut DNS kayıtlarını okur.
+   Taşımadan önce listede **MX ve TXT (SPF/DKIM)** kayıtlarının, yani info@ e-postasının kayıtlarının eksiksiz
+   olduğunu kontrol edin. Sonra alan adını aldığınız firmanın panelinde ad sunucularını Cloudflare'in verdiği iki
+   adresle değiştirin. Geçiş birkaç saat sürebilir; bu sürede site ve e-posta çalışmaya devam eder.
+3. **Site:** "Workers & Pages" bölümünden GitHub'daki lampoff-site deposunu bağlayın (derleme komutu yok, çıktı klasörü
+   kök). Her push'ta site kendiliğinden yayınlanır. Sonra özel alan adı olarak lampofflighting.com'u ekleyin ve
+   GitHub Pages'teki özel alan adını kaldırın.
+4. **R2:** R2'yi etkinleştirin, `lampoff-sahneler` adında bir depo (bucket) açın. Ayarlar > Public access >
+   Custom domain ile `dosya.lampofflighting.com` adresini bağlayın.
+5. **CORS** (3D modelin sitede açılması için): depo ayarları > CORS policy:
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://lampofflighting.com", "https://www.lampofflighting.com"],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedHeaders": ["*"],
+    "MaxAgeSeconds": 86400
+  }
+]
+```
+
+6. `assets/sahneler-config.js` içinde `files: 'https://dosya.lampofflighting.com/'` yazın.
+
+Ücretler (Aralık 2026): R2 10 GB'a kadar ücretsiz, sonrası GB başına aylık yaklaşık 0,02 $; indirme ücretsiz.
+Site barındırma ücretsiz.
+
+## İleride: sahneler kendisi yüklesin
+
+Başvuru sayısı elle yürütülemeyecek kadar artarsa aynı R2 deposunun önüne küçük bir Cloudflare Worker yazılır
+(e-posta ile doğrulama, yükleme izni, onay listesi). Sayfalar ve veri biçimi aynı kalır.

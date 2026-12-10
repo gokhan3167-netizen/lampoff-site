@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /sahneler/yonetim/
-Disallow: /en/venues/admin/
 Disallow: /_kurulum/
 Sitemap: https://lampofflighting.com/sitemap.xml
