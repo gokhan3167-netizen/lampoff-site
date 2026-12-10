@@ -1,0 +1,109 @@
+/* Sahne kütüphanesi sayfaları */
+.sform{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:16px;background:#0b0d10;border:1px solid rgba(255,255,255,.08);margin-top:16px}
+.sform h2{margin:0}
+.sform .yrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sform .yrow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.sform label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#a9b0b8}
+.sform input,.sform textarea,.sform select,.s-filter input,.s-filter select,.s-rqst{font:inherit;font-size:15px;color:#eef1f4;background:#121519;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;outline:none}
+.sform input:focus,.sform textarea:focus,.sform select:focus,.s-filter input:focus{border-color:rgba(242,154,31,.6)}
+.sform textarea{resize:vertical;min-height:90px}
+.sform .ychk{flex-direction:row;align-items:flex-start;gap:10px}
+.sform .ychk input{margin-top:3px;width:16px;height:16px;accent-color:#f29a1f}
+.sform button{align-self:flex-start}
+.sform button[disabled]{opacity:.6;pointer-events:none}
+.sform fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:14px}
+.sform legend{font-weight:600;color:#eef1f4;margin-bottom:6px}
+@media (max-width:640px){.sform .yrow,.sform .yrow3{grid-template-columns:1fr}}
+.s-filter{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 18px}
+.s-filter input{flex:1 1 240px}
+.s-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.s-card{position:relative;display:flex;flex-direction:column;gap:4px;padding:18px;border-radius:14px;background:#0d0f12;border:1px solid rgba(255,255,255,.07);color:inherit;text-decoration:none}
+.s-card:hover{border-color:rgba(242,154,31,.5)}
+.s-card span,.s-card small{color:#8b939c;font-size:13px}
+.s-badge{display:inline-block;font-style:normal;font-size:12px;color:#060708;background:#f29a1f;border-radius:999px;padding:2px 9px;align-self:flex-start}
+.s-badges{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.s-card .s-badges{margin-top:6px}
+.s-badges:empty{display:none}
+.s-badge.big{font-size:13px;padding:4px 12px;margin:0 0 12px}
+.s-warn{padding:12px 14px;border-radius:12px;background:rgba(242,154,31,.08);border:1px solid rgba(242,154,31,.35);font-size:14px}
+.s-files{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-direction:column;gap:8px}
+.s-files li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:#0d0f12;border:1px solid rgba(255,255,255,.07)}
+.s-files li span{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.s-files small{color:#8b939c}
+.s-pdf{width:100%;height:78vh;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#fff;margin:0 0 18px}
+.s-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:0 0 18px}
+.s-photos img{width:100%;border-radius:10px}
+.s-report{margin:28px 0}
+.s-report summary{cursor:pointer;color:#a9b0b8}
+.s-intro{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+.s-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:28px 0 6px;padding:0;list-style:none;counter-reset:st}
+.s-steps li{counter-increment:st;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#0d0f12;border:1px solid rgba(255,255,255,.07);font-size:14px;color:#c9ced4;line-height:1.45}
+.s-steps li::before{content:counter(st);flex:0 0 28px;height:28px;border-radius:50%;background:#f29a1f;color:#060708;font-weight:700;display:grid;place-items:center}
+.s-steps b{display:block;color:#eef1f4;margin-bottom:2px}
+.s-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.s-chips i{font-style:normal;font-size:11px;letter-spacing:.04em;color:#eef1f4;background:#1a1e23;border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:2px 7px}
+.s-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px;margin:8px 0 26px}
+.s-stats div{padding:16px;border-radius:14px;background:#0d0f12;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:4px}
+.s-stats b{font-size:28px;line-height:1.1;color:#f29a1f}
+.s-stats span{font-size:13px;color:#8b939c}
+.s-ftype{flex:0 0 auto;min-width:64px;text-align:center;font-size:12px;font-weight:700;color:#060708;background:#f29a1f;border-radius:8px;padding:6px 8px}
+.s-files li span:nth-child(2){flex:1}
+.sform legend .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f29a1f;color:#060708;font-size:13px;margin-right:8px}
+.sform legend small{font-weight:400;color:#8b939c;margin-left:6px}
+.sform ::placeholder{color:#5f6670}
+.sform fieldset+fieldset{border-top:1px solid rgba(255,255,255,.08);padding-top:20px;margin-top:6px}
+.s-3d{margin:0 0 8px}
+.s3-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.s3-bar .btn[aria-pressed="true"]{background:#f29a1f;color:#060708;border-color:#f29a1f}
+.s3-stage{position:relative;height:min(70vh,560px);border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#0b0d10}
+.s3-stage:fullscreen{height:100%;border-radius:0}
+.s3-stage canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+.s3-hint{position:absolute;left:12px;top:10px;margin:0;font-size:12px;color:#c9ced4;background:rgba(6,7,8,.7);padding:5px 9px;border-radius:8px;pointer-events:none;max-width:70%}
+.s3-load{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#8b939c}
+@media (max-width:640px){.s-stats b{font-size:22px}.s-stats div{padding:12px}}
+
+/* "Doğrulandı" damgası (Melis 10 Ara): mürekkep damga görünümü */
+.s-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.s-head h1{margin-bottom:14px}
+.s-stamp{flex:none;display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin:6px 8px 0 0;padding:9px 16px 8px;color:#3fd98a;border:3px solid currentColor;outline:1.5px solid currentColor;outline-offset:3px;border-radius:7px;transform:rotate(-9deg);font-family:var(--cond);text-transform:uppercase;user-select:none;opacity:.93;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.s-stamp b{font-size:24px;font-weight:800;letter-spacing:.14em;line-height:1}
+.s-stamp small{font-size:11px;font-weight:700;letter-spacing:.2em;line-height:1;padding-top:4px;border-top:1.5px solid currentColor}
+.s-card .s-stamp{color:#3fd98a}
+.s-card:has(.s-stamp.sm){padding-bottom:58px}
+.s-stamp.sm{position:absolute;bottom:16px;right:16px;margin:0;padding:5px 9px 4px;border-width:2px;outline-width:1px;outline-offset:2px;border-radius:5px;transform:rotate(-10deg)}
+.s-stamp.sm b{font-size:12.5px;letter-spacing:.12em}
+@media (max-width:640px){.s-head{flex-direction:column;gap:6px}.s-stamp:not(.sm){margin:0 0 14px 6px}.s-stamp b{font-size:20px}}
+/* Yönlendiren sahne formu (Melis 10 Ara) */
+.s-why{margin:-4px 0 2px;color:#a9b0b8;font-size:14px;line-height:1.5}
+.s-let{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-right:7px;border-radius:5px;background:rgba(242,154,31,.15);color:#f29a1f;font:700 12px/1 var(--body);font-style:normal}
+.s-hint{color:#6f7780;font-size:12px;line-height:1.35}
+.s-unit{position:relative;display:block}
+.s-unit input{width:100%;padding-right:34px}
+.s-unit em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:#6f7780;font-size:14px;pointer-events:none}
+.s-diag{margin:0;padding:14px;border-radius:12px;background:#0d0f12;border:1px solid rgba(255,255,255,.07)}
+.s-diag svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto}
+.s-diag figcaption{margin-top:8px;color:#8b939c;font-size:13px;text-align:center}
+.s-rows{display:flex;flex-direction:column;gap:10px}
+.s-row{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(auto-fit,minmax(90px,1fr)) 36px;gap:8px;align-items:end;padding:10px;border-radius:12px;background:#0d0f12;border:1px solid rgba(255,255,255,.07)}
+.s-row[data-kind=fix]{grid-template-columns:minmax(0,2fr) 90px minmax(0,1.2fr) 36px}
+.s-row[data-kind=rig]{grid-template-columns:minmax(0,1.4fr) minmax(0,1.1fr) repeat(4,minmax(0,.8fr)) 36px}
+.s-row label{gap:4px;font-size:12px}
+.s-row input,.s-row select{width:100%;padding:8px 9px;font-size:14px}
+.s-del{height:38px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:none;color:#8b939c;font-size:20px;cursor:pointer}
+.s-del:hover{color:#ff9a8a;border-color:#ff9a8a}
+.s-addrow{align-self:flex-start;padding:8px 14px;font-size:14px}
+.s-tips{margin:0;padding-left:18px;color:#a9b0b8;font-size:14px;line-height:1.6}
+.s-meter{position:sticky;top:72px;z-index:5;padding:12px 14px;border-radius:12px;background:rgba(18,21,25,.96);border:1px solid rgba(242,154,31,.35);backdrop-filter:blur(6px)}
+.s-meter-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:#eef1f4}
+.s-meter-n{color:#f29a1f;font-weight:700}
+.s-meter-bar{height:6px;margin:8px 0 6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.s-meter-bar i{display:block;height:100%;width:0;background:#f29a1f;border-radius:99px;transition:width .3s}
+.s-meter.ok .s-meter-msg{color:#cfe9da}
+.sform legend .s-opt{font-size:12px;color:#8fd6ae;background:rgba(63,217,138,.1);padding:2px 8px;border-radius:99px}
+.s-meter.full{border-color:#3fd98a}.s-meter.full i{background:#3fd98a}.s-meter.full .s-meter-n{color:#3fd98a}
+.s-meter-msg{margin:0;color:#8b939c;font-size:13px}
+.s-portal[hidden]{display:none}
+@media (max-width:760px){.s-row,.s-row[data-kind=rig],.s-row[data-kind=fix]{grid-template-columns:1fr 1fr}.s-row label:first-child{grid-column:1/-1}.s-del{grid-column:1/-1;height:34px}.s-meter{top:62px}}
+@media (prefers-reduced-motion:reduce){.s-meter-bar i{transition:none}}
