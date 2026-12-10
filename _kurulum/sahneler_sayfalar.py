@@ -11,7 +11,7 @@ from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = 'https://lampofflighting.com'
-VER = '5'
+VER = '6'
 
 SRC = {'tr': '/studio/', 'en': '/en/studio/'}
 BASE = {'tr': '/sahneler/', 'en': '/en/venues/'}
@@ -161,14 +161,18 @@ HONEY = '<input type="text" name="_honey" tabindex="-1" autocomplete="off" class
 
 def consent(lang, what_tr, what_en):
     if lang == 'tr':
-        return f'<label class="ychk"><input type="checkbox" name="kvkk_rizasi" value="evet" required><span><a href="{{{{privacy}}}}" target="_blank">Aydınlatma metnini</a> okudum; {what_tr} FormSubmit aracılığıyla ABD’deki sunucular üzerinden LampOff’a e-postayla iletilmesine açık rıza veriyorum.</span></label>'
-    return f'<label class="ychk"><input type="checkbox" name="kvkk_rizasi" value="evet" required><span>I have read the <a href="{{{{privacy}}}}" target="_blank">privacy notice</a> and consent to {what_en} reaching LampOff by email via FormSubmit, whose servers are in the USA.</span></label>'
+        return f'<label class="ychk"><input type="checkbox" name="kvkk_rizasi" value="evet" required><span><a href="{{{{privacy}}}}" target="_blank">Aydınlatma metnini</a> okudum; {what_tr} FormSubmit aracılığıyla ABD’deki sunucular üzerinden LampOff’a e-postayla iletilmesine açık rıza veriyorum. <em class="s-req">zorunlu</em></span></label>'
+    return f'<label class="ychk"><input type="checkbox" name="kvkk_rizasi" value="evet" required><span>I have read the <a href="{{{{privacy}}}}" target="_blank">privacy notice</a> and consent to {what_en} reaching LampOff by email via FormSubmit, whose servers are in the USA. <em class="s-req">required</em></span></label>'
+
+
+REQNOTE_TR = 'Zorunlu alanlar <em class="s-req">zorunlu</em> etiketiyle işaretli: sahne ve sizin bilgileriniz, A, B, F ölçüleri ve en sondaki onaylar. Geri kalan her şey isteğe bağlı; bilirseniz yazın.'
+REQNOTE_EN = 'Required fields are marked <em class="s-req">required</em>: venue and your details, measurements A, B, F and the confirmations at the end. Everything else is optional; fill it in if you know it.'
 
 
 def num(L, name, tr, en, hint_tr='', hint_en='', rng='0.2-200', letter='', req=False):
     tag = f'<i class="s-let">{letter}</i>' if letter else ''
     hint = f'<small class="s-hint">{L(hint_tr, hint_en)}</small>' if (hint_tr or hint_en) else ''
-    star = ' *' if req else ''
+    star = (' <em class="s-req">' + L('zorunlu', 'required') + '</em>') if req else ''
     rq = ' required' if req else ''
     return f'<label><span>{tag}{L(tr, en)}{star}</span><span class="s-unit"><input name="{name}" inputmode="decimal" maxlength="8" data-range="{rng}"{rq}><em>m</em></span>{hint}</label>'
 
@@ -272,20 +276,21 @@ def add_form(lang):
     why = lambda a, b: f'<p class="s-why">{L(a, b)}</p>'
     return f'''<form class="sform" novalidate>{HONEY}
 <div class="s-meter" aria-live="polite"><div class="s-meter-top"><b>{L("3D model için bilgi", "Information for the 3D model")}</b><span class="s-meter-n">0/11</span></div><div class="s-meter-bar"><i></i></div><p class="s-meter-msg">{L("Bu bilgilerle sahnenizi LampOff’ta 3D olarak biz çizeriz; çizim göndermeniz gerekmez. Hepsini bilmeniz de gerekmez, ne kadar çok yazarsanız o kadar doğru kurarız.", "We draw your venue in 3D in LampOff from these details; you do not need to send drawings. You do not need to know everything either; the more you give, the more accurately we build it.")}</p></div>
+<p class="s-reqnote">{L(REQNOTE_TR, REQNOTE_EN)}</p>
 <fieldset><legend><span class="n">1</span>{L("Sahne", "Venue")}</legend>
-<div class="yrow"><label><span>{L("Sahne adı", "Venue name")} *</span><input name="sahne_adi" required minlength="2" maxlength="120" placeholder="{L("Örn. Kadıköy Sahne", "e.g. Riverside Theatre")}"></label>
+<div class="yrow"><label><span>{L("Sahne adı", "Venue name")} <em class="s-req">{L("zorunlu", "required")}</em></span><input name="sahne_adi" required minlength="2" maxlength="120" placeholder="{L("Örn. Kadıköy Sahne", "e.g. Riverside Theatre")}"></label>
 <label><span>{L("Sahne tipi", "Venue type")}</span><select name="sahne_tipi">{opts}</select></label></div>
-<div class="yrow"><label><span>{L("Şehir", "City")} *</span><input name="sehir" required maxlength="80"></label>
+<div class="yrow"><label><span>{L("Şehir", "City")} <em class="s-req">{L("zorunlu", "required")}</em></span><input name="sehir" required maxlength="80"></label>
 <label><span>{L("Ülke", "Country")}</span><input name="ulke" maxlength="60" value="{L("Türkiye", "")}"></label></div>
-<div class="yrow"><label><span>{L("Sahnenin web sitesi", "Venue website")} *</span><input type="url" name="web_sitesi" required maxlength="300" placeholder="https://"></label>
+<div class="yrow"><label><span>{L("Sahnenin web sitesi", "Venue website")} <em class="s-req">{L("zorunlu", "required")}</em></span><input type="url" name="web_sitesi" required maxlength="300" placeholder="https://"></label>
 <label><span>{L("Sahnenin santral / iletişim telefonu", "Venue switchboard / public phone")}</span><input type="tel" name="sahne_telefonu" maxlength="40"></label></div>
 </fieldset>
 <fieldset><legend><span class="n">2</span>{L("Siz", "You")}<small>{L("yayınlanmaz, sadece teyit için", "not published, only for verification")}</small></legend>
-<div class="yrow"><label><span>{L("Adınız", "Your name")} *</span><input name="gonderen_ad" required minlength="2" maxlength="120" autocomplete="name"></label>
-<label><span>{L("Sahnedeki göreviniz", "Your role at the venue")} *</span><input name="gorev" required maxlength="120" placeholder="{L("Örn. teknik müdür", "e.g. technical manager")}"></label></div>
-<label><span>{L("E-postanız *  (sahnenin alan adındaki kurumsal adresiniz teyidi hızlandırır)", "Your email *  (a company address on the venue’s domain speeds up verification)")}</span><input type="email" name="gonderen_email" required maxlength="120" autocomplete="email"></label>
+<div class="yrow"><label><span>{L("Adınız", "Your name")} <em class="s-req">{L("zorunlu", "required")}</em></span><input name="gonderen_ad" required minlength="2" maxlength="120" autocomplete="name"></label>
+<label><span>{L("Sahnedeki göreviniz", "Your role at the venue")} <em class="s-req">{L("zorunlu", "required")}</em></span><input name="gorev" required maxlength="120" placeholder="{L("Örn. teknik müdür", "e.g. technical manager")}"></label></div>
+<label><span>{L("E-postanız", "Your email")} <em class="s-req">{L("zorunlu", "required")}</em><small class="s-hint">{L("Sahnenin alan adındaki kurumsal adresiniz teyidi hızlandırır.", "A company address on the venue’s domain speeds up verification.")}</small></span><input type="email" name="gonderen_email" required maxlength="120" autocomplete="email"></label>
 </fieldset>
-<fieldset><legend><span class="n">3</span>{L("Sahne ölçüleri", "Stage measurements")}<small>{L("A, B ve F gerekli; gerisini bilirseniz çok iyi olur", "A, B and F are required; the rest helps a lot if you know it")}</small></legend>
+<fieldset><legend><span class="n">3</span>{L("Sahne ölçüleri", "Stage measurements")}<small>{L("A, B ve F zorunlu; gerisini bilirseniz çok iyi olur", "A, B and F are required; the rest helps a lot if you know it")}</small></legend>
 {why("Bu ölçülerle sahnenizin 3D modelini kurarız. A, B ve F ile sahnenizi çizebiliriz; diğerlerini bilmiyorsanız boş bırakın, yerlerine tipik değerler koyarız. Hepsi metre cinsinden; virgül ya da nokta kullanabilirsiniz.", "We build your venue’s 3D model from these. A, B and F are enough to draw it; leave the others empty if you do not know them and we use typical values. All in metres; comma or dot both work.")}
 {diagram(L)}
 <div class="yrow3">{num(L, "sahne_genislik", "Sahne genişliği", "Stage width", "Kullanılabilir sahne, duvardan duvara", "Usable stage, wall to wall", "1-120", "A", True)}
@@ -343,8 +348,8 @@ def add_form(lang):
 <fieldset><legend><span class="n">10</span>{L("Son olarak", "Finally")}</legend>
 <label><span>{L("Eklemek istediğiniz başka bir şey var mı?", "Anything else to add?")}</span><textarea name="notlar" maxlength="4000" placeholder="{L("Örn. sahne solu kulis daha dar, arka duvar siyah perde", "e.g. stage-left wing is narrower, black back drape")}"></textarea></label>
 <label><span>{L("Sayfada yayınlanacak teknik iletişim e-postası (kurumsal adres önerilir)", "Technical contact email to publish (use a company address)")}</span><input type="email" name="yayinlanacak_email" maxlength="120"></label>
-<label class="ychk"><input type="checkbox" name="yetki_beyani" value="evet" required><span>{L("Bu sahne adına başvurmaya yetkiliyim ve dosyaların hak sahibiyim ya da hak sahibinden izin aldım.", "I am authorised to submit on behalf of this venue, and I own the rights to these files or have permission from the rights holder.")}</span></label>
-<label class="ychk"><input type="checkbox" name="kosullar" value="evet" required><span>{L('<a href="{{terms}}" target="_blank">Kullanım koşullarını</a> okudum; dosyaların koşullardaki lisansla herkese açık yayınlanmasını kabul ediyorum.', 'I have read the <a href="{{terms}}" target="_blank">terms of use</a> and agree that the files are published under the licence in the terms.')}</span></label>
+<label class="ychk"><input type="checkbox" name="yetki_beyani" value="evet" required><span>{L("Bu sahne adına başvurmaya yetkiliyim ve dosyaların hak sahibiyim ya da hak sahibinden izin aldım.", "I am authorised to submit on behalf of this venue, and I own the rights to these files or have permission from the rights holder.")} <em class="s-req">{L("zorunlu", "required")}</em></span></label>
+<label class="ychk"><input type="checkbox" name="kosullar" value="evet" required><span>{L('<a href="{{terms}}" target="_blank">Kullanım koşullarını</a> okudum; dosyaların koşullardaki lisansla herkese açık yayınlanmasını kabul ediyorum.', 'I have read the <a href="{{terms}}" target="_blank">terms of use</a> and agree that the files are published under the licence in the terms.')} <em class="s-req">{L("zorunlu", "required")}</em></span></label>
 {consent(lang, "bu formdaki bilgilerin", "the details in this form")}
 </fieldset>
 <button class="btn go" type="submit">{L("Gönder", "Submit")}</button><p class="ymsg" hidden></p>
@@ -355,13 +360,13 @@ def req_form(lang):
     tr = lang == 'tr'
     L = (lambda a, b: a if tr else b)
     return f'''<form class="sform" novalidate>{HONEY}
-<div class="yrow"><label><span>{L("Sahne adı", "Venue name")} *</span><input name="sahne_adi" required minlength="2" maxlength="120"></label>
-<label><span>{L("Şehir", "City")} *</span><input name="sehir" required maxlength="80"></label></div>
-<div class="yrow"><label><span>{L("Adınız", "Your name")} *</span><input name="ad" required minlength="2" maxlength="120" autocomplete="name"></label>
+<div class="yrow"><label><span>{L("Sahne adı", "Venue name")} <em class="s-req">{L("zorunlu", "required")}</em></span><input name="sahne_adi" required minlength="2" maxlength="120"></label>
+<label><span>{L("Şehir", "City")} <em class="s-req">{L("zorunlu", "required")}</em></span><input name="sehir" required maxlength="80"></label></div>
+<div class="yrow"><label><span>{L("Adınız", "Your name")} <em class="s-req">{L("zorunlu", "required")}</em></span><input name="ad" required minlength="2" maxlength="120" autocomplete="name"></label>
 <label><span>{L("Ülke", "Country")}</span><input name="ulke" maxlength="60" value="{L("Türkiye", "")}"></label></div>
-<div class="yrow"><label><span>E-posta *</span><input type="email" name="email" required maxlength="120" autocomplete="email"></label>
+<div class="yrow"><label><span>E-posta <em class="s-req">{L("zorunlu", "required")}</em></span><input type="email" name="email" required maxlength="120" autocomplete="email"></label>
 <label><span>{L("Telefon (isteğe bağlı)", "Phone (optional)")}</span><input type="tel" name="telefon" maxlength="40" autocomplete="tel"></label></div>
-<label><span>{L("Ne istiyorsunuz? (plan, teknik şartname, MVR, 3D model; sahnenin kabaca boyutu)", "What do you need? (plan, tech spec, MVR, 3D model; rough stage size)")} *</span><textarea name="istek" required minlength="5" maxlength="4000"></textarea></label>
+<label><span>{L("Ne istiyorsunuz? (plan, teknik şartname, MVR, 3D model; sahnenin kabaca boyutu)", "What do you need? (plan, tech spec, MVR, 3D model; rough stage size)")} <em class="s-req">{L("zorunlu", "required")}</em></span><textarea name="istek" required minlength="5" maxlength="4000"></textarea></label>
 <label class="ychk"><input type="checkbox" name="elde_cizim_var" value="evet"><span>{L("Elimizde eski çizim ya da ölçü var", "We have old drawings or measurements")}</span></label>
 {consent(lang, "bilgilerimin bu talebe cevap vermek için kullanılmasına ve", "my details being used to answer this request and")}
 <button class="btn go" type="submit">{L("Talebi gönder", "Send request")}</button><p class="ymsg" hidden></p>

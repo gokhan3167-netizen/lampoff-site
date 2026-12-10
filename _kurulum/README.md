@@ -64,8 +64,10 @@ sitenin toplam boyutunu büyütmemek için asıl yer R2.
 
 Hesap, alan adı ve faturalama sahibin elinde olmalı; şifre veya anahtar kimseyle paylaşılmaz.
 
-1. **Hesap:** cloudflare.com'da ücretsiz hesap açın, iki adımlı doğrulamayı açın.
-2. **Alan adı:** "Add a domain" ile lampofflighting.com'u ekleyin (Free plan). Cloudflare mevcut DNS kayıtlarını okur.
+1. ✅ **Hesap (yapıldı, 10 Ara 2026):** cloudflare.com'da ücretsiz hesap açın, iki adımlı doğrulamayı açın.
+2. ✅ **Alan adı (yapıldı, 10 Ara 2026):** Ad sunucuları Turkticaret'te Cloudflare'e çevrildi. Kayıtlar şimdilik
+   yalnız DNS (proxy kapalı, site hâlâ GitHub Pages'te). Email Routing açık; SPF hem Cloudflare'i hem Turkticaret'i kapsıyor.
+   "Add a domain" ile lampofflighting.com'u ekleyin (Free plan). Cloudflare mevcut DNS kayıtlarını okur.
    Sonra alan adını aldığınız firmanın (Turkticaret) panelinde ad sunucularını Cloudflare'in verdiği iki adresle
    değiştirin. Geçiş birkaç saat sürebilir.
    **E-posta:** info@ gelen postası Cloudflare Email Routing ile Gmail'e yönlendirilir. Bu yüzden MX kayıtları

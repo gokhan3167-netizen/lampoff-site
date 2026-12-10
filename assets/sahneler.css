@@ -110,3 +110,6 @@
 .s-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 16px;margin:4px 0 6px}
 .s-shots .ychk span{display:flex;flex-direction:column;gap:2px}
 .s-shots .ychk small{color:#a9b0b8;font-size:13px}
+.s-req{display:inline-block;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.02em;color:#f29a1f;border:1px solid rgba(242,154,31,.5);border-radius:999px;padding:0 7px;margin-left:6px;line-height:17px;vertical-align:1px;white-space:nowrap}
+.s-reqnote{margin:0 0 18px;color:#a9b0b8;font-size:14px}
+.sform label>span>.s-hint{display:block;margin-top:3px}
