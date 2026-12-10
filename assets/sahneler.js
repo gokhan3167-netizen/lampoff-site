@@ -292,8 +292,8 @@ async function admin(sb) {
             <h3>${esc(v.name)} · ${esc(v.city)} ${esc(v.country)}</h3>
             <p class="tnote">${esc(T.types[v.venue_type])} · ${[v.stage_width_m, v.stage_depth_m, v.stage_height_m].map((x) => x ?? '–').join(' × ')} m · ${new Date(v.created_at).toLocaleString(L)}</p>
             <p class="tnote">${esc(T.submitter)}: <a href="mailto:${esc(p.submitter_email)}">${esc(p.submitter_email)}</a> · ${esc(T.ip)}: ${esc(p.submit_ip)}</p>
-            ${['rigging', 'power', 'lighting_inventory', 'notes', 'contact_email', 'website'].filter((k) => v[k]).map((k) => `<p><b>${k}:</b> ${esc(v[k])}</p>`).join('')}
-            <ul class="s-files">${fs.map((f) => `<li><span>${esc(f.title)} <small>${esc(f.kind)} · ${fmtSize(f.size_bytes || 0)}</small></span>${urls[f.path] ? `<a class="btn" target="_blank" rel="noopener" href="${esc(urls[f.path])}">${esc(T.open)}</a>` : ''}</li>`).join('')}</ul>
+            ${[['rigging', T.rigging], ['power', T.power], ['lighting_inventory', T.inventory], ['notes', T.notes], ['contact_email', T.contact], ['website', T.website]].filter(([k]) => v[k]).map(([k, lbl]) => `<p><b>${esc(lbl)}:</b> ${esc(v[k]).replace(/\n/g, '<br>')}</p>`).join('')}
+            <ul class="s-files">${fs.map((f) => `<li><span>${esc(f.title)} <small>${esc(T.kinds[f.kind] || f.kind)} · ${fmtSize(f.size_bytes || 0)}</small></span>${urls[f.path] ? `<a class="btn" target="_blank" rel="noopener" href="${esc(urls[f.path])}">${esc(T.open)}</a>` : ''}</li>`).join('')}</ul>
             <label class="ychk"><input type="checkbox" class="s-lo"> <span>${esc(T.markLampoff)}</span></label>
             <div class="s-act"><button class="btn go" data-a="approve">${esc(T.approve)}</button><button class="btn" data-a="reject">${esc(T.reject)}</button></div>
           </article>`; }).join('') || `<p class="tnote">${esc(T.empty)}</p>`}
