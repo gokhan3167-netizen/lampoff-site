@@ -11,7 +11,7 @@ from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = 'https://lampofflighting.com'
-VER = '8'
+VER = '9'
 
 SRC = {'tr': '/studio/', 'en': '/en/studio/'}
 BASE = {'tr': '/sahneler/', 'en': '/en/venues/'}
@@ -75,6 +75,7 @@ def page(lang, key, title, desc, body, robots='index,follow', script=True):
     links['app'] = rel(p, '/indir/' if lang == 'tr' else '/en/download/')
     links['data'] = rel(p, '/sahneler/veri.json')
     links['files'] = rel(p, '/sahneler/dosyalar/')
+    links['foto'] = rel(p, '/assets/sahne-foto/')
     import json
     data = json.dumps(links, ensure_ascii=False).replace('"', '&quot;')
     body = body.replace('{{links}}', data)

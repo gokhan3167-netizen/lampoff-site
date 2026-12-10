@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#000">
+<canvas id="c" width="960" height="600"></canvas><canvas id="o" width="960" height="600"></canvas>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const cv = document.getElementById('c');
+const R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+R.setSize(960, 600, false); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
+R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+const S = new T.Scene(); S.background = new T.Color(0x0a0b0d); S.fog = new T.FogExp2(0x16181c, 0.012);
+const g = await new GLTFLoader().loadAsync('salon.glb');
+g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.roughness = .85; } });
+S.add(g.scene);
+const M = (c, r = .6, m = 0, e) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, emissive: e || 0 });
+const box = (w, h, d, mat, x, y, z) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), mat); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; S.add(b); return b; };
+// asılı hareketli kafalar (her truss altında)
+const body = M(0x1a1b1e, .45, .3), lens = M(0x222222, .2, 0, 0xfff1c8);
+const fix = [];
+for (const z of [-2.2, -6.2, -10.2]) for (let i = 0; i < 7; i++) {
+  const x = -7.5 + i * 2.5, gr = new T.Group(); gr.position.set(x, 9.05, z + .2); S.add(gr);
+  const base = new T.Mesh(new T.BoxGeometry(.42, .14, .32), body); base.position.y = -.07; gr.add(base);
+  for (const sx of [-.2, .2]) { const arm = new T.Mesh(new T.BoxGeometry(.05, .42, .14), body); arm.position.set(sx, -.32, 0); gr.add(arm); }
+  const head = new T.Mesh(new T.CylinderGeometry(.15, .17, .42, 20), body); head.position.y = -.5; gr.add(head);
+  const l = new T.Mesh(new T.CircleGeometry(.13, 20), lens); l.rotation.x = Math.PI / 2; l.position.y = -.72; gr.add(l);
+  fix.push(gr);
+}
+// güç panosu (sahne solu duvarı)
+const cnv = document.createElement('canvas'); cnv.width = 512; cnv.height = 420; const cx = cnv.getContext('2d');
+cx.fillStyle = '#e4e7ea'; cx.fillRect(0, 0, 512, 420); cx.fillStyle = '#1c1c1c'; cx.font = 'bold 40px sans-serif'; cx.textAlign = 'center'; cx.fillText('IŞIK DAĞITIM / LX', 256, 60);
+['125A', '63A', '32A', '32A'].forEach((t, i) => { const x = 80 + i * 118; cx.fillStyle = '#c8262c'; cx.beginPath(); cx.arc(x, 150, 46, 0, 7); cx.fill(); cx.fillStyle = '#6d1012'; cx.beginPath(); cx.arc(x, 150, 26, 0, 7); cx.fill(); cx.fillStyle = '#1c1c1c'; cx.font = 'bold 30px sans-serif'; cx.fillText(t, x, 240); });
+for (let i = 0; i < 8; i++) { cx.fillStyle = '#2b2b2b'; cx.fillRect(40 + i * 56, 290, 36, 90); cx.fillStyle = '#f29a1f'; cx.fillRect(48 + i * 56, 300, 20, 18); }
+const pan = new T.Mesh(new T.PlaneGeometry(1.4, 1.15), new T.MeshStandardMaterial({ map: new T.CanvasTexture(cnv), roughness: .5 }));
+pan.material.map.colorSpace = T.SRGBColorSpace; pan.rotation.y = Math.PI / 2; pan.position.set(-14.62, 2.6, -11); S.add(pan);
+box(.15, 1.35, 1.6, M(0x9aa0a6, .4, .5), -14.72, 2.6, -11);
+box(.3, 4, .2, M(0x333333, .7), -14.6, 3.2, -12.3);   // kablo kanalı
+// yükleme kapısı (arka duvar, sahne sağı) + case + ölçü
+box(3.2, 3.6, .1, M(0x6f7882, .5, .6), 10.8, 3.0, -12.92);
+for (let i = 0; i < 12; i++) box(3.2, .03, .12, M(0x555d66, .5, .6), 10.8, 1.4 + i * .3, -12.87);
+box(1.2, .75, .6, M(0x151618, .4, .2), 8.4, 1.575, -12.4); box(1.21, .08, .61, M(0xb8bcc0, .3, .8), 8.4, 1.6, -12.4);
+box(1.2, .75, .6, M(0x151618, .4, .2), 8.4, 2.33, -12.4);
+box(.04, 3.5, .04, M(0xf29a1f, .4), 12.55, 2.95, -12.8); box(.25, .04, .06, M(0xf29a1f, .4), 12.55, 1.2, -12.8); box(.25, .04, .06, M(0xf29a1f, .4), 12.55, 4.7, -12.8);
+// kişi (yanlış örnek için)
+const person = new T.Group(); const skin = M(0x6b7480, .8);
+const torso = new T.Mesh(new T.CapsuleGeometry(.24, .75, 6, 12), skin); torso.position.y = 1.15; person.add(torso);
+const headM = new T.Mesh(new T.SphereGeometry(.14, 16, 12), skin); headM.position.y = 1.72; person.add(headM);
+for (const sx of [-.1, .1]) { const leg = new T.Mesh(new T.CapsuleGeometry(.09, .65, 4, 8), skin); leg.position.set(sx, .42, 0); person.add(leg); }
+person.visible = false; S.add(person);
+// ışık
+S.add(new T.HemisphereLight(0xdfe6ff, 0x2a2420, .55));
+const work = [[-6, 10.5, -4], [6, 10.5, -4], [0, 10.5, -9], [0, 9, 10], [-9, 9, 18], [9, 9, 18]];
+for (const [x, y, z] of work) { const p = new T.PointLight(0xfff0dc, 60, 30, 1.6); p.position.set(x, y, z); S.add(p); }
+const key = new T.SpotLight(0xfff3e0, 900, 60, .6, .5, 1.5); key.position.set(0, 9, 8); key.target.position.set(0, 1.2, -6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); S.add(key, key.target);
+for (const x of [-5, 0, 5]) { const s = new T.SpotLight(0xffe9c4, 250, 20, .35, .6, 1.5); s.position.set(x, 9, -6.2); s.target.position.set(x, 1.2, -6.5); S.add(s, s.target); }
+const cam = new T.PerspectiveCamera(60, 960 / 600, .05, 200);
+const out = document.getElementById('o'), oc = out.getContext('2d');
+window.shot = ({ pos, at, fov = 60, roll = 0, up, showPerson, filter = 'none', glare, dark = 0, exp = 1.1 }) => {
+  cam.fov = fov; cam.position.set(...pos); cam.up.set(...(up || [0, 1, 0])); cam.lookAt(...at); cam.rotateZ(roll * Math.PI / 180); cam.updateProjectionMatrix();
+  person.visible = !!showPerson; if (showPerson) person.position.set(...showPerson);
+  R.toneMappingExposure = exp; R.render(S, cam);
+  oc.filter = filter; oc.clearRect(0, 0, 960, 600); oc.drawImage(cv, 0, 0); oc.filter = 'none';
+  if (dark) { oc.fillStyle = `rgba(0,0,0,${dark})`; oc.fillRect(0, 0, 960, 600); }
+  if (glare) { const v = pan.position.clone().project(cam); const gx = (v.x + 1) * 480, gy = (1 - v.y) * 300; const gr = oc.createRadialGradient(gx, gy, 0, gx, gy, 170); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); oc.fillStyle = gr; oc.fillRect(0, 0, 960, 600); }
+  return out.toDataURL('image/jpeg', .82);
+};
+window.ready = true;
+</script></body></html>
