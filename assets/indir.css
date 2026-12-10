@@ -1,0 +1,21 @@
+/* İndir sayfası: Android ve iPhone/iPad sekmelerini platforma göre ayırt eder */
+.tabs button[data-k=android][aria-selected=true]{color:#3DDC84;border-bottom-color:#3DDC84}
+.tabs button[data-k=ios][aria-selected=true]{color:#F5F5F7;border-bottom-color:#F5F5F7}
+.tabs button[data-k] svg{width:20px;height:20px}
+#p-android .tpi,#p-ios .tpi{border-inline-start:3px solid;padding-inline-start:24px}
+#p-android .tpi{border-color:#3DDC84}
+#p-ios .tpi{border-color:#F5F5F7}
+.tp h2.plat{display:flex;align-items:center;gap:14px}
+.tp h2.plat svg{flex:none;width:.95em;height:.95em}
+#p-android h2.plat svg{color:#3DDC84}
+#p-ios h2.plat svg{color:#F5F5F7}
+.sbadge{display:inline-flex;align-items:center;height:48px;border-radius:9px;outline-offset:3px;transition:transform .12s}
+.sbadge:hover{transform:translateY(-1px)}.sbadge:active{transform:scale(.97)}
+.sbadge img{display:block}
+/* Google Play rozetinin PNG'sinde rozet çevresinde resmi boşluk payı var; görünen rozet 48px olsun diye kenarlar dışarı taşırılır */
+.sbadge.gp img{height:71px;width:auto;margin:-11.5px -11.7px}
+.sbadge.as img{height:48px;width:auto}
+.tm{color:var(--steel);font-size:12px;line-height:1.5;margin:18px 0 0;opacity:.85}
+@media (prefers-reduced-motion:reduce){.sbadge{transition:none}}
+.tabs button[data-k].flash{animation:bump .5s ease-out}
+@media (prefers-reduced-motion:reduce){.tabs button[data-k=android].flash{box-shadow:0 0 0 3px rgba(61,220,132,.5)}.tabs button[data-k=ios].flash{box-shadow:0 0 0 3px rgba(245,245,247,.45)}}
