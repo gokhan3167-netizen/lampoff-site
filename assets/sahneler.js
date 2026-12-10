@@ -304,7 +304,7 @@ async function admin(sb) {
         <h2>${esc(T.requests)} (${rq.data.length})</h2>
         ${rq.data.map((r) => `<article class="s-adm" data-req="${r.id}"><p><b>${esc(r.venue_name)}</b> · ${esc(r.city)} ${esc(r.country)} · ${new Date(r.created_at).toLocaleString(L)}</p>
           <p>${esc(r.what_needed)}</p><p class="tnote">${esc(r.contact_name)} · <a href="mailto:${esc(r.contact_email)}">${esc(r.contact_email)}</a>${r.contact_phone ? ' · ' + esc(r.contact_phone) : ''}${r.has_existing_drawings ? (L === 'en' ? ' · has existing drawings' : ' · elinde çizim var') : ''}</p>
-          <select class="s-rqst">${['new', 'contacted', 'in_progress', 'done', 'declined'].map((s) => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select></article>`).join('') || `<p class="tnote">${esc(T.empty)}</p>`}
+          <select class="s-rqst">${Object.entries(L === 'en' ? { new: 'New', contacted: 'Contacted', in_progress: 'In progress', done: 'Done', declined: 'Declined' } : { new: 'Yeni', contacted: 'İletişime geçildi', in_progress: 'Hazırlanıyor', done: 'Tamamlandı', declined: 'Reddedildi' }).map(([s, lbl]) => `<option value="${s}" ${s === r.status ? 'selected' : ''}>${lbl}</option>`).join('')}</select></article>`).join('') || `<p class="tnote">${esc(T.empty)}</p>`}
         <h2>${esc(T.published)} (${ap.data.length})</h2>
         <ul class="s-files">${ap.data.map((v) => `<li data-venue="${v.id}"><span><a href="${esc(venueUrl(v.slug))}">${esc(v.name)}</a> <small>${esc(v.city)}${v.prepared_by_lampoff ? ' · LampOff' : ''}</small></span><button class="btn" data-a="remove" data-venue="${v.id}">${esc(T.remove)}</button></li>`).join('')}</ul>`;
     };
