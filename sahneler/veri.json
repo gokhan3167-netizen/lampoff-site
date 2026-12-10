@@ -1,0 +1,4 @@
+{
+  "_aciklama": "Yayındaki sahneler. Nasıl eklenir: _kurulum/README.md. Alanlar: slug, name, name_en, city, country, type (theatre|concert|club|outdoor|multi|tv|other), w, d, h (metre), rigging, power, inventory, notes (+ _en sürümleri isteğe bağlı), contact_email, website, verified, lampoff, updated (YYYY-AA-GG), files: [{kind (plan|rider|cad|mvr|model3d|photo|other), title, path, size}]",
+  "sahneler": []
+}

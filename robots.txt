@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /_kurulum/
 Sitemap: https://lampofflighting.com/sitemap.xml
