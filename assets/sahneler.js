@@ -248,6 +248,23 @@ async function add() {
     meterBox.classList.toggle('ok', !miss.length);
     meterBox.querySelector('.s-meter-msg').textContent = miss.length ? MT.need + miss.join(', ') : n === c.length ? MT.full : MT.ok;
   }
+  // Fotoğraf rehberi: doğru / yanlış örnek penceresi
+  const dlg = f.querySelector('.s-guide');
+  if (dlg) {
+    const steps = [...dlg.querySelectorAll('.s-g-step')];
+    let gi = 0;
+    const show = (i) => {
+      gi = (i + steps.length) % steps.length;
+      steps.forEach((s, k) => { s.hidden = k !== gi; });
+      dlg.querySelector('.s-g-n').textContent = (gi + 1) + ' / ' + steps.length;
+      dlg.scrollTop = 0;
+    };
+    f.querySelectorAll('.s-howto').forEach((b) => b.addEventListener('click', () => { show(+b.dataset.g); dlg.showModal(); }));
+    dlg.querySelector('.s-g-x').addEventListener('click', () => dlg.close());
+    dlg.querySelector('.s-g-prev').addEventListener('click', () => show(gi - 1));
+    dlg.querySelector('.s-g-next').addEventListener('click', () => show(gi + 1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  }
   addRow('rig'); addRow('fix');
   f.addEventListener('input', meter); f.addEventListener('change', meter); meter();
 

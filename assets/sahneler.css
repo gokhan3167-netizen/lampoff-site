@@ -113,3 +113,23 @@
 .s-req{display:inline-block;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.02em;color:#f29a1f;border:1px solid rgba(242,154,31,.5);border-radius:999px;padding:0 7px;margin-left:6px;line-height:17px;vertical-align:1px;white-space:nowrap}
 .s-reqnote{margin:0 0 18px;color:#a9b0b8;font-size:14px}
 .sform label>span>.s-hint{display:block;margin-top:3px}
+.s-shot{display:flex;flex-direction:column;gap:4px}
+.s-howto{align-self:flex-start;margin-left:26px;background:none;border:0;padding:0;color:#f29a1f;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.s-howto-all{margin-left:6px;font-size:inherit}
+.s-guide{width:min(920px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:0;border:1px solid #2a2f36;border-radius:16px;background:#101317;color:#e8eaed;overflow:auto}
+.s-guide::backdrop{background:rgba(0,0,0,.7)}
+.s-g-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:14px 18px;background:#101317;border-bottom:1px solid #22272e}
+.s-g-n{color:#a9b0b8;font-size:14px}
+.s-g-x{margin-left:auto;background:none;border:0;color:#e8eaed;font-size:28px;line-height:1;cursor:pointer}
+.s-g-step{padding:16px 18px 4px}
+.s-g-step h3{margin:0 0 4px;font-size:20px}
+.s-g-sub{margin:0 0 14px;color:#a9b0b8}
+.s-g-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.s-g-pair figure{margin:0}
+.s-g-pair svg{display:block;width:100%;height:auto}
+.s-g-pair figcaption{margin-top:8px;font-size:14px;line-height:1.5;color:#c9ced4}
+.s-g-pair .ok b{color:#3fd98a}.s-g-pair .no b{color:#ff5a5a}
+.s-g-tip{margin:14px 0 0;color:#e8eaed;font-size:14px}
+.s-g-gen{margin:12px 18px 0;padding:12px 16px 12px 32px;background:#161a1f;border-radius:10px;color:#a9b0b8;font-size:13px;line-height:1.7}
+.s-g-nav{display:flex;justify-content:space-between;padding:14px 18px 18px}
+@media (max-width:640px){.s-g-pair{grid-template-columns:1fr}}

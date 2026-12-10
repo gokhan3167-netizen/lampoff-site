@@ -11,7 +11,7 @@ from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = 'https://lampofflighting.com'
-VER = '6'
+VER = '7'
 
 SRC = {'tr': '/studio/', 'en': '/en/studio/'}
 BASE = {'tr': '/sahneler/', 'en': '/en/venues/'}
@@ -266,7 +266,11 @@ SHOTS = [
 
 
 def shots(L):
-    return ''.join(f'<label class="ychk"><input type="checkbox" name="fotograflar" value="{v}"><span><b>{L(t1, e1)}</b><small>{L(t2, e2)}</small></span></label>' for v, t1, e1, t2, e2 in SHOTS)
+    from sahne_foto_rehber import guide_html
+    how = L('Nasıl çekilir?', 'How to shoot')
+    items = ''.join(f'<div class="s-shot"><label class="ychk"><input type="checkbox" name="fotograflar" value="{v}"><span><b>{L(t1, e1)}</b><small>{L(t2, e2)}</small></span></label>'
+                    f'<button type="button" class="s-howto" data-g="{i}">{how}</button></div>' for i, (v, t1, e1, t2, e2) in enumerate(SHOTS))
+    return items + '</div>' + guide_html(L, SHOTS) + '<div hidden>'
 
 
 def add_form(lang):
@@ -339,7 +343,7 @@ def add_form(lang):
 </fieldset>
 <fieldset><legend><span class="n">9</span>{L("Fotoğraflar ve dosyalar", "Photos and files")}<small class="s-opt">{L("bilirseniz iyi olur", "good to have")}</small></legend>
 {why("Çiziminiz yoksa sorun değil: ölçüler ve birkaç fotoğrafla sahnenizi LampOff’ta 3D olarak biz çizeriz. Fotoğraflar şekli, yerleşimi ve renkleri gösterir; ölçüleri yukarıdaki sayılardan alırız.", "No drawings? No problem: from the measurements and a few photos we draw your venue in 3D in LampOff. Photos show shape, layout and colours; sizes come from the numbers above.")}
-<p class="s-hint">{L("Telefonla, yatay ve geniş açıyla çekin. Çektiklerinizi işaretleyin:", "Shoot with a phone, landscape and wide. Tick the ones you took:")}</p>
+<p class="s-hint">{L("Telefonla, yatay ve geniş açıyla çekin. Her maddenin yanındaki “Nasıl çekilir?” ile doğru ve yanlış örnekleri görebilirsiniz. Çektiklerinizi işaretleyin:", "Shoot with a phone, landscape and wide. Tap “How to shoot” next to each item to see right and wrong examples. Tick the ones you took:")} <button type="button" class="s-howto s-howto-all" data-g="0">{L("Örnekleri gör", "See examples")}</button></p>
 <div class="s-shots">{shots(L)}</div>
 <ul class="s-tips"><li>{L("Kadrajda kimse olmasın.", "Keep people out of the frame.")}</li><li>{L("Bir fotoğrafa şerit metre ya da boyunu bildiğiniz bir şey (ör. 2 m’lik truss, kapı) girerse ölçüleri daha iyi doğrularız.", "A tape measure or something of known size (e.g. a 2 m truss, a door) in a photo helps us check sizes.")}</li><li>{L("Varsa ölçekli plan (PDF/DWG), MVR ya da 3D modeli de ekleyin.", "Add a scaled plan (PDF/DWG), MVR or 3D model if you have one.")}</li><li>{L("Paylaşmayın: tahliye, güvenlik ya da bina sistemleri planları, kişisel veri.", "Do not share: evacuation, security or building-systems plans, personal data.")}</li></ul>
 <label><span>{L("Fotoğraf ve dosyaların paylaşım bağlantısı (Google Drive, Dropbox, WeTransfer, iCloud…)", "Share link to photos and files (Google Drive, Dropbox, WeTransfer, iCloud…)")}</span><input type="url" name="dosya_baglantisi" maxlength="600" placeholder="https://"></label>
