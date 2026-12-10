@@ -59,6 +59,12 @@ const T = {
   },
 }[L];
 
+const MT = {
+  tr: { meter: ['Başlangıç için iyi. Ölçü çizimine bakarak devam edin.', 'Güzel gidiyor.', 'Neredeyse tamam.', '3D model için her şey hazır. Teşekkürler!'], none: '(yok)' },
+  en: { meter: ['A good start. Use the drawing to continue.', 'Going well.', 'Almost there.', 'Everything we need for the 3D model. Thank you!'], none: '(none)' },
+}[L];
+const numVal = (v) => { const x = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(x) ? x : null; };
+
 const FORM_URL = 'https://formsubmit.co/ajax/info@lampofflighting.com';
 const root = document.querySelector('[data-s-page]');
 const page = root?.dataset.sPage;
@@ -197,19 +203,65 @@ function reportForm() {
 }
 
 // ---------- Sahne ekle ----------
+// Form, sahnenin 3D modelini kurmaya yetecek bilgiyi adım adım ister (Melis 10 Ara).
 async function add() {
   const f = root.querySelector('form');
-  const dims = ['w', 'd', 'h'].map((k) => f.elements.namedItem(k));
-  // Ölçü kontrolü: elle yazımda olağan dışı değerlerde uyar (cm yazılmış olabilir).
-  const RANGE = { w: [2, 120], d: [2, 120], h: [2, 60] };
-  dims.forEach((el) => el.addEventListener('input', () => {
-    const x = parseFloat(el.value.replace(',', '.')), [lo, hi] = RANGE[el.name];
-    el.setCustomValidity(el.value && !(x >= lo && x <= hi) ? T.dimWarn : '');
+  // Ölçü kontrolü: olağan dışı değerlerde uyar (cm yazılmış olabilir).
+  f.querySelectorAll('[data-range]').forEach((el) => el.addEventListener('input', () => {
+    const x = numVal(el.value), [lo, hi] = el.dataset.range.split('-').map(Number);
+    el.setCustomValidity(el.value.trim() && !(x >= lo && x <= hi) ? T.dimWarn : '');
   }));
+  // Tekrar eklenen satırlar (asma hatları, ışık parkı)
+  const addRow = (kind) => {
+    const box = f.querySelector(`.s-rows[data-kind="${kind}"]`);
+    box.append(box.querySelector('template').content.cloneNode(true));
+    meter();
+  };
+  f.addEventListener('click', (e) => {
+    const add = e.target.closest('.s-addrow'); if (add) { addRow(add.dataset.kind); return; }
+    const del = e.target.closest('.s-del'); if (del) { del.closest('.s-row').remove(); meter(); }
+  });
+  const rowsOf = (kind) => [...f.querySelectorAll(`.s-rows[data-kind="${kind}"] .s-row`)]
+    .map((r) => Object.fromEntries([...r.querySelectorAll('[data-k]')].map((i) => [i.dataset.k, i.value.trim()])))
+    .filter((o) => Object.entries(o).some(([k, v]) => v && k !== 'tip' && k !== 'konum'));
+  // Portal yoksa portal ölçülerini kapat
+  const noPortal = f.elements.namedItem('portal_yok'), portal = f.querySelector('.s-portal');
+  noPortal.addEventListener('change', () => { portal.hidden = noPortal.checked; meter(); });
+  // Doluluk göstergesi
+  const val = (n) => f.elements.namedItem(n)?.value.trim();
+  const checks = () => [
+    val('sahne_genislik'), val('sahne_derinlik'), val('sahne_yuksekligi'),
+    noPortal.checked || (val('portal_genislik') && val('portal_yukseklik')),
+    val('grid_yukseklik'), val('salon_genislik') && val('salon_derinlik'),
+    rowsOf('rig').some((r) => r.mesafe || r.uzunluk || r.yukseklik), val('guc_amper'),
+    rowsOf('fix').some((r) => r.model), val('kapi_genislik') || val('kapi_yukseklik'),
+  ];
+  const meterBox = f.querySelector('.s-meter');
+  function meter() {
+    const c = checks(), n = c.filter(Boolean).length;
+    meterBox.querySelector('.s-meter-n').textContent = n + '/' + c.length;
+    meterBox.querySelector('i').style.width = (n / c.length * 100) + '%';
+    meterBox.classList.toggle('full', n === c.length);
+    meterBox.querySelector('.s-meter-msg').textContent = MT.meter[n === c.length ? 3 : n >= 8 ? 2 : n >= 4 ? 1 : 0];
+  }
+  addRow('rig'); addRow('fix');
+  f.addEventListener('input', meter); f.addEventListener('change', meter); meter();
+
   bindForm(f, 'Sahne kütüphanesi: yeni sahne başvurusu', () => f.replaceWith(h(`<p class="ymsg ok">${esc(T.sent)}</p>`)), (d) => {
     const me = (d.gonderen_email || '').split('@')[1] || '', site = domainOf(d.web_sitesi || '');
     const match = me && site && (me.toLowerCase() === site || me.toLowerCase().endsWith('.' + site) || site.endsWith('.' + me.toLowerCase()));
-    return { alan_adi_eslesmesi: match ? 'EVET (e-posta ' + me + ' = site ' + site + ')' : 'HAYIR, sahneyi telefonla teyit et (e-posta ' + (me || '?') + ', site ' + (site || 'yok') + ')' };
+    const rig = rowsOf('rig'), fix = rowsOf('fix');
+    const nums = ['sahne_genislik', 'sahne_derinlik', 'sahne_yuksekligi', 'portal_genislik', 'portal_yukseklik', 'onsahne', 'grid_yukseklik', 'kulis', 'salon_genislik', 'salon_derinlik', 'tavan', 'foh_mesafe', 'kapi_genislik', 'kapi_yukseklik'];
+    const model = { olcu_m: Object.fromEntries(nums.map((k) => [k, numVal(d[k])]).filter(([, v]) => v != null)), portal: d.portal_yok ? 'yok' : 'var', balkon: d.balkon || 'yok',
+      asma: rig.map((r) => ({ ...r, mesafe: numVal(r.mesafe), uzunluk: numVal(r.uzunluk), yukseklik: numVal(r.yukseklik), kg: numVal(r.kg) })),
+      isik: fix.map((r) => ({ ...r, adet: numVal(r.adet) })) };
+    return {
+      alan_adi_eslesmesi: match ? 'EVET (e-posta ' + me + ' = site ' + site + ')' : 'HAYIR, sahneyi telefonla teyit et (e-posta ' + (me || '?') + ', site ' + (site || 'yok') + ')',
+      dolu_bilgi: meterBox.querySelector('.s-meter-n').textContent,
+      asma_hatlari: rig.length ? rig.map((r, i) => `${i + 1}) ${r.ad || '-'} · ${r.tip} · kenardan ${r.mesafe || '?'} m · ${r.uzunluk || '?'} m uzun · ${r.yukseklik || '?'} m yüksek · ${r.kg || '?'} kg`).join('\n') : MT.none,
+      isik_parki: fix.length ? fix.map((r) => `${r.adet || '?'} × ${r.model || '?'} (${r.konum})`).join('\n') : MT.none,
+      model_verisi: JSON.stringify(model),
+    };
   });
 }
 

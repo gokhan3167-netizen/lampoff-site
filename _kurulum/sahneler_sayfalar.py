@@ -132,7 +132,7 @@ TX = {
   venue_title='Sahne – LampOff sahne kütüphanesi', venue_desc='Sahne planı, teknik şartname ve çizimler.',
   add_title='Sahnenizi ekleyin – LampOff', add_desc='Sahnenizin planını ve teknik şartnamesini LampOff sahne kütüphanesine ekleyin.',
   add_kicker='Sahne kütüphanesi', add_h1='Sahnenizi ekleyin.',
-  add_lead='Formu doldurun, dosyalarınızı bir bağlantıyla paylaşın. Sahnenizle teyit edip kontrol ettikten sonra yayınlarız. Yalnızca sahne adına yetkili kişiler başvurabilir.',
+  add_lead='Sahnenizin ölçülerini ve teknik bilgilerini girin; 3D modelini LampOff’ta biz çizelim. Sahnenizle teyit ettikten sonra yayınlarız. Yalnızca sahne adına yetkili kişiler başvurabilir.',
   req_title='Sahne çizimi talebi – LampOff', req_desc='Sahnenizin planını, teknik şartnamesini ve MVR dosyasını LampOff hazırlasın.',
   req_kicker='Sahne kütüphanesi', req_h1='Sahnenizin çizimini biz hazırlayalım.',
   req_lead='Güncel planınız yoksa ya da eski çizimlerinizin MVR ve LampOff formatında olmasını istiyorsanız, sahnenizi biz çizelim.',
@@ -147,7 +147,7 @@ TX = {
   venue_title='Venue – LampOff venue library', venue_desc='Stage plan, technical specification and drawings.',
   add_title='Add your venue – LampOff', add_desc='Add your venue’s stage plan and technical specification to the LampOff venue library.',
   add_kicker='Venue library', add_h1='Add your venue.',
-  add_lead='Fill in the form and share your files with a link. We publish after confirming with your venue and checking the files. Only people authorised by the venue may submit.',
+  add_lead='Enter your venue’s measurements and technical details, and we draw its 3D model in LampOff. We publish after confirming with your venue. Only people authorised by the venue may submit.',
   req_title='Request a venue drawing – LampOff', req_desc='Have LampOff prepare your venue’s stage plan, technical specification and MVR file.',
   req_kicker='Venue library', req_h1='Let us draw your venue.',
   req_lead='No up-to-date plan, or want your old drawings in MVR and LampOff format? Let us draw your venue.',
@@ -165,11 +165,83 @@ def consent(lang, what_tr, what_en):
     return f'<label class="ychk"><input type="checkbox" name="kvkk_rizasi" value="evet" required><span>I have read the <a href="{{{{privacy}}}}" target="_blank">privacy notice</a> and consent to {what_en} reaching LampOff by email via FormSubmit, whose servers are in the USA.</span></label>'
 
 
+def num(L, name, tr, en, hint_tr='', hint_en='', rng='0.2-200', letter=''):
+    tag = f'<i class="s-let">{letter}</i>' if letter else ''
+    hint = f'<small class="s-hint">{L(hint_tr, hint_en)}</small>' if (hint_tr or hint_en) else ''
+    return f'<label><span>{tag}{L(tr, en)}</span><span class="s-unit"><input name="{name}" inputmode="decimal" maxlength="8" data-range="{rng}" data-key="{name}"><em>m</em></span>{hint}</label>'
+
+
+def diagram(L):
+    t = lambda a, b: L(a, b)
+    return f'''<figure class="s-diag" aria-label="{t("Ölçü çizimi", "Measurement drawing")}">
+<svg viewBox="0 0 640 300" role="img"><title>{t("Sahne ölçüleri: üstten ve yandan görünüş", "Stage measurements: plan and section")}</title>
+<g fill="none" stroke="#5f6670" stroke-width="1.5">
+<rect x="20" y="20" width="300" height="250" rx="2"/>
+<rect x="70" y="30" width="200" height="110" fill="#1a1d22"/>
+<path d="M20 140H90M250 140H320" stroke="#eef1f4" stroke-width="4"/>
+<rect x="110" y="140" width="120" height="16" fill="#1a1d22"/>
+<path d="M60 205h220M60 225h220M60 245h220" stroke-dasharray="4 5"/>
+<path d="M90 92h160" stroke="#f29a1f" stroke-width="3"/>
+</g>
+<g font-family="sans-serif" font-size="13" fill="#f29a1f" font-weight="700">
+<path d="M70 28h200" stroke="#f29a1f"/><text x="165" y="23">A</text>
+<path d="M276 30v126" stroke="#f29a1f"/><text x="282" y="90">B</text>
+<path d="M90 134h160" stroke="#f29a1f" stroke-dasharray="3 3"/><text x="165" y="130">D</text>
+<path d="M234 140v16" stroke="#f29a1f"/><text x="238" y="153">H</text>
+<path d="M26 20v250" stroke="#f29a1f"/><text x="30" y="190">J</text>
+<path d="M20 264h300" stroke="#f29a1f"/><text x="165" y="260">I</text>
+<text x="96" y="86" fill="#8b939c" font-weight="400" font-size="11">{t("truss / bar", "truss / bar")}</text>
+<text x="128" y="232" fill="#8b939c" font-weight="400" font-size="11">{t("seyirci", "audience")}</text>
+</g>
+<g fill="none" stroke="#5f6670" stroke-width="1.5">
+<path d="M360 270H620"/><path d="M360 230H500V270"/><path d="M380 40V230M492 70V230" stroke="#eef1f4" stroke-width="3"/>
+<path d="M370 60H500" stroke="#f29a1f" stroke-width="3"/>
+</g>
+<g font-family="sans-serif" font-size="13" fill="#f29a1f" font-weight="700">
+<path d="M510 230v40" stroke="#f29a1f"/><text x="515" y="255">C</text>
+<path d="M480 70v160" stroke="#f29a1f"/><text x="466" y="150">E</text>
+<path d="M392 60v170" stroke="#f29a1f"/><text x="397" y="150">F</text>
+<text x="370" y="292" fill="#8b939c" font-weight="400" font-size="11">{t("yandan kesit", "side section")}</text>
+<text x="40" y="292" fill="#8b939c" font-weight="400" font-size="11">{t("üstten plan", "plan view")}</text>
+</g></svg>
+<figcaption>{t("Harfler aşağıdaki kutulara karşılık gelir. Emin olmadığınız ölçüyü boş bırakın; yaklaşık değer de işe yarar.", "Letters match the boxes below. Leave a measurement empty if you are not sure; an approximate value also helps.")}</figcaption></figure>'''
+
+
+def rows(L, kind):
+    if kind == 'rig':
+        head = L('Asma hattı', 'Rigging line')
+        cols = [('ad', L('Adı', 'Name'), L('Örn. ön truss', 'e.g. front truss'), 'text'),
+                ('tip', L('Tipi', 'Type'), '', ['Truss', L('Sabit bar', 'Fixed bar'), L('Motorlu çubuk', 'Motorised bar'), L('El vinci', 'Hand winch'), L('Zincirli motor', 'Chain hoist')]),
+                ('mesafe', L('Sahne kenarından (m)', 'From stage edge (m)'), L('arkaya +, öne −', 'upstage +, downstage −'), 'num'),
+                ('uzunluk', L('Uzunluk (m)', 'Length (m)'), '', 'num'),
+                ('yukseklik', L('Yükseklik (m)', 'Height (m)'), '', 'num'),
+                ('kg', L('Taşıma (kg)', 'Capacity (kg)'), '', 'kg')]
+        add = L('+ Hat ekle', '+ Add line')
+    else:
+        head = L('Cihaz', 'Fixture')
+        cols = [('model', L('Marka / model', 'Make / model'), L('Örn. Robe MegaPointe', 'e.g. Robe MegaPointe'), 'text'),
+                ('adet', L('Adet', 'Qty'), '', 'int'),
+                ('konum', L('Nerede', 'Where'), '', [L('Ön truss', 'Front truss'), L('Orta truss', 'Mid truss'), L('Arka truss', 'Back truss'), L('Yan kule', 'Side tower'), L('Zemin', 'Floor'), 'FOH', L('Depoda', 'In storage')])]
+        add = L('+ Cihaz ekle', '+ Add fixture')
+    def cell(c):
+        k, lab, ph, typ = c
+        if isinstance(typ, list):
+            inp = f'<select data-k="{k}">' + ''.join(f'<option>{o}</option>' for o in typ) + '</select>'
+        else:
+            im = ' inputmode="decimal"' if typ in ('num', 'kg', 'int') else ''
+            inp = f'<input data-k="{k}"{im} maxlength="80" placeholder="{ph}">'
+        return f'<label><span>{lab}</span>{inp}</label>'
+    tpl = f'<div class="s-row" data-kind="{kind}">' + ''.join(cell(c) for c in cols) + f'<button type="button" class="s-del" aria-label="{L("Satırı sil", "Remove row")}">×</button></div>'
+    return f'<div class="s-rows" data-kind="{kind}" data-head="{head}"><template>{tpl}</template></div><button type="button" class="btn s-addrow" data-kind="{kind}">{add}</button>'
+
+
 def add_form(lang):
     tr = lang == 'tr'
     opts = ''.join(f'<option value="{v}">{v}</option>' for k, v in TYPES[lang])
     L = (lambda a, b: a if tr else b)
+    why = lambda a, b: f'<p class="s-why">{L(a, b)}</p>'
     return f'''<form class="sform" novalidate>{HONEY}
+<div class="s-meter" aria-live="polite"><div class="s-meter-top"><b>{L("3D model için bilgi", "Information for the 3D model")}</b><span class="s-meter-n">0/10</span></div><div class="s-meter-bar"><i></i></div><p class="s-meter-msg">{L("Bu bilgilerle sahnenizi LampOff’ta 3D olarak biz çizeriz; çizim göndermeniz gerekmez. Hepsini bilmeniz de gerekmez, ne kadar çok yazarsanız o kadar doğru kurarız.", "We draw your venue in 3D in LampOff from these details; you do not need to send drawings. You do not need to know everything either; the more you give, the more accurately we build it.")}</p></div>
 <fieldset><legend><span class="n">1</span>{L("Sahne", "Venue")}</legend>
 <div class="yrow"><label><span>{L("Sahne adı", "Venue name")} *</span><input name="sahne_adi" required minlength="2" maxlength="120" placeholder="{L("Örn. Kadıköy Sahne", "e.g. Riverside Theatre")}"></label>
 <label><span>{L("Sahne tipi", "Venue type")}</span><select name="sahne_tipi">{opts}</select></label></div>
@@ -183,21 +255,61 @@ def add_form(lang):
 <label><span>{L("Sahnedeki göreviniz", "Your role at the venue")} *</span><input name="gorev" required maxlength="120" placeholder="{L("Örn. teknik müdür", "e.g. technical manager")}"></label></div>
 <label><span>{L("E-postanız *  (sahnenin alan adındaki kurumsal adresiniz teyidi hızlandırır)", "Your email *  (a company address on the venue’s domain speeds up verification)")}</span><input type="email" name="gonderen_email" required maxlength="120" autocomplete="email"></label>
 </fieldset>
-<fieldset><legend><span class="n">3</span>{L("Teknik bilgiler", "Technical details")}<small>{L("isteğe bağlı ama çok işe yarar", "optional but very useful")}</small></legend>
-<div class="yrow3"><label><span>{L("Sahne genişliği (m)", "Stage width (m)")}</span><input name="w" inputmode="decimal" maxlength="8"></label>
-<label><span>{L("Derinlik (m)", "Depth (m)")}</span><input name="d" inputmode="decimal" maxlength="8"></label>
-<label><span>{L("Yükseklik / grid (m)", "Height / grid (m)")}</span><input name="h" inputmode="decimal" maxlength="8"></label></div>
-<label><span>{L("Asma noktaları ve yük kapasiteleri", "Rigging points and load capacities")}</span><textarea name="asma" maxlength="2000" placeholder="{L("Örn. 24 motor noktası, her biri 500 kg; ön truss 12 m", "e.g. 24 motor points, 500 kg each; front truss 12 m")}"></textarea></label>
-<label><span>{L("Elektrik (güç, faz, soket)", "Power (capacity, phases, connectors)")}</span><textarea name="elektrik" maxlength="1000" placeholder="{L("Örn. 3 × 125 A CEE, 2 × 63 A", "e.g. 3 × 125 A CEE, 2 × 63 A")}"></textarea></label>
-<label><span>{L("Mevcut ışık parkı ve konsol", "House lighting inventory and console")}</span><textarea name="isik_parki" maxlength="4000" placeholder="{L("Örn. 24 × Robe MegaPointe, 12 × LED wash, grandMA3 light", "e.g. 24 × Robe MegaPointe, 12 × LED wash, grandMA3 light")}"></textarea></label>
-<label><span>{L("Notlar (yükleme kapısı, erişim, kısıtlar)", "Notes (load-in door, access, restrictions)")}</span><textarea name="notlar" maxlength="4000" placeholder="{L("Örn. yükleme kapısı 3 × 4 m, sahneye rampa ile ulaşılır", "e.g. load-in door 3 × 4 m, ramp access to stage")}"></textarea></label>
+<fieldset><legend><span class="n">3</span>{L("Sahne ölçüleri", "Stage measurements")}</legend>
+{why("Bu ölçülerle sahnenizin 3D modelini kurarız. Hepsi metre cinsinden; virgül ya da nokta kullanabilirsiniz.", "We build your venue’s 3D model from these. All in metres; comma or dot both work.")}
+{diagram(L)}
+<div class="yrow3">{num(L, "sahne_genislik", "Sahne genişliği", "Stage width", "Kullanılabilir sahne, duvardan duvara", "Usable stage, wall to wall", "1-120", "A")}
+{num(L, "sahne_derinlik", "Sahne derinliği", "Stage depth", "Sahne kenarından arka duvara", "Stage edge to back wall", "1-120", "B")}
+{num(L, "sahne_yuksekligi", "Sahne yüksekliği", "Stage height", "Seyirci zemininden sahne zeminine; düz zeminse 0", "Audience floor to stage floor; 0 if flat", "0-5", "C")}</div>
+<label class="ychk"><input type="checkbox" name="portal_yok" value="evet" data-key="portal_yok"><span>{L("Portal (sahne ağzı) yok, açık sahne", "No proscenium, open stage")}</span></label>
+<div class="yrow3 s-portal">{num(L, "portal_genislik", "Portal genişliği", "Proscenium width", "Sahne ağzının açıklığı", "Opening width", "1-80", "D")}
+{num(L, "portal_yukseklik", "Portal yüksekliği", "Proscenium height", "Sahne zemininden portalın üstüne", "Stage floor to top of opening", "1-40", "E")}
+{num(L, "onsahne", "Önsahne derinliği", "Apron depth", "Portalın önünde kalan kısım", "Part in front of the proscenium", "0-20", "H")}</div>
+<div class="yrow">{num(L, "grid_yukseklik", "Asma (grid) yüksekliği", "Grid / rig height", "Sahne zemininden en yüksek asma noktasına", "Stage floor to highest rigging point", "2-60", "F")}
+{num(L, "kulis", "Yan kulis genişliği", "Wing width", "Bir taraf; iki taraf farklıysa notlara yazın", "One side; note it if the sides differ", "0-40", "G")}</div>
+</fieldset>
+<fieldset><legend><span class="n">4</span>{L("Salon", "Auditorium")}</legend>
+{why("Seyirci alanı 3D'de salonu ve ışığın seyirciden nasıl göründüğünü kurmamızı sağlar.", "The audience area lets us build the hall and show how the light looks from the seats.")}
+<div class="yrow3">{num(L, "salon_genislik", "Salon genişliği", "Hall width", "", "", "2-200", "I")}
+{num(L, "salon_derinlik", "Salon derinliği", "Hall depth", "Sahne kenarından arka duvara", "Stage edge to back wall", "2-300", "J")}
+{num(L, "tavan", "Salon tavan yüksekliği", "Hall ceiling height", "", "", "2-80")}</div>
+<div class="yrow3"><label><span>{L("Koltuk / kapasite", "Seats / capacity")}</span><input name="kapasite" inputmode="numeric" maxlength="7" data-key="kapasite"></label>
+<label><span>{L("Balkon", "Balcony")}</span><select name="balkon" data-key="balkon"><option value="">{L("Yok", "None")}</option><option>{L("1 balkon", "1 balcony")}</option><option>{L("2 ya da daha fazla", "2 or more")}</option></select></label>
+{num(L, "foh_mesafe", "FOH masası mesafesi", "FOH position distance", "Sahne kenarından", "From stage edge", "1-150")}</div>
+</fieldset>
+<fieldset><legend><span class="n">5</span>{L("Asma noktaları ve trusslar", "Rigging and trusses")}</legend>
+{why("Her truss ya da bar için bir satır ekleyin. Işıkları nereye asabileceğimizi bunlardan çıkarırız.", "Add one row per truss or bar. This tells us where lights can hang.")}
+{rows(L, "rig")}
+<div class="yrow"><label><span>{L("Motor / asma noktası sayısı", "Number of motor / rigging points")}</span><input name="nokta_sayisi" inputmode="numeric" maxlength="5" data-key="nokta_sayisi"></label>
+<label><span>{L("Nokta başına taşıma (kg)", "Load per point (kg)")}</span><input name="nokta_kg" inputmode="numeric" maxlength="6"></label></div>
+</fieldset>
+<fieldset><legend><span class="n">6</span>{L("Elektrik", "Power")}</legend>
+{why("Kaç cihaz bağlanabileceğini ve dimmer / dağıtım planını buna göre yaparız.", "We plan how many fixtures can be connected and the distribution from this.")}
+<div class="yrow3"><label><span>{L("Işık için ana güç (A)", "Main lighting supply (A)")}</span><input name="guc_amper" inputmode="numeric" maxlength="6" data-key="guc_amper" placeholder="{L("Örn. 125", "e.g. 125")}"></label>
+<label><span>{L("Faz", "Phases")}</span><select name="faz"><option>{L("3 faz", "3-phase")}</option><option>{L("1 faz", "1-phase")}</option><option value="">{L("Bilmiyorum", "Not sure")}</option></select></label>
+<label><span>{L("Bağlantı tipleri", "Connectors")}</span><input name="soketler" maxlength="200" placeholder="{L("Örn. 2 × 125 A CEE, 4 × 32 A CEE", "e.g. 2 × 125 A CEE, 4 × 32 A CEE")}"></label></div>
+<label><span>{L("Güç sahnenin neresinde?", "Where is the power on stage?")}</span><input name="guc_konum" maxlength="200" placeholder="{L("Örn. sahne solu arka köşe", "e.g. stage left, upstage corner")}"></label>
+</fieldset>
+<fieldset><legend><span class="n">7</span>{L("Mevcut ışık parkı ve kontrol", "House lighting and control")}</legend>
+{why("Sahnenin kendi cihazlarını yazın; bunlar LampOff projesine hazır gelir.", "List the venue’s own fixtures; they come ready in the LampOff project.")}
+{rows(L, "fix")}
+<div class="yrow3"><label><span>{L("Işık masası", "Lighting console")}</span><input name="konsol" maxlength="120" data-key="konsol" placeholder="{L("Örn. grandMA3 light", "e.g. grandMA3 light")}"></label>
+<label><span>{L("DMX hat / universe sayısı", "DMX lines / universes")}</span><input name="dmx" inputmode="numeric" maxlength="4"></label>
+<label><span>{L("Ağ", "Network")}</span><select name="ag"><option value="">{L("Yok / bilmiyorum", "None / not sure")}</option><option>Art-Net</option><option>sACN</option><option>{L("İkisi de", "Both")}</option></select></label></div>
+</fieldset>
+<fieldset><legend><span class="n">8</span>{L("Yükleme ve erişim", "Load-in and access")}</legend>
+<div class="yrow3">{num(L, "kapi_genislik", "Yükleme kapısı genişliği", "Load-in door width", "", "", "0.5-20")}
+{num(L, "kapi_yukseklik", "Yükleme kapısı yüksekliği", "Load-in door height", "", "", "0.5-20")}
+<label><span>{L("Sahneye ulaşım", "Access to stage")}</span><select name="erisim"><option>{L("Aynı seviye", "Same level")}</option><option>{L("Rampa", "Ramp")}</option><option>{L("Yük asansörü", "Goods lift")}</option><option>{L("Merdiven", "Stairs")}</option></select></label></div>
+</fieldset>
+<fieldset><legend><span class="n">9</span>{L("Dosyalar", "Files")}<small>{L("isteğe bağlı", "optional")}</small></legend>
+{why("Çiziminiz yoksa sorun değil: yukarıdaki bilgilerle sahnenizi LampOff’ta 3D olarak biz çizeriz. Varsa paylaşmanız işimizi hızlandırır.", "No drawings? No problem: we draw your venue in 3D in LampOff from the details above. If you have some, sharing them speeds things up.")}
+<label><span>{L("Dosyalarınızın paylaşım bağlantısı (isteğe bağlı: Google Drive, Dropbox, WeTransfer…)", "Share link to your files (optional: Google Drive, Dropbox, WeTransfer…)")}</span><input type="url" name="dosya_baglantisi" maxlength="600" placeholder="https://"></label>
+<ul class="s-tips"><li>{L("Varsa ölçekli sahne planı (PDF ya da DWG), MVR ya da 3D model", "A scaled stage plan (PDF or DWG), MVR or 3D model if you have one")}</li><li>{L("Sahneden ve salondan birkaç geniş fotoğraf (kişiler görünmesin)", "A few wide photos of the stage and hall (no people)")}</li><li>{L("Paylaşmayın: tahliye, güvenlik ya da bina sistemleri planları, kişisel veri", "Do not share: evacuation, security or building-systems plans, personal data")}</li></ul>
+</fieldset>
+<fieldset><legend><span class="n">10</span>{L("Son olarak", "Finally")}</legend>
+<label><span>{L("Eklemek istediğiniz başka bir şey var mı?", "Anything else to add?")}</span><textarea name="notlar" maxlength="4000" placeholder="{L("Örn. sahne solu kulis daha dar, arka duvar siyah perde", "e.g. stage-left wing is narrower, black back drape")}"></textarea></label>
 <label><span>{L("Sayfada yayınlanacak teknik iletişim e-postası (kurumsal adres önerilir)", "Technical contact email to publish (use a company address)")}</span><input type="email" name="yayinlanacak_email" maxlength="120"></label>
-</fieldset>
-<fieldset><legend><span class="n">4</span>{L("Dosyalar", "Files")}</legend>
-<label><span>{L("Dosyalarınızın paylaşım bağlantısı (Google Drive, Dropbox, WeTransfer…) *", "Share link to your files (Google Drive, Dropbox, WeTransfer…) *")}</span><input type="url" name="dosya_baglantisi" required maxlength="600" placeholder="https://"></label>
-<p class="tnote">{L("En az bir PDF (sahne planı ya da teknik şartname) olsun. DWG, DXF, MVR, 3D model (GLB) ve sahne fotoğrafları da ekleyebilirsiniz. 3D modeliniz yoksa sorun değil: PDF planınızdan biz çıkarabiliriz. Tahliye, güvenlik ya da bina sistemleri planları, kişilerin tanınabildiği fotoğraflar ve kişisel veri içeren dosyalar paylaşmayın.", "Include at least one PDF (stage plan or technical specification). You can also add DWG, DXF, MVR, a 3D model (GLB) and stage photos. No 3D model? No problem: we can build one from your PDF plan. Do not share evacuation, security or building-systems plans, photos where people can be recognised, or files with personal data.")}</p>
-</fieldset>
-<fieldset><legend><span class="n">5</span>{L("Onay", "Confirm")}</legend>
 <label class="ychk"><input type="checkbox" name="yetki_beyani" value="evet" required><span>{L("Bu sahne adına başvurmaya yetkiliyim ve dosyaların hak sahibiyim ya da hak sahibinden izin aldım.", "I am authorised to submit on behalf of this venue, and I own the rights to these files or have permission from the rights holder.")}</span></label>
 <label class="ychk"><input type="checkbox" name="kosullar" value="evet" required><span>{L('<a href="{{terms}}" target="_blank">Kullanım koşullarını</a> okudum; dosyaların koşullardaki lisansla herkese açık yayınlanmasını kabul ediyorum.', 'I have read the <a href="{{terms}}" target="_blank">terms of use</a> and agree that the files are published under the licence in the terms.')}</span></label>
 {consent(lang, "bu formdaki bilgilerin", "the details in this form")}
