@@ -248,6 +248,8 @@ async function add() {
     meterBox.classList.toggle('ok', !miss.length);
     meterBox.querySelector('.s-meter-msg').textContent = miss.length ? MT.need + miss.join(', ') : n === c.length ? MT.full : MT.ok;
   }
+  // Kapalı bölümdeki hatalı alan görünür olsun
+  f.addEventListener('invalid', (e) => { const d = e.target.closest('details'); if (d) d.open = true; }, true);
   // Fotoğraf rehberi: doğru / yanlış örnek penceresi
   const dlg = f.querySelector('.s-guide');
   if (dlg) {
