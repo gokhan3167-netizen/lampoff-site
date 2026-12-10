@@ -9,9 +9,13 @@ const T = {
     loading: 'Yükleniyor…', none: 'Bu filtreyle eşleşen sahne yok.',
     all: 'Tümü', search: 'Sahne ya da şehir ara',
     types: { theatre: 'Tiyatro', concert: 'Konser salonu', club: 'Kulüp', outdoor: 'Açık hava', multi: 'Çok amaçlı salon', tv: 'TV stüdyosu', other: 'Diğer' },
-    kinds: { plan: 'Sahne planı', rider: 'Teknik şartname', cad: 'CAD çizimi (DWG/DXF)', mvr: 'MVR', photo: 'Fotoğraf', other: 'Diğer' },
+    kinds: { plan: 'Sahne planı', rider: 'Teknik şartname', cad: 'CAD çizimi (DWG/DXF)', mvr: 'MVR', model3d: '3D model (GLB)', photo: 'Fotoğraf', other: 'Diğer' },
+    v3: { title: '3D sahne', orbit: 'Döndür', walk: 'İçinde gez', full: 'Tam ekran', loading: '3D model yükleniyor…', fwd: 'İleri', back: 'Geri', left: 'Sola', right: 'Sağa',
+      orbitHint: 'Sürükleyerek döndürün, tekerlek ya da iki parmakla yaklaşın.', walkHint: 'Sürükleyerek etrafa bakın; W A S D, oklar ya da alttaki tuşlarla yürüyün.',
+      noGl: 'Bu cihaz 3D görüntülemeyi desteklemiyor. Modeli indirip LampOff’ta açabilirsiniz.', app: 'LampOff’ta açmak için modeli indirin, uygulamada İçe aktar ile açın.', dl: '3D modeli indir', get: 'LampOff’u indir' },
+    add3d: '3D model ekle (GLB)', added3d: '3D model eklendi.',
     w: 'Genişlik', d: 'Derinlik', h: 'Yükseklik', m: 'm', dims: 'Sahne ölçüleri', tech: 'Teknik bilgiler',
-    kshort: { plan: 'PDF', rider: 'PDF', cad: 'DWG/DXF', mvr: 'MVR', photo: 'Fotoğraf', other: 'Dosya' },
+    kshort: { plan: 'PDF', rider: 'PDF', cad: 'DWG/DXF', mvr: 'MVR', model3d: '3D', photo: 'Fotoğraf', other: 'Dosya' },
     openPdf: 'PDF’i aç', openPhoto: 'Fotoğrafı aç', dl: 'indir', noFiles: 'Henüz dosya yok.',
     warnShort: 'Bilgiler sahneden gelir. Asma, yük ve elektrik değerlerini kurulumdan önce sahneyle teyit edin.',
     rigging: 'Asma noktaları ve yük', power: 'Elektrik', inventory: 'Mevcut ışık parkı', notes: 'Notlar',
@@ -39,9 +43,13 @@ const T = {
     loading: 'Loading…', none: 'No venues match this filter.',
     all: 'All', search: 'Search venue or city',
     types: { theatre: 'Theatre', concert: 'Concert hall', club: 'Club', outdoor: 'Outdoor', multi: 'Multi-purpose hall', tv: 'TV studio', other: 'Other' },
-    kinds: { plan: 'Stage plan', rider: 'Technical specification', cad: 'CAD drawing (DWG/DXF)', mvr: 'MVR', photo: 'Photo', other: 'Other' },
+    kinds: { plan: 'Stage plan', rider: 'Technical specification', cad: 'CAD drawing (DWG/DXF)', mvr: 'MVR', model3d: '3D model (GLB)', photo: 'Photo', other: 'Other' },
+    v3: { title: '3D venue', orbit: 'Orbit', walk: 'Walk inside', full: 'Full screen', loading: 'Loading 3D model…', fwd: 'Forward', back: 'Back', left: 'Left', right: 'Right',
+      orbitHint: 'Drag to rotate, scroll or pinch to zoom.', walkHint: 'Drag to look around; walk with W A S D, the arrow keys or the buttons below.',
+      noGl: 'This device cannot show 3D. Download the model and open it in LampOff.', app: 'To open it in LampOff, download the model and use Import in the app.', dl: 'Download 3D model', get: 'Get LampOff' },
+    add3d: 'Add 3D model (GLB)', added3d: '3D model added.',
     w: 'Width', d: 'Depth', h: 'Height', m: 'm', dims: 'Stage dimensions', tech: 'Technical details',
-    kshort: { plan: 'PDF', rider: 'PDF', cad: 'DWG/DXF', mvr: 'MVR', photo: 'Photo', other: 'File' },
+    kshort: { plan: 'PDF', rider: 'PDF', cad: 'DWG/DXF', mvr: 'MVR', model3d: '3D', photo: 'Photo', other: 'File' },
     openPdf: 'Open PDF', openPhoto: 'Open photo', dl: 'download', noFiles: 'No files yet.',
     warnShort: 'Information comes from the venue. Confirm rigging, load and power figures with the venue before load-in.',
     rigging: 'Rigging points and loads', power: 'Power', inventory: 'House lighting inventory', notes: 'Notes',
@@ -66,7 +74,7 @@ const T = {
   },
 }[L];
 
-const EXT_KIND = { pdf: 'plan', dwg: 'cad', dxf: 'cad', mvr: 'mvr', jpg: 'photo', jpeg: 'photo', png: 'photo', webp: 'photo' };
+const EXT_KIND = { pdf: 'plan', dwg: 'cad', dxf: 'cad', mvr: 'mvr', glb: 'model3d', jpg: 'photo', jpeg: 'photo', png: 'photo', webp: 'photo' };
 const MAX = 50 * 1024 * 1024;
 const root = document.querySelector('[data-s-page]');
 const page = root?.dataset.sPage;
@@ -126,6 +134,7 @@ async function venue(sb) {
   const urls = await signAll(sb, files);
   const firstPdf = files.find((f) => /\.pdf$/i.test(f.path));
   const photos = files.filter((f) => f.kind === 'photo');
+  const model = files.find((f) => f.kind === 'model3d');
   const txt = (label, val) => val ? `<div class="row"><dt>${esc(label)}</dt><dd>${esc(val).replace(/\n/g, '<br>')}</dd></div>` : '';
   const tiles = [[T.w, v.stage_width_m], [T.d, v.stage_depth_m], [T.h, v.stage_height_m]].filter((x) => x[1] != null);
   const ext = (p) => p.split('.').pop().toLowerCase();
@@ -135,6 +144,8 @@ async function venue(sb) {
     <h1>${esc(v.name)}</h1>
     ${v.prepared_by_lampoff ? `<p class="s-badge big">${esc(T.lampoffMade)}</p>` : ''}
     ${tiles.length ? `<div class="s-stats">${tiles.map((x) => `<div><b>${x[1]} ${T.m}</b><span>${esc(x[0])}</span></div>`).join('')}</div>` : ''}
+    ${model && urls[model.path] ? `<h2>${esc(T.v3.title)}</h2><div class="s-3d"></div>
+      <p class="tnote s-3dapp">${esc(T.v3.app)} <a href="${esc(urls[model.path])}" download>${esc(T.v3.dl)}</a> · <a href="${esc(links.app)}">${esc(T.v3.get)}</a></p>` : ''}
     <h2>${esc(T.files)}</h2>
     ${files.length ? `<ul class="s-files">${files.map((f) => `<li><span class="s-ftype">${esc(T.kshort[f.kind] || ext(f.path).toUpperCase())}</span><span><b>${esc(f.title || f.path.split('/').pop())}</b><small>${esc(T.kinds[f.kind] || '')}${f.size_bytes ? ' · ' + fmtSize(f.size_bytes) : ''}</small></span>
       ${urls[f.path] ? `<a class="btn" href="${esc(urls[f.path])}" target="_blank" rel="noopener">${esc(btn(f))}</a>` : ''}</li>`).join('')}</ul>` : `<p class="tnote">${esc(T.noFiles)}</p>`}
@@ -150,6 +161,13 @@ async function venue(sb) {
     <p class="tnote s-req-link"><a href="${esc(links.request)}">${esc(L === 'en' ? 'Want LampOff to draw your venue? Request a drawing.' : 'Sahnenizin çizimini LampOff hazırlasın mı? Talep gönderin.')}</a></p>
     <details class="s-report"><summary>${esc(T.report)}</summary>${reportForm()}</details>`;
   bindReport(sb, root.querySelector('.s-report form'), v.id);
+  const box3d = root.querySelector('.s-3d');
+  if (box3d) {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) { box3d.innerHTML = `<p class="tnote">${esc(T.v3.noGl)}</p>`; return; }
+    try { (await import(new URL('./sahne3d.js', import.meta.url).href)).mount(box3d, urls[model.path], T.v3); }
+    catch (e) { console.error(e); box3d.innerHTML = `<p class="tnote">${esc(T.v3.noGl)}</p>`; }
+  }
 }
 
 async function signAll(sb, files) {
@@ -304,6 +322,7 @@ async function admin(sb) {
             <p class="tnote">${esc(T.submitter)}: <a href="mailto:${esc(p.submitter_email)}">${esc(p.submitter_email)}</a> · ${esc(T.ip)}: ${esc(p.submit_ip)}</p>
             ${[['rigging', T.rigging], ['power', T.power], ['lighting_inventory', T.inventory], ['notes', T.notes], ['contact_email', T.contact], ['website', T.website]].filter(([k]) => v[k]).map(([k, lbl]) => `<p><b>${esc(lbl)}:</b> ${esc(v[k]).replace(/\n/g, '<br>')}</p>`).join('')}
             <ul class="s-files">${fs.map((f) => `<li><span>${esc(f.title)} <small>${esc(T.kinds[f.kind] || f.kind)} · ${fmtSize(f.size_bytes || 0)}</small></span>${urls[f.path] ? `<a class="btn" target="_blank" rel="noopener" href="${esc(urls[f.path])}">${esc(T.open)}</a>` : ''}</li>`).join('')}</ul>
+            <label class="s-up3d">${esc(T.add3d)} <input type="file" accept=".glb" class="s-add3d" data-venue="${v.id}"></label>
             <label class="ychk"><input type="checkbox" class="s-lo"> <span>${esc(T.markLampoff)}</span></label>
             <div class="s-act"><button class="btn go" data-a="approve">${esc(T.approve)}</button><button class="btn" data-a="reject">${esc(T.reject)}</button></div>
           </article>`; }).join('') || `<p class="tnote">${esc(T.empty)}</p>`}
@@ -316,7 +335,7 @@ async function admin(sb) {
           <p>${esc(r.what_needed)}</p><p class="tnote">${esc(r.contact_name)} · <a href="mailto:${esc(r.contact_email)}">${esc(r.contact_email)}</a>${r.contact_phone ? ' · ' + esc(r.contact_phone) : ''}${r.has_existing_drawings ? (L === 'en' ? ' · has existing drawings' : ' · elinde çizim var') : ''}</p>
           <select class="s-rqst">${Object.entries(L === 'en' ? { new: 'New', contacted: 'Contacted', in_progress: 'In progress', done: 'Done', declined: 'Declined' } : { new: 'Yeni', contacted: 'İletişime geçildi', in_progress: 'Hazırlanıyor', done: 'Tamamlandı', declined: 'Reddedildi' }).map(([s, lbl]) => `<option value="${s}" ${s === r.status ? 'selected' : ''}>${lbl}</option>`).join('')}</select></article>`).join('') || `<p class="tnote">${esc(T.empty)}</p>`}
         <h2>${esc(T.published)} (${ap.data.length})</h2>
-        <ul class="s-files">${ap.data.map((v) => `<li data-venue="${v.id}"><span><a href="${esc(venueUrl(v.slug))}">${esc(v.name)}</a> <small>${esc(v.city)}${v.prepared_by_lampoff ? ' · LampOff' : ''}</small></span><button class="btn" data-a="remove" data-venue="${v.id}">${esc(T.remove)}</button></li>`).join('')}</ul>`;
+        <ul class="s-files">${ap.data.map((v) => `<li data-venue="${v.id}"><span><a href="${esc(venueUrl(v.slug))}">${esc(v.name)}</a> <small>${esc(v.city)}${v.prepared_by_lampoff ? ' · LampOff' : ''}</small><label class="s-up3d">${esc(T.add3d)} <input type="file" accept=".glb" class="s-add3d" data-venue="${v.id}"></label></span><button class="btn" data-a="remove" data-venue="${v.id}">${esc(T.remove)}</button></li>`).join('')}</ul>`;
     };
     box.addEventListener('click', async (e) => {
       const b = e.target.closest('button[data-a]'); if (!b) return;
@@ -346,6 +365,19 @@ async function admin(sb) {
       } catch (err) { console.error(err); alert(T.err + ' ' + (err.message || '')); b.disabled = false; }
     });
     box.addEventListener('change', async (e) => {
+      if (e.target.matches('.s-add3d')) {
+        const file = e.target.files[0], vid = e.target.dataset.venue; if (!file) return;
+        if (!/\.glb$/i.test(file.name) || file.size > MAX) { alert(T.badExt + ' ' + file.name); return; }
+        try {
+          const path = `${vid}/${Date.now().toString(36)}-model.glb`;
+          const up = await sb.storage.from('cizimler').upload(path, file, { contentType: 'model/gltf-binary', upsert: false });
+          if (up.error) throw up.error;
+          const { error } = await sb.from('venue_files').insert({ venue_id: vid, path, kind: 'model3d', title: file.name.slice(0, 120), size_bytes: file.size });
+          if (error) throw error;
+          alert(T.added3d); await draw();
+        } catch (err) { console.error(err); alert(T.err + ' ' + (err.message || '')); }
+        return;
+      }
       if (!e.target.matches('.s-rqst')) return;
       const { error } = await sb.from('drawing_requests').update({ status: e.target.value }).eq('id', e.target.closest('article').dataset.req);
       if (error) alert(T.err);

@@ -139,7 +139,7 @@ create table if not exists public.venue_files (
   id uuid primary key default gen_random_uuid(),
   venue_id uuid not null references public.venues(id) on delete cascade,
   path text not null unique,
-  kind text not null check (kind in ('plan','rider','cad','mvr','photo','other')),
+  kind text not null check (kind in ('plan','rider','cad','mvr','model3d','photo','other')),
   title text check (char_length(title) <= 120),
   size_bytes bigint check (size_bytes between 1 and 52428800),
   created_at timestamptz not null default now()
@@ -226,7 +226,7 @@ create policy cizimler_read on storage.objects for select to anon, authenticated
 create policy cizimler_upload on storage.objects for insert to authenticated
   with check (bucket_id = 'cizimler'
     and (public.owns_pending_venue(((storage.foldername(objects.name))[1])::uuid) or public.is_admin())
-    and lower(storage.extension(objects.name)) in ('pdf','dwg','dxf','mvr','jpg','jpeg','png','webp'));
+    and lower(storage.extension(objects.name)) in ('pdf','dwg','dxf','mvr','glb','jpg','jpeg','png','webp'));
 create policy cizimler_admin_delete on storage.objects for delete to authenticated
   using (bucket_id = 'cizimler' and public.is_admin());
 
