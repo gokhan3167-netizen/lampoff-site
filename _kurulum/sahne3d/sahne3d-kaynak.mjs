@@ -1,6 +1,6 @@
 // Sahne sayfasındaki 3D görüntüleyici: döndür ve içinde gez.
 // Paketleme: _kurulum/sahne3d/README.md
-import { Scene, Color, PerspectiveCamera, WebGLRenderer, HemisphereLight, DirectionalLight, GridHelper, Box3, Vector3, Euler, Clock, SRGBColorSpace, ACESFilmicToneMapping, FogExp2, SpotLight, Object3D, Group, Mesh, CylinderGeometry, ShaderMaterial, AdditiveBlending, DoubleSide, SphereGeometry, MeshBasicMaterial } from 'three';
+import { Scene, Color, PerspectiveCamera, WebGLRenderer, HemisphereLight, DirectionalLight, GridHelper, Box3, Vector3, Euler, Clock, SRGBColorSpace, ACESFilmicToneMapping, FogExp2, SpotLight, Object3D, Group, Mesh, CylinderGeometry, ShaderMaterial, AdditiveBlending, DoubleSide, SphereGeometry, MeshBasicMaterial, Raycaster } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -17,7 +17,7 @@ export async function mount(el, url, T) {
   const cam = new PerspectiveCamera(55, 1, 0.05, 2000);
   const orbit = new OrbitControls(cam, canvas); orbit.enableDamping = true;
 
-  const gltf = await new GLTFLoader().loadAsync(url);
+  const gltf = url instanceof ArrayBuffer ? await new GLTFLoader().parseAsync(url, '') : await new GLTFLoader().loadAsync(url);
   const model = gltf.scene;
   model.traverse((o) => { if (o.isMesh && !o.geometry.attributes.normal) o.geometry.computeVertexNormals(); });
   const box = new Box3().setFromObject(model);
@@ -63,7 +63,7 @@ export async function mount(el, url, T) {
   const setShow = (on) => {
     show = on; rig.visible = on; fixtures.forEach((f) => f.spot && (f.spot.visible = on));
     scene.fog = on ? new FogExp2(0x1a2029, 0.007) : null;
-    hemi.intensity = on ? 1.0 : 2.4; sun.intensity = on ? 0.45 : 1.6; grid.visible = !on;
+    hemi.intensity = on ? 1.5 : 2.4; sun.intensity = on ? 0.7 : 1.6; grid.visible = !on;
     el.querySelector('.s3-lights').setAttribute('aria-pressed', String(on));
   };
   el.querySelector('.s3-lights').addEventListener('click', () => setShow(!show));
@@ -74,12 +74,25 @@ export async function mount(el, url, T) {
 
   // İçinde gez: sürükle bak, WASD / oklar ya da ekrandaki tuşlarla yürü.
   const EYE = 1.7, look = new Euler(0, 0, 0, 'YXZ'), keys = new Set();
-  let walking = false, drag = null;
+  let walking = false, drag = null, feet = 0;
+  // zemin takibi: basamak ve rampaları çık (en çok 0,5 m), duvardan geçme
+  const ray = new Raycaster(), DOWN = new Vector3(0, -1, 0), from = new Vector3(), dir = new Vector3();
+  const groundAt = (x, z, top) => { from.set(x, top, z); ray.set(from, DOWN); ray.far = Infinity; return ray.intersectObject(model, true).map((h) => h.point.y); };
+  const spawn = () => {
+    const x = ctr.x, z = box.max.z - Math.min(2, size.z * 0.1);
+    const ys = groundAt(x, z, box.max.y + 1).filter((y) => y < box.min.y + 4);
+    feet = ys.length ? ys[0] : box.min.y; cam.position.set(x, feet + EYE, z);
+  };
+  const blocked = (v) => {
+    if (v.lengthSq() < 1e-8) return false;
+    from.set(cam.position.x, feet + 1.1, cam.position.z); dir.copy(v).normalize(); ray.set(from, dir); ray.far = v.length() + 0.35;
+    return ray.intersectObject(model, true).length > 0;
+  };
   const setMode = (w) => {
     walking = w; orbit.enabled = !w; pad.hidden = !w;
     el.querySelector('.s3-orbit').setAttribute('aria-pressed', String(!w)); el.querySelector('.s3-walk').setAttribute('aria-pressed', String(w));
     hint.textContent = w ? T.walkHint : T.orbitHint;
-    if (w) { cam.position.set(ctr.x, EYE, box.max.z + Math.max(2, size.z * 0.25)); look.set(0, 0, 0); cam.quaternion.setFromEuler(look); }
+    if (w) { spawn(); look.set(0, 0, 0); cam.quaternion.setFromEuler(look); }
     else orbitHome();
   };
   canvas.addEventListener('pointerdown', (e) => { if (walking) { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } });
@@ -105,18 +118,23 @@ export async function mount(el, url, T) {
 
   const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   new ResizeObserver(resize).observe(stage); resize();
-  const clock = new Clock(), fwd = new Vector3(), side = new Vector3();
+  const clock = new Clock(), fwd = new Vector3(), side = new Vector3(), mv = new Vector3();
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.1);
     if (walking && keys.size) {
       cam.getWorldDirection(fwd); fwd.y = 0; fwd.normalize(); side.crossVectors(fwd, cam.up).normalize();
       const v = 2.5 * dt;
-      if (keys.has('f')) cam.position.addScaledVector(fwd, v);
-      if (keys.has('b')) cam.position.addScaledVector(fwd, -v);
-      if (keys.has('r')) cam.position.addScaledVector(side, v);
-      if (keys.has('l')) cam.position.addScaledVector(side, -v);
-      cam.position.y = EYE;
+      mv.set(0, 0, 0);
+      if (keys.has('f')) mv.addScaledVector(fwd, v);
+      if (keys.has('b')) mv.addScaledVector(fwd, -v);
+      if (keys.has('r')) mv.addScaledVector(side, v);
+      if (keys.has('l')) mv.addScaledVector(side, -v);
+      if (!blocked(mv)) {
+        const ys = groundAt(cam.position.x + mv.x, cam.position.z + mv.z, feet + 0.5);
+        if (ys.length) { cam.position.add(mv); feet = ys[0]; }
+      }
     }
+    if (walking) cam.position.y += (feet + EYE - cam.position.y) * Math.min(1, dt * 12);
     if (show) aimRig(clock.elapsedTime);
     if (!walking) orbit.update();
     renderer.render(scene, cam);
