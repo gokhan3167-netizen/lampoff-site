@@ -64,11 +64,16 @@ sitenin toplam boyutunu büyütmemek için asıl yer R2.
 
 Hesap, alan adı ve faturalama sahibin elinde olmalı; şifre veya anahtar kimseyle paylaşılmaz.
 
-1. **Hesap:** cloudflare.com'da ücretsiz hesap açın, iki adımlı doğrulamayı açın.
-2. **Alan adı:** "Add a domain" ile lampofflighting.com'u ekleyin (Free plan). Cloudflare mevcut DNS kayıtlarını okur.
-   Taşımadan önce listede **MX ve TXT (SPF/DKIM)** kayıtlarının, yani info@ e-postasının kayıtlarının eksiksiz
-   olduğunu kontrol edin. Sonra alan adını aldığınız firmanın panelinde ad sunucularını Cloudflare'in verdiği iki
-   adresle değiştirin. Geçiş birkaç saat sürebilir; bu sürede site ve e-posta çalışmaya devam eder.
+1. ✅ **Hesap (yapıldı, 10 Ara 2026):** cloudflare.com'da ücretsiz hesap açın, iki adımlı doğrulamayı açın.
+2. ✅ **Alan adı (yapıldı, 10 Ara 2026):** Ad sunucuları Turkticaret'te Cloudflare'e çevrildi. Kayıtlar şimdilik
+   yalnız DNS (proxy kapalı, site hâlâ GitHub Pages'te). Email Routing açık; SPF hem Cloudflare'i hem Turkticaret'i kapsıyor.
+   "Add a domain" ile lampofflighting.com'u ekleyin (Free plan). Cloudflare mevcut DNS kayıtlarını okur.
+   Sonra alan adını aldığınız firmanın (Turkticaret) panelinde ad sunucularını Cloudflare'in verdiği iki adresle
+   değiştirin. Geçiş birkaç saat sürebilir.
+   **E-posta:** info@ gelen postası Cloudflare Email Routing ile Gmail'e yönlendirilir. Bu yüzden MX kayıtları
+   mx.turkticaret.net'ten Cloudflare'in `route*.mx.cloudflare.net` kayıtlarına geçer ve SPF (TXT) kaydına Cloudflare
+   eklenir. Turkticaret SMTP yalnız gönderim için kalabilir (SPF'de onun kaydı da durmalı).
+   Bu adımlar e-posta kurulumuyla birlikte bir kez yapılır; site ve R2 için ayrıca DNS taşınmaz.
 3. **Site:** "Workers & Pages" bölümünden GitHub'daki lampoff-site deposunu bağlayın (derleme komutu yok, çıktı klasörü
    kök). Her push'ta site kendiliğinden yayınlanır. Sonra özel alan adı olarak lampofflighting.com'u ekleyin ve
    GitHub Pages'teki özel alan adını kaldırın.
