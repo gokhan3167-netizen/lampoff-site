@@ -100,6 +100,8 @@
 .s-meter-n{color:#f29a1f;font-weight:700}
 .s-meter-bar{height:6px;margin:8px 0 6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
 .s-meter-bar i{display:block;height:100%;width:0;background:#f29a1f;border-radius:99px;transition:width .3s}
+.s-meter.ok .s-meter-msg{color:#cfe9da}
+.sform legend .s-opt{font-size:12px;color:#8fd6ae;background:rgba(63,217,138,.1);padding:2px 8px;border-radius:99px}
 .s-meter.full{border-color:#3fd98a}.s-meter.full i{background:#3fd98a}.s-meter.full .s-meter-n{color:#3fd98a}
 .s-meter-msg{margin:0;color:#8b939c;font-size:13px}
 .s-portal[hidden]{display:none}

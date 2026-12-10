@@ -165,45 +165,60 @@ def consent(lang, what_tr, what_en):
     return f'<label class="ychk"><input type="checkbox" name="kvkk_rizasi" value="evet" required><span>I have read the <a href="{{{{privacy}}}}" target="_blank">privacy notice</a> and consent to {what_en} reaching LampOff by email via FormSubmit, whose servers are in the USA.</span></label>'
 
 
-def num(L, name, tr, en, hint_tr='', hint_en='', rng='0.2-200', letter=''):
+def num(L, name, tr, en, hint_tr='', hint_en='', rng='0.2-200', letter='', req=False):
     tag = f'<i class="s-let">{letter}</i>' if letter else ''
     hint = f'<small class="s-hint">{L(hint_tr, hint_en)}</small>' if (hint_tr or hint_en) else ''
-    return f'<label><span>{tag}{L(tr, en)}</span><span class="s-unit"><input name="{name}" inputmode="decimal" maxlength="8" data-range="{rng}" data-key="{name}"><em>m</em></span>{hint}</label>'
+    star = ' *' if req else ''
+    rq = ' required' if req else ''
+    return f'<label><span>{tag}{L(tr, en)}{star}</span><span class="s-unit"><input name="{name}" inputmode="decimal" maxlength="8" data-range="{rng}"{rq}><em>m</em></span>{hint}</label>'
 
 
 def diagram(L):
     t = lambda a, b: L(a, b)
+    o = '#f29a1f'
+    def dim(x1, y1, x2, y2, lab, lx, ly):  # ölçü çizgisi: uçlarda kısa dik çizgiler + harf
+        if y1 == y2:
+            ends = f'M{x1} {y1-5}v10M{x2} {y2-5}v10'
+        else:
+            ends = f'M{x1-5} {y1}h10M{x2-5} {y2}h10'
+        return (f'<path d="M{x1} {y1}L{x2} {y2}{ends}" stroke="{o}" stroke-width="1.5" fill="none"/>'
+                f'<circle cx="{lx}" cy="{ly}" r="10" fill="#0d0f12" stroke="{o}"/><text x="{lx}" y="{ly+4.5}" text-anchor="middle">{lab}</text>')
+    g = '#5f6670'
     return f'''<figure class="s-diag" aria-label="{t("Ölçü çizimi", "Measurement drawing")}">
-<svg viewBox="0 0 640 300" role="img"><title>{t("Sahne ölçüleri: üstten ve yandan görünüş", "Stage measurements: plan and section")}</title>
-<g fill="none" stroke="#5f6670" stroke-width="1.5">
-<rect x="20" y="20" width="300" height="250" rx="2"/>
-<rect x="70" y="30" width="200" height="110" fill="#1a1d22"/>
-<path d="M20 140H90M250 140H320" stroke="#eef1f4" stroke-width="4"/>
-<rect x="110" y="140" width="120" height="16" fill="#1a1d22"/>
-<path d="M60 205h220M60 225h220M60 245h220" stroke-dasharray="4 5"/>
-<path d="M90 92h160" stroke="#f29a1f" stroke-width="3"/>
+<svg viewBox="0 0 660 330" role="img"><title>{t("Sahne ölçüleri: üstten plan ve yandan kesit", "Stage measurements: plan and section")}</title>
+<g fill="none" stroke="{g}" stroke-width="1.5">
+<rect x="40" y="30" width="270" height="260"/>
+<rect x="60" y="45" width="230" height="105" fill="#1a1d22"/>
+<path d="M40 150H95M255 150H310" stroke="#eef1f4" stroke-width="4"/>
+<rect x="115" y="150" width="120" height="18" fill="#1a1d22"/>
+<path d="M75 215h200M75 237h200M75 259h200" stroke-dasharray="4 5"/>
+<path d="M105 100h140" stroke="{o}" stroke-width="3"/>
 </g>
-<g font-family="sans-serif" font-size="13" fill="#f29a1f" font-weight="700">
-<path d="M70 28h200" stroke="#f29a1f"/><text x="165" y="23">A</text>
-<path d="M276 30v126" stroke="#f29a1f"/><text x="282" y="90">B</text>
-<path d="M90 134h160" stroke="#f29a1f" stroke-dasharray="3 3"/><text x="165" y="130">D</text>
-<path d="M234 140v16" stroke="#f29a1f"/><text x="238" y="153">H</text>
-<path d="M26 20v250" stroke="#f29a1f"/><text x="30" y="190">J</text>
-<path d="M20 264h300" stroke="#f29a1f"/><text x="165" y="260">I</text>
-<text x="96" y="86" fill="#8b939c" font-weight="400" font-size="11">{t("truss / bar", "truss / bar")}</text>
-<text x="128" y="232" fill="#8b939c" font-weight="400" font-size="11">{t("seyirci", "audience")}</text>
+<g font-family="sans-serif" font-size="12" font-weight="700" fill="{o}">
+{dim(60, 38, 290, 38, "A", 175, 38)}
+{dim(298, 45, 298, 168, "B", 298, 110)}
+{dim(95, 142, 255, 142, "D", 175, 142)}
+{dim(244, 150, 244, 168, "H", 262, 160)}
+{dim(60, 125, 95, 125, "G", 78, 125)}
+{dim(30, 168, 30, 290, "J", 30, 230)}
+{dim(40, 300, 310, 300, "I", 175, 300)}
 </g>
-<g fill="none" stroke="#5f6670" stroke-width="1.5">
-<path d="M360 270H620"/><path d="M360 230H500V270"/><path d="M380 40V230M492 70V230" stroke="#eef1f4" stroke-width="3"/>
-<path d="M370 60H500" stroke="#f29a1f" stroke-width="3"/>
+<g font-family="sans-serif" font-size="11" fill="#8b939c">
+<text x="150" y="94">truss / bar</text><text x="150" y="70">{t("sahne", "stage")}</text><text x="150" y="250">{t("seyirci", "audience")}</text>
+<text x="40" y="324">{t("Üstten plan", "Plan view")}</text><text x="380" y="324">{t("Yandan kesit", "Side section")}</text>
 </g>
-<g font-family="sans-serif" font-size="13" fill="#f29a1f" font-weight="700">
-<path d="M510 230v40" stroke="#f29a1f"/><text x="515" y="255">C</text>
-<path d="M480 70v160" stroke="#f29a1f"/><text x="466" y="150">E</text>
-<path d="M392 60v170" stroke="#f29a1f"/><text x="397" y="150">F</text>
-<text x="370" y="292" fill="#8b939c" font-weight="400" font-size="11">{t("yandan kesit", "side section")}</text>
-<text x="40" y="292" fill="#8b939c" font-weight="400" font-size="11">{t("üstten plan", "plan view")}</text>
-</g></svg>
+<g fill="none" stroke="{g}" stroke-width="1.5">
+<path d="M390 40V230H520V270H640"/>
+<path d="M520 40V95" stroke="#eef1f4" stroke-width="4"/>
+<path d="M400 62H505" stroke="{o}" stroke-width="3"/>
+</g>
+<g font-family="sans-serif" font-size="12" font-weight="700" fill="{o}">
+{dim(530, 230, 530, 270, "C", 548, 250)}
+{dim(505, 95, 505, 230, "E", 505, 165)}
+{dim(415, 62, 415, 230, "F", 415, 150)}
+</g>
+<g font-family="sans-serif" font-size="11" fill="#8b939c"><text x="430" y="222">{t("sahne", "stage")}</text><text x="560" y="262">{t("seyirci", "audience")}</text><text x="440" y="56">truss / bar</text><text x="528" y="60">portal</text></g>
+</svg>
 <figcaption>{t("Harfler aşağıdaki kutulara karşılık gelir. Emin olmadığınız ölçüyü boş bırakın; yaklaşık değer de işe yarar.", "Letters match the boxes below. Leave a measurement empty if you are not sure; an approximate value also helps.")}</figcaption></figure>'''
 
 
@@ -255,20 +270,20 @@ def add_form(lang):
 <label><span>{L("Sahnedeki göreviniz", "Your role at the venue")} *</span><input name="gorev" required maxlength="120" placeholder="{L("Örn. teknik müdür", "e.g. technical manager")}"></label></div>
 <label><span>{L("E-postanız *  (sahnenin alan adındaki kurumsal adresiniz teyidi hızlandırır)", "Your email *  (a company address on the venue’s domain speeds up verification)")}</span><input type="email" name="gonderen_email" required maxlength="120" autocomplete="email"></label>
 </fieldset>
-<fieldset><legend><span class="n">3</span>{L("Sahne ölçüleri", "Stage measurements")}</legend>
-{why("Bu ölçülerle sahnenizin 3D modelini kurarız. Hepsi metre cinsinden; virgül ya da nokta kullanabilirsiniz.", "We build your venue’s 3D model from these. All in metres; comma or dot both work.")}
+<fieldset><legend><span class="n">3</span>{L("Sahne ölçüleri", "Stage measurements")}<small>{L("A, B ve F gerekli; gerisini bilirseniz çok iyi olur", "A, B and F are required; the rest helps a lot if you know it")}</small></legend>
+{why("Bu ölçülerle sahnenizin 3D modelini kurarız. A, B ve F ile sahnenizi çizebiliriz; diğerlerini bilmiyorsanız boş bırakın, yerlerine tipik değerler koyarız. Hepsi metre cinsinden; virgül ya da nokta kullanabilirsiniz.", "We build your venue’s 3D model from these. A, B and F are enough to draw it; leave the others empty if you do not know them and we use typical values. All in metres; comma or dot both work.")}
 {diagram(L)}
-<div class="yrow3">{num(L, "sahne_genislik", "Sahne genişliği", "Stage width", "Kullanılabilir sahne, duvardan duvara", "Usable stage, wall to wall", "1-120", "A")}
-{num(L, "sahne_derinlik", "Sahne derinliği", "Stage depth", "Sahne kenarından arka duvara", "Stage edge to back wall", "1-120", "B")}
+<div class="yrow3">{num(L, "sahne_genislik", "Sahne genişliği", "Stage width", "Kullanılabilir sahne, duvardan duvara", "Usable stage, wall to wall", "1-120", "A", True)}
+{num(L, "sahne_derinlik", "Sahne derinliği", "Stage depth", "Sahne kenarından arka duvara", "Stage edge to back wall", "1-120", "B", True)}
 {num(L, "sahne_yuksekligi", "Sahne yüksekliği", "Stage height", "Seyirci zemininden sahne zeminine; düz zeminse 0", "Audience floor to stage floor; 0 if flat", "0-5", "C")}</div>
 <label class="ychk"><input type="checkbox" name="portal_yok" value="evet" data-key="portal_yok"><span>{L("Portal (sahne ağzı) yok, açık sahne", "No proscenium, open stage")}</span></label>
 <div class="yrow3 s-portal">{num(L, "portal_genislik", "Portal genişliği", "Proscenium width", "Sahne ağzının açıklığı", "Opening width", "1-80", "D")}
 {num(L, "portal_yukseklik", "Portal yüksekliği", "Proscenium height", "Sahne zemininden portalın üstüne", "Stage floor to top of opening", "1-40", "E")}
 {num(L, "onsahne", "Önsahne derinliği", "Apron depth", "Portalın önünde kalan kısım", "Part in front of the proscenium", "0-20", "H")}</div>
-<div class="yrow">{num(L, "grid_yukseklik", "Asma (grid) yüksekliği", "Grid / rig height", "Sahne zemininden en yüksek asma noktasına", "Stage floor to highest rigging point", "2-60", "F")}
+<div class="yrow">{num(L, "grid_yukseklik", "Asma (grid) yüksekliği", "Grid / rig height", "Sahne zemininden en yüksek asma noktasına", "Stage floor to highest rigging point", "2-60", "F", True)}
 {num(L, "kulis", "Yan kulis genişliği", "Wing width", "Bir taraf; iki taraf farklıysa notlara yazın", "One side; note it if the sides differ", "0-40", "G")}</div>
 </fieldset>
-<fieldset><legend><span class="n">4</span>{L("Salon", "Auditorium")}</legend>
+<fieldset><legend><span class="n">4</span>{L("Salon", "Auditorium")}<small class="s-opt">{L("bilirseniz iyi olur", "good to have")}</small></legend>
 {why("Seyirci alanı 3D'de salonu ve ışığın seyirciden nasıl göründüğünü kurmamızı sağlar.", "The audience area lets us build the hall and show how the light looks from the seats.")}
 <div class="yrow3">{num(L, "salon_genislik", "Salon genişliği", "Hall width", "", "", "2-200", "I")}
 {num(L, "salon_derinlik", "Salon derinliği", "Hall depth", "Sahne kenarından arka duvara", "Stage edge to back wall", "2-300", "J")}
@@ -277,27 +292,27 @@ def add_form(lang):
 <label><span>{L("Balkon", "Balcony")}</span><select name="balkon" data-key="balkon"><option value="">{L("Yok", "None")}</option><option>{L("1 balkon", "1 balcony")}</option><option>{L("2 ya da daha fazla", "2 or more")}</option></select></label>
 {num(L, "foh_mesafe", "FOH masası mesafesi", "FOH position distance", "Sahne kenarından", "From stage edge", "1-150")}</div>
 </fieldset>
-<fieldset><legend><span class="n">5</span>{L("Asma noktaları ve trusslar", "Rigging and trusses")}</legend>
+<fieldset><legend><span class="n">5</span>{L("Asma noktaları ve trusslar", "Rigging and trusses")}<small class="s-opt">{L("bilirseniz iyi olur", "good to have")}</small></legend>
 {why("Her truss ya da bar için bir satır ekleyin. Işıkları nereye asabileceğimizi bunlardan çıkarırız.", "Add one row per truss or bar. This tells us where lights can hang.")}
 {rows(L, "rig")}
 <div class="yrow"><label><span>{L("Motor / asma noktası sayısı", "Number of motor / rigging points")}</span><input name="nokta_sayisi" inputmode="numeric" maxlength="5" data-key="nokta_sayisi"></label>
 <label><span>{L("Nokta başına taşıma (kg)", "Load per point (kg)")}</span><input name="nokta_kg" inputmode="numeric" maxlength="6"></label></div>
 </fieldset>
-<fieldset><legend><span class="n">6</span>{L("Elektrik", "Power")}</legend>
+<fieldset><legend><span class="n">6</span>{L("Elektrik", "Power")}<small class="s-opt">{L("bilirseniz iyi olur", "good to have")}</small></legend>
 {why("Kaç cihaz bağlanabileceğini ve dimmer / dağıtım planını buna göre yaparız.", "We plan how many fixtures can be connected and the distribution from this.")}
 <div class="yrow3"><label><span>{L("Işık için ana güç (A)", "Main lighting supply (A)")}</span><input name="guc_amper" inputmode="numeric" maxlength="6" data-key="guc_amper" placeholder="{L("Örn. 125", "e.g. 125")}"></label>
 <label><span>{L("Faz", "Phases")}</span><select name="faz"><option>{L("3 faz", "3-phase")}</option><option>{L("1 faz", "1-phase")}</option><option value="">{L("Bilmiyorum", "Not sure")}</option></select></label>
 <label><span>{L("Bağlantı tipleri", "Connectors")}</span><input name="soketler" maxlength="200" placeholder="{L("Örn. 2 × 125 A CEE, 4 × 32 A CEE", "e.g. 2 × 125 A CEE, 4 × 32 A CEE")}"></label></div>
 <label><span>{L("Güç sahnenin neresinde?", "Where is the power on stage?")}</span><input name="guc_konum" maxlength="200" placeholder="{L("Örn. sahne solu arka köşe", "e.g. stage left, upstage corner")}"></label>
 </fieldset>
-<fieldset><legend><span class="n">7</span>{L("Mevcut ışık parkı ve kontrol", "House lighting and control")}</legend>
+<fieldset><legend><span class="n">7</span>{L("Mevcut ışık parkı ve kontrol", "House lighting and control")}<small class="s-opt">{L("bilirseniz iyi olur", "good to have")}</small></legend>
 {why("Sahnenin kendi cihazlarını yazın; bunlar LampOff projesine hazır gelir.", "List the venue’s own fixtures; they come ready in the LampOff project.")}
 {rows(L, "fix")}
 <div class="yrow3"><label><span>{L("Işık masası", "Lighting console")}</span><input name="konsol" maxlength="120" data-key="konsol" placeholder="{L("Örn. grandMA3 light", "e.g. grandMA3 light")}"></label>
 <label><span>{L("DMX hat / universe sayısı", "DMX lines / universes")}</span><input name="dmx" inputmode="numeric" maxlength="4"></label>
 <label><span>{L("Ağ", "Network")}</span><select name="ag"><option value="">{L("Yok / bilmiyorum", "None / not sure")}</option><option>Art-Net</option><option>sACN</option><option>{L("İkisi de", "Both")}</option></select></label></div>
 </fieldset>
-<fieldset><legend><span class="n">8</span>{L("Yükleme ve erişim", "Load-in and access")}</legend>
+<fieldset><legend><span class="n">8</span>{L("Yükleme ve erişim", "Load-in and access")}<small class="s-opt">{L("bilirseniz iyi olur", "good to have")}</small></legend>
 <div class="yrow3">{num(L, "kapi_genislik", "Yükleme kapısı genişliği", "Load-in door width", "", "", "0.5-20")}
 {num(L, "kapi_yukseklik", "Yükleme kapısı yüksekliği", "Load-in door height", "", "", "0.5-20")}
 <label><span>{L("Sahneye ulaşım", "Access to stage")}</span><select name="erisim"><option>{L("Aynı seviye", "Same level")}</option><option>{L("Rampa", "Ramp")}</option><option>{L("Yük asansörü", "Goods lift")}</option><option>{L("Merdiven", "Stairs")}</option></select></label></div>

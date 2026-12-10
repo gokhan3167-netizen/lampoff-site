@@ -60,8 +60,8 @@ const T = {
 }[L];
 
 const MT = {
-  tr: { meter: ['Başlangıç için iyi. Ölçü çizimine bakarak devam edin.', 'Güzel gidiyor.', 'Neredeyse tamam.', '3D model için her şey hazır. Teşekkürler!'], none: '(yok)' },
-  en: { meter: ['A good start. Use the drawing to continue.', 'Going well.', 'Almost there.', 'Everything we need for the 3D model. Thank you!'], none: '(none)' },
+  tr: { need: 'Sahnenizi çizebilmemiz için şu ölçüler gerekli: ', ok: 'Sahnenizi çizmeye yetiyor. Bildiğiniz diğer bilgiler modeli daha doğru yapar.', full: '3D model için her şey hazır. Teşekkürler!', none: '(yok)' },
+  en: { need: 'To draw your venue we need these measurements: ', ok: 'Enough to draw your venue. Anything else you know makes the model more accurate.', full: 'Everything we need for the 3D model. Thank you!', none: '(none)' },
 }[L];
 const numVal = (v) => { const x = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(x) ? x : null; };
 
@@ -229,10 +229,11 @@ async function add() {
   noPortal.addEventListener('change', () => { portal.hidden = noPortal.checked; meter(); });
   // Doluluk göstergesi
   const val = (n) => f.elements.namedItem(n)?.value.trim();
+  const MUST = [['A', 'sahne_genislik'], ['B', 'sahne_derinlik'], ['F', 'grid_yukseklik']];
   const checks = () => [
-    val('sahne_genislik'), val('sahne_derinlik'), val('sahne_yuksekligi'),
+    ...MUST.map(([, n]) => val(n)), val('sahne_yuksekligi'),
     noPortal.checked || (val('portal_genislik') && val('portal_yukseklik')),
-    val('grid_yukseklik'), val('salon_genislik') && val('salon_derinlik'),
+    val('salon_genislik') && val('salon_derinlik'),
     rowsOf('rig').some((r) => r.mesafe || r.uzunluk || r.yukseklik), val('guc_amper'),
     rowsOf('fix').some((r) => r.model), val('kapi_genislik') || val('kapi_yukseklik'),
   ];
@@ -242,7 +243,9 @@ async function add() {
     meterBox.querySelector('.s-meter-n').textContent = n + '/' + c.length;
     meterBox.querySelector('i').style.width = (n / c.length * 100) + '%';
     meterBox.classList.toggle('full', n === c.length);
-    meterBox.querySelector('.s-meter-msg').textContent = MT.meter[n === c.length ? 3 : n >= 8 ? 2 : n >= 4 ? 1 : 0];
+    const miss = MUST.filter(([, k]) => !val(k)).map(([l]) => l);
+    meterBox.classList.toggle('ok', !miss.length);
+    meterBox.querySelector('.s-meter-msg').textContent = miss.length ? MT.need + miss.join(', ') : n === c.length ? MT.full : MT.ok;
   }
   addRow('rig'); addRow('fix');
   f.addEventListener('input', meter); f.addEventListener('change', meter); meter();

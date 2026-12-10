@@ -18,82 +18,86 @@
 <label><span>Your role at the venue *</span><input name="gorev" required maxlength="120" placeholder="e.g. technical manager"></label></div>
 <label><span>Your email *  (a company address on the venue’s domain speeds up verification)</span><input type="email" name="gonderen_email" required maxlength="120" autocomplete="email"></label>
 </fieldset>
-<fieldset><legend><span class="n">3</span>Stage measurements</legend>
-<p class="s-why">We build your venue’s 3D model from these. All in metres; comma or dot both work.</p>
+<fieldset><legend><span class="n">3</span>Stage measurements<small>A, B and F are required; the rest helps a lot if you know it</small></legend>
+<p class="s-why">We build your venue’s 3D model from these. A, B and F are enough to draw it; leave the others empty if you do not know them and we use typical values. All in metres; comma or dot both work.</p>
 <figure class="s-diag" aria-label="Measurement drawing">
-<svg viewBox="0 0 640 300" role="img"><title>Stage measurements: plan and section</title>
+<svg viewBox="0 0 660 330" role="img"><title>Stage measurements: plan and section</title>
 <g fill="none" stroke="#5f6670" stroke-width="1.5">
-<rect x="20" y="20" width="300" height="250" rx="2"/>
-<rect x="70" y="30" width="200" height="110" fill="#1a1d22"/>
-<path d="M20 140H90M250 140H320" stroke="#eef1f4" stroke-width="4"/>
-<rect x="110" y="140" width="120" height="16" fill="#1a1d22"/>
-<path d="M60 205h220M60 225h220M60 245h220" stroke-dasharray="4 5"/>
-<path d="M90 92h160" stroke="#f29a1f" stroke-width="3"/>
+<rect x="40" y="30" width="270" height="260"/>
+<rect x="60" y="45" width="230" height="105" fill="#1a1d22"/>
+<path d="M40 150H95M255 150H310" stroke="#eef1f4" stroke-width="4"/>
+<rect x="115" y="150" width="120" height="18" fill="#1a1d22"/>
+<path d="M75 215h200M75 237h200M75 259h200" stroke-dasharray="4 5"/>
+<path d="M105 100h140" stroke="#f29a1f" stroke-width="3"/>
 </g>
-<g font-family="sans-serif" font-size="13" fill="#f29a1f" font-weight="700">
-<path d="M70 28h200" stroke="#f29a1f"/><text x="165" y="23">A</text>
-<path d="M276 30v126" stroke="#f29a1f"/><text x="282" y="90">B</text>
-<path d="M90 134h160" stroke="#f29a1f" stroke-dasharray="3 3"/><text x="165" y="130">D</text>
-<path d="M234 140v16" stroke="#f29a1f"/><text x="238" y="153">H</text>
-<path d="M26 20v250" stroke="#f29a1f"/><text x="30" y="190">J</text>
-<path d="M20 264h300" stroke="#f29a1f"/><text x="165" y="260">I</text>
-<text x="96" y="86" fill="#8b939c" font-weight="400" font-size="11">truss / bar</text>
-<text x="128" y="232" fill="#8b939c" font-weight="400" font-size="11">audience</text>
+<g font-family="sans-serif" font-size="12" font-weight="700" fill="#f29a1f">
+<path d="M60 38L290 38M60 33v10M290 33v10" stroke="#f29a1f" stroke-width="1.5" fill="none"/><circle cx="175" cy="38" r="10" fill="#0d0f12" stroke="#f29a1f"/><text x="175" y="42.5" text-anchor="middle">A</text>
+<path d="M298 45L298 168M293 45h10M293 168h10" stroke="#f29a1f" stroke-width="1.5" fill="none"/><circle cx="298" cy="110" r="10" fill="#0d0f12" stroke="#f29a1f"/><text x="298" y="114.5" text-anchor="middle">B</text>
+<path d="M95 142L255 142M95 137v10M255 137v10" stroke="#f29a1f" stroke-width="1.5" fill="none"/><circle cx="175" cy="142" r="10" fill="#0d0f12" stroke="#f29a1f"/><text x="175" y="146.5" text-anchor="middle">D</text>
+<path d="M244 150L244 168M239 150h10M239 168h10" stroke="#f29a1f" stroke-width="1.5" fill="none"/><circle cx="262" cy="160" r="10" fill="#0d0f12" stroke="#f29a1f"/><text x="262" y="164.5" text-anchor="middle">H</text>
+<path d="M60 125L95 125M60 120v10M95 120v10" stroke="#f29a1f" stroke-width="1.5" fill="none"/><circle cx="78" cy="125" r="10" fill="#0d0f12" stroke="#f29a1f"/><text x="78" y="129.5" text-anchor="middle">G</text>
+<path d="M30 168L30 290M25 168h10M25 290h10" stroke="#f29a1f" stroke-width="1.5" fill="none"/><circle cx="30" cy="230" r="10" fill="#0d0f12" stroke="#f29a1f"/><text x="30" y="234.5" text-anchor="middle">J</text>
+<path d="M40 300L310 300M40 295v10M310 295v10" stroke="#f29a1f" stroke-width="1.5" fill="none"/><circle cx="175" cy="300" r="10" fill="#0d0f12" stroke="#f29a1f"/><text x="175" y="304.5" text-anchor="middle">I</text>
+</g>
+<g font-family="sans-serif" font-size="11" fill="#8b939c">
+<text x="150" y="94">truss / bar</text><text x="150" y="70">stage</text><text x="150" y="250">audience</text>
+<text x="40" y="324">Plan view</text><text x="380" y="324">Side section</text>
 </g>
 <g fill="none" stroke="#5f6670" stroke-width="1.5">
-<path d="M360 270H620"/><path d="M360 230H500V270"/><path d="M380 40V230M492 70V230" stroke="#eef1f4" stroke-width="3"/>
-<path d="M370 60H500" stroke="#f29a1f" stroke-width="3"/>
+<path d="M390 40V230H520V270H640"/>
+<path d="M520 40V95" stroke="#eef1f4" stroke-width="4"/>
+<path d="M400 62H505" stroke="#f29a1f" stroke-width="3"/>
 </g>
-<g font-family="sans-serif" font-size="13" fill="#f29a1f" font-weight="700">
-<path d="M510 230v40" stroke="#f29a1f"/><text x="515" y="255">C</text>
-<path d="M480 70v160" stroke="#f29a1f"/><text x="466" y="150">E</text>
-<path d="M392 60v170" stroke="#f29a1f"/><text x="397" y="150">F</text>
-<text x="370" y="292" fill="#8b939c" font-weight="400" font-size="11">side section</text>
-<text x="40" y="292" fill="#8b939c" font-weight="400" font-size="11">plan view</text>
-</g></svg>
+<g font-family="sans-serif" font-size="12" font-weight="700" fill="#f29a1f">
+<path d="M530 230L530 270M525 230h10M525 270h10" stroke="#f29a1f" stroke-width="1.5" fill="none"/><circle cx="548" cy="250" r="10" fill="#0d0f12" stroke="#f29a1f"/><text x="548" y="254.5" text-anchor="middle">C</text>
+<path d="M505 95L505 230M500 95h10M500 230h10" stroke="#f29a1f" stroke-width="1.5" fill="none"/><circle cx="505" cy="165" r="10" fill="#0d0f12" stroke="#f29a1f"/><text x="505" y="169.5" text-anchor="middle">E</text>
+<path d="M415 62L415 230M410 62h10M410 230h10" stroke="#f29a1f" stroke-width="1.5" fill="none"/><circle cx="415" cy="150" r="10" fill="#0d0f12" stroke="#f29a1f"/><text x="415" y="154.5" text-anchor="middle">F</text>
+</g>
+<g font-family="sans-serif" font-size="11" fill="#8b939c"><text x="430" y="222">stage</text><text x="560" y="262">audience</text><text x="440" y="56">truss / bar</text><text x="528" y="60">portal</text></g>
+</svg>
 <figcaption>Letters match the boxes below. Leave a measurement empty if you are not sure; an approximate value also helps.</figcaption></figure>
-<div class="yrow3"><label><span><i class="s-let">A</i>Stage width</span><span class="s-unit"><input name="sahne_genislik" inputmode="decimal" maxlength="8" data-range="1-120" data-key="sahne_genislik"><em>m</em></span><small class="s-hint">Usable stage, wall to wall</small></label>
-<label><span><i class="s-let">B</i>Stage depth</span><span class="s-unit"><input name="sahne_derinlik" inputmode="decimal" maxlength="8" data-range="1-120" data-key="sahne_derinlik"><em>m</em></span><small class="s-hint">Stage edge to back wall</small></label>
-<label><span><i class="s-let">C</i>Stage height</span><span class="s-unit"><input name="sahne_yuksekligi" inputmode="decimal" maxlength="8" data-range="0-5" data-key="sahne_yuksekligi"><em>m</em></span><small class="s-hint">Audience floor to stage floor; 0 if flat</small></label></div>
+<div class="yrow3"><label><span><i class="s-let">A</i>Stage width *</span><span class="s-unit"><input name="sahne_genislik" inputmode="decimal" maxlength="8" data-range="1-120" required><em>m</em></span><small class="s-hint">Usable stage, wall to wall</small></label>
+<label><span><i class="s-let">B</i>Stage depth *</span><span class="s-unit"><input name="sahne_derinlik" inputmode="decimal" maxlength="8" data-range="1-120" required><em>m</em></span><small class="s-hint">Stage edge to back wall</small></label>
+<label><span><i class="s-let">C</i>Stage height</span><span class="s-unit"><input name="sahne_yuksekligi" inputmode="decimal" maxlength="8" data-range="0-5"><em>m</em></span><small class="s-hint">Audience floor to stage floor; 0 if flat</small></label></div>
 <label class="ychk"><input type="checkbox" name="portal_yok" value="evet" data-key="portal_yok"><span>No proscenium, open stage</span></label>
-<div class="yrow3 s-portal"><label><span><i class="s-let">D</i>Proscenium width</span><span class="s-unit"><input name="portal_genislik" inputmode="decimal" maxlength="8" data-range="1-80" data-key="portal_genislik"><em>m</em></span><small class="s-hint">Opening width</small></label>
-<label><span><i class="s-let">E</i>Proscenium height</span><span class="s-unit"><input name="portal_yukseklik" inputmode="decimal" maxlength="8" data-range="1-40" data-key="portal_yukseklik"><em>m</em></span><small class="s-hint">Stage floor to top of opening</small></label>
-<label><span><i class="s-let">H</i>Apron depth</span><span class="s-unit"><input name="onsahne" inputmode="decimal" maxlength="8" data-range="0-20" data-key="onsahne"><em>m</em></span><small class="s-hint">Part in front of the proscenium</small></label></div>
-<div class="yrow"><label><span><i class="s-let">F</i>Grid / rig height</span><span class="s-unit"><input name="grid_yukseklik" inputmode="decimal" maxlength="8" data-range="2-60" data-key="grid_yukseklik"><em>m</em></span><small class="s-hint">Stage floor to highest rigging point</small></label>
-<label><span><i class="s-let">G</i>Wing width</span><span class="s-unit"><input name="kulis" inputmode="decimal" maxlength="8" data-range="0-40" data-key="kulis"><em>m</em></span><small class="s-hint">One side; note it if the sides differ</small></label></div>
+<div class="yrow3 s-portal"><label><span><i class="s-let">D</i>Proscenium width</span><span class="s-unit"><input name="portal_genislik" inputmode="decimal" maxlength="8" data-range="1-80"><em>m</em></span><small class="s-hint">Opening width</small></label>
+<label><span><i class="s-let">E</i>Proscenium height</span><span class="s-unit"><input name="portal_yukseklik" inputmode="decimal" maxlength="8" data-range="1-40"><em>m</em></span><small class="s-hint">Stage floor to top of opening</small></label>
+<label><span><i class="s-let">H</i>Apron depth</span><span class="s-unit"><input name="onsahne" inputmode="decimal" maxlength="8" data-range="0-20"><em>m</em></span><small class="s-hint">Part in front of the proscenium</small></label></div>
+<div class="yrow"><label><span><i class="s-let">F</i>Grid / rig height *</span><span class="s-unit"><input name="grid_yukseklik" inputmode="decimal" maxlength="8" data-range="2-60" required><em>m</em></span><small class="s-hint">Stage floor to highest rigging point</small></label>
+<label><span><i class="s-let">G</i>Wing width</span><span class="s-unit"><input name="kulis" inputmode="decimal" maxlength="8" data-range="0-40"><em>m</em></span><small class="s-hint">One side; note it if the sides differ</small></label></div>
 </fieldset>
-<fieldset><legend><span class="n">4</span>Auditorium</legend>
+<fieldset><legend><span class="n">4</span>Auditorium<small class="s-opt">good to have</small></legend>
 <p class="s-why">The audience area lets us build the hall and show how the light looks from the seats.</p>
-<div class="yrow3"><label><span><i class="s-let">I</i>Hall width</span><span class="s-unit"><input name="salon_genislik" inputmode="decimal" maxlength="8" data-range="2-200" data-key="salon_genislik"><em>m</em></span></label>
-<label><span><i class="s-let">J</i>Hall depth</span><span class="s-unit"><input name="salon_derinlik" inputmode="decimal" maxlength="8" data-range="2-300" data-key="salon_derinlik"><em>m</em></span><small class="s-hint">Stage edge to back wall</small></label>
-<label><span>Hall ceiling height</span><span class="s-unit"><input name="tavan" inputmode="decimal" maxlength="8" data-range="2-80" data-key="tavan"><em>m</em></span></label></div>
+<div class="yrow3"><label><span><i class="s-let">I</i>Hall width</span><span class="s-unit"><input name="salon_genislik" inputmode="decimal" maxlength="8" data-range="2-200"><em>m</em></span></label>
+<label><span><i class="s-let">J</i>Hall depth</span><span class="s-unit"><input name="salon_derinlik" inputmode="decimal" maxlength="8" data-range="2-300"><em>m</em></span><small class="s-hint">Stage edge to back wall</small></label>
+<label><span>Hall ceiling height</span><span class="s-unit"><input name="tavan" inputmode="decimal" maxlength="8" data-range="2-80"><em>m</em></span></label></div>
 <div class="yrow3"><label><span>Seats / capacity</span><input name="kapasite" inputmode="numeric" maxlength="7" data-key="kapasite"></label>
 <label><span>Balcony</span><select name="balkon" data-key="balkon"><option value="">None</option><option>1 balcony</option><option>2 or more</option></select></label>
-<label><span>FOH position distance</span><span class="s-unit"><input name="foh_mesafe" inputmode="decimal" maxlength="8" data-range="1-150" data-key="foh_mesafe"><em>m</em></span><small class="s-hint">From stage edge</small></label></div>
+<label><span>FOH position distance</span><span class="s-unit"><input name="foh_mesafe" inputmode="decimal" maxlength="8" data-range="1-150"><em>m</em></span><small class="s-hint">From stage edge</small></label></div>
 </fieldset>
-<fieldset><legend><span class="n">5</span>Rigging and trusses</legend>
+<fieldset><legend><span class="n">5</span>Rigging and trusses<small class="s-opt">good to have</small></legend>
 <p class="s-why">Add one row per truss or bar. This tells us where lights can hang.</p>
 <div class="s-rows" data-kind="rig" data-head="Rigging line"><template><div class="s-row" data-kind="rig"><label><span>Name</span><input data-k="ad" maxlength="80" placeholder="e.g. front truss"></label><label><span>Type</span><select data-k="tip"><option>Truss</option><option>Fixed bar</option><option>Motorised bar</option><option>Hand winch</option><option>Chain hoist</option></select></label><label><span>From stage edge (m)</span><input data-k="mesafe" inputmode="decimal" maxlength="80" placeholder="upstage +, downstage −"></label><label><span>Length (m)</span><input data-k="uzunluk" inputmode="decimal" maxlength="80" placeholder=""></label><label><span>Height (m)</span><input data-k="yukseklik" inputmode="decimal" maxlength="80" placeholder=""></label><label><span>Capacity (kg)</span><input data-k="kg" inputmode="decimal" maxlength="80" placeholder=""></label><button type="button" class="s-del" aria-label="Remove row">×</button></div></template></div><button type="button" class="btn s-addrow" data-kind="rig">+ Add line</button>
 <div class="yrow"><label><span>Number of motor / rigging points</span><input name="nokta_sayisi" inputmode="numeric" maxlength="5" data-key="nokta_sayisi"></label>
 <label><span>Load per point (kg)</span><input name="nokta_kg" inputmode="numeric" maxlength="6"></label></div>
 </fieldset>
-<fieldset><legend><span class="n">6</span>Power</legend>
+<fieldset><legend><span class="n">6</span>Power<small class="s-opt">good to have</small></legend>
 <p class="s-why">We plan how many fixtures can be connected and the distribution from this.</p>
 <div class="yrow3"><label><span>Main lighting supply (A)</span><input name="guc_amper" inputmode="numeric" maxlength="6" data-key="guc_amper" placeholder="e.g. 125"></label>
 <label><span>Phases</span><select name="faz"><option>3-phase</option><option>1-phase</option><option value="">Not sure</option></select></label>
 <label><span>Connectors</span><input name="soketler" maxlength="200" placeholder="e.g. 2 × 125 A CEE, 4 × 32 A CEE"></label></div>
 <label><span>Where is the power on stage?</span><input name="guc_konum" maxlength="200" placeholder="e.g. stage left, upstage corner"></label>
 </fieldset>
-<fieldset><legend><span class="n">7</span>House lighting and control</legend>
+<fieldset><legend><span class="n">7</span>House lighting and control<small class="s-opt">good to have</small></legend>
 <p class="s-why">List the venue’s own fixtures; they come ready in the LampOff project.</p>
 <div class="s-rows" data-kind="fix" data-head="Fixture"><template><div class="s-row" data-kind="fix"><label><span>Make / model</span><input data-k="model" maxlength="80" placeholder="e.g. Robe MegaPointe"></label><label><span>Qty</span><input data-k="adet" inputmode="decimal" maxlength="80" placeholder=""></label><label><span>Where</span><select data-k="konum"><option>Front truss</option><option>Mid truss</option><option>Back truss</option><option>Side tower</option><option>Floor</option><option>FOH</option><option>In storage</option></select></label><button type="button" class="s-del" aria-label="Remove row">×</button></div></template></div><button type="button" class="btn s-addrow" data-kind="fix">+ Add fixture</button>
 <div class="yrow3"><label><span>Lighting console</span><input name="konsol" maxlength="120" data-key="konsol" placeholder="e.g. grandMA3 light"></label>
 <label><span>DMX lines / universes</span><input name="dmx" inputmode="numeric" maxlength="4"></label>
 <label><span>Network</span><select name="ag"><option value="">None / not sure</option><option>Art-Net</option><option>sACN</option><option>Both</option></select></label></div>
 </fieldset>
-<fieldset><legend><span class="n">8</span>Load-in and access</legend>
-<div class="yrow3"><label><span>Load-in door width</span><span class="s-unit"><input name="kapi_genislik" inputmode="decimal" maxlength="8" data-range="0.5-20" data-key="kapi_genislik"><em>m</em></span></label>
-<label><span>Load-in door height</span><span class="s-unit"><input name="kapi_yukseklik" inputmode="decimal" maxlength="8" data-range="0.5-20" data-key="kapi_yukseklik"><em>m</em></span></label>
+<fieldset><legend><span class="n">8</span>Load-in and access<small class="s-opt">good to have</small></legend>
+<div class="yrow3"><label><span>Load-in door width</span><span class="s-unit"><input name="kapi_genislik" inputmode="decimal" maxlength="8" data-range="0.5-20"><em>m</em></span></label>
+<label><span>Load-in door height</span><span class="s-unit"><input name="kapi_yukseklik" inputmode="decimal" maxlength="8" data-range="0.5-20"><em>m</em></span></label>
 <label><span>Access to stage</span><select name="erisim"><option>Same level</option><option>Ramp</option><option>Goods lift</option><option>Stairs</option></select></label></div>
 </fieldset>
 <fieldset><legend><span class="n">9</span>Files<small>optional</small></legend>
