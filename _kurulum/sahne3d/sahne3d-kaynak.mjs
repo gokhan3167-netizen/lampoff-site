@@ -57,7 +57,7 @@ export async function mount(el, url, T) {
     f.head.rotation.set(0.15, 0, -(i / (N - 1) - 0.5) * 0.6);
     if (f.spot) { tmp.set(0, -beamLen, 0).applyEuler(f.head.rotation).add(f.head.position); f.spot.target.position.copy(tmp); }
   });
-  let show = true;
+  let show = false;   // renkli gösteri ışıkları varsayılan kapalı (Melis), Işıklar düğmesiyle açılır
   const setShow = (on) => {
     show = on; rig.visible = on; fixtures.forEach((f) => f.spot && (f.spot.visible = on));
     scene.fog = on ? new FogExp2(0x1a2029, 0.007) : null;
@@ -65,7 +65,7 @@ export async function mount(el, url, T) {
     el.querySelector('.s3-lights').setAttribute('aria-pressed', String(on));
   };
   el.querySelector('.s3-lights').addEventListener('click', () => setShow(!show));
-  setShow(true);
+  setShow(false);
 
   // Tek mod: sol tuş döndür, tekerlek imlecin olduğu yere yaklaşır (salonun içine girilebilir), sağ tuş / iki parmak kaydırır.
   orbit.zoomToCursor = true; orbit.screenSpacePanning = true; orbit.minDistance = 0.3; orbit.maxDistance = span * 4;

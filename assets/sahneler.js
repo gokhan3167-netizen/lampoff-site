@@ -236,6 +236,7 @@ async function add() {
     val('salon_genislik') && val('salon_derinlik'),
     rowsOf('rig').some((r) => r.mesafe || r.uzunluk || r.yukseklik), val('guc_amper'),
     rowsOf('fix').some((r) => r.model), val('kapi_genislik') || val('kapi_yukseklik'),
+    val('dosya_baglantisi') || f.querySelector('[name=fotograflar]:checked'),
   ];
   const meterBox = f.querySelector('.s-meter');
   function meter() {
