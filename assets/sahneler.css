@@ -1,0 +1,40 @@
+/* Sahne kütüphanesi sayfaları */
+.sform{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:16px;background:#0b0d10;border:1px solid rgba(255,255,255,.08);margin-top:16px}
+.sform h2{margin:0}
+.sform .yrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sform .yrow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.sform label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#a9b0b8}
+.sform input,.sform textarea,.sform select,.s-filter input,.s-filter select,.s-rqst{font:inherit;font-size:15px;color:#eef1f4;background:#121519;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;outline:none}
+.sform input:focus,.sform textarea:focus,.sform select:focus,.s-filter input:focus{border-color:rgba(242,154,31,.6)}
+.sform textarea{resize:vertical;min-height:90px}
+.sform .ychk{flex-direction:row;align-items:flex-start;gap:10px}
+.sform .ychk input{margin-top:3px;width:16px;height:16px;accent-color:#f29a1f}
+.sform button{align-self:flex-start}
+.sform button[disabled]{opacity:.6;pointer-events:none}
+.sform fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:14px}
+.sform legend{font-weight:600;color:#eef1f4;margin-bottom:6px}
+@media (max-width:640px){.sform .yrow,.sform .yrow3{grid-template-columns:1fr}}
+.s-off{padding:22px;border-radius:16px;background:#0b0d10;border:1px solid rgba(255,255,255,.08);color:#a9b0b8}
+.s-filter{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 18px}
+.s-filter input{flex:1 1 240px}
+.s-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.s-card{position:relative;display:flex;flex-direction:column;gap:4px;padding:18px;border-radius:14px;background:#0d0f12;border:1px solid rgba(255,255,255,.07);color:inherit;text-decoration:none}
+.s-card:hover{border-color:rgba(242,154,31,.5)}
+.s-card span,.s-card small{color:#8b939c;font-size:13px}
+.s-badge{display:inline-block;font-style:normal;font-size:12px;color:#060708;background:#f29a1f;border-radius:999px;padding:2px 9px;align-self:flex-start}
+.s-card .s-badge{margin-top:6px}
+.s-badge.big{font-size:13px;padding:4px 12px;margin:0 0 12px}
+.s-warn{padding:12px 14px;border-radius:12px;background:rgba(242,154,31,.08);border:1px solid rgba(242,154,31,.35);font-size:14px}
+.s-files{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-direction:column;gap:8px}
+.s-files li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:#0d0f12;border:1px solid rgba(255,255,255,.07)}
+.s-files li span{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.s-files small{color:#8b939c}
+.s-pdf{width:100%;height:78vh;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#fff;margin:0 0 18px}
+.s-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:0 0 18px}
+.s-photos img{width:100%;border-radius:10px}
+.s-report{margin:28px 0}
+.s-report summary{cursor:pointer;color:#a9b0b8}
+.s-adm{padding:16px;border-radius:14px;background:#0d0f12;border:1px solid rgba(255,255,255,.07);margin:0 0 12px}
+.s-adm h3{margin:0 0 6px}
+.s-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.s-intro{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
