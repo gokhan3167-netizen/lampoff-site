@@ -11,7 +11,7 @@ from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = 'https://lampofflighting.com'
-VER = '1'
+VER = '2'
 
 SRC = {'tr': '/studio/', 'en': '/en/studio/'}
 BASE = {'tr': '/sahneler/', 'en': '/en/venues/'}
@@ -94,6 +94,22 @@ def page(lang, key, title, desc, body, robots='index,follow', script=True):
     print('yazıldı', dest.relative_to(ROOT))
 
 
+def steps(items):
+    return '<ol class="s-steps">' + ''.join(f'<li><span><b>{a}</b>{b}</span></li>' for a, b in items) + '</ol>'
+
+
+STEPS = {
+    'tr': {
+        'list': [('Sahne yükler', 'Planını, şartnamesini, DWG ya da MVR dosyasını ekler.'), ('LampOff kontrol eder', 'Her yüklemeye yayından önce bakarız.'), ('Herkes bakar', 'Işıkçılar ve prodüksiyonlar ücretsiz görür ve indirir.')],
+        'request': [('Formu doldurun', 'Sahnenizi ve neye ihtiyacınız olduğunu yazın.'), ('Size dönelim', '3 iş günü içinde kapsam ve fiyatla.'), ('Çizelim', 'Planı, şartnameyi ve MVR dosyasını hazırlayıp onayınıza sunalım.'), ('Yayınlayalım', 'Onaylarsanız kütüphanede “LampOff çizdi” etiketiyle görünür.')],
+    },
+    'en': {
+        'list': [('A venue uploads', 'Its plan, tech spec, DWG or MVR file.'), ('LampOff reviews', 'We check every upload before it goes live.'), ('Anyone can view', 'Designers and productions view and download for free.')],
+        'request': [('Fill in the form', 'Tell us about your venue and what you need.'), ('We reply', 'Within 3 business days, with scope and price.'), ('We draw', 'Plan, tech spec and MVR file, sent for your approval.'), ('We publish', 'Once you approve, it appears in the library with a “Drawn by LampOff” badge.')],
+    },
+}
+
+
 def hero(kicker, h1, lead, extra=''):
     return f'<div class="dlhero"><div class="wrap"><p class="kicker">{kicker}</p><h1>{h1}</h1><p class="lead">{lead}</p>{extra}</div></div>'
 
@@ -116,7 +132,7 @@ TX = {
   add_lead='Planınızı ve teknik şartnamenizi yükleyin; kontrol ettikten sonra yayınlarız. Yalnızca sahne adına yetkili kişiler yükleyebilir.',
   req_title='Sahne çizimi talebi – LampOff', req_desc='Sahnenizin planını, teknik şartnamesini ve MVR dosyasını LampOff hazırlasın.',
   req_kicker='Sahne kütüphanesi', req_h1='Sahnenizin çizimini biz hazırlayalım.',
-  req_lead='Elinizde güncel bir plan yoksa ya da eski çizimlerinizi LampOff ve MVR formatına taşımak istiyorsanız formu doldurun. Size kapsam ve fiyatla dönelim. Hazırladığımız çizim siz onayladıktan sonra kütüphanede “LampOff tarafından hazırlandı” etiketiyle yayınlanır.',
+  req_lead='Güncel planınız yoksa ya da eski çizimlerinizin MVR ve LampOff formatında olmasını istiyorsanız, sahnenizi biz çizelim.',
   admin_title='Sahne kütüphanesi yönetimi – LampOff',
   terms_title='Sahne kütüphanesi kullanım koşulları – LampOff', terms_desc='LampOff sahne kütüphanesine yükleme ve kullanım koşulları.',
  ),
@@ -132,7 +148,7 @@ TX = {
   add_lead='Upload your plan and technical specification; we publish it after review. Only people authorised by the venue may upload.',
   req_title='Request a venue drawing – LampOff', req_desc='Have LampOff prepare your venue’s stage plan, technical specification and MVR file.',
   req_kicker='Venue library', req_h1='Let us draw your venue.',
-  req_lead='If you have no up-to-date plan, or want your old drawings in LampOff and MVR format, fill in the form. We will reply with scope and price. Once you approve the drawing, it is published in the library with a “Prepared by LampOff” badge.',
+  req_lead='No up-to-date plan, or want your old drawings in MVR and LampOff format? Let us draw your venue.',
   admin_title='Venue library admin – LampOff',
   terms_title='Venue library terms of use – LampOff', terms_desc='Terms for uploading to and using the LampOff venue library.',
  ),
@@ -144,27 +160,31 @@ def add_form(lang):
     opts = ''.join(f'<option value="{k}">{v}</option>' for k, v in TYPES[lang])
     L = (lambda a, b: a if tr else b)
     return f'''<template id="s-add-form"><form class="sform" novalidate>
-<fieldset><legend>{L("Sahne", "Venue")}</legend>
-<div class="yrow"><label><span>{L("Sahne adı", "Venue name")} *</span><input name="name" required minlength="2" maxlength="120"></label>
+<fieldset><legend><span class="n">1</span>{L("Sahne", "Venue")}</legend>
+<div class="yrow"><label><span>{L("Sahne adı", "Venue name")} *</span><input name="name" required minlength="2" maxlength="120" placeholder="{L("Örn. Kadıköy Sahne", "e.g. Riverside Theatre")}"></label>
 <label><span>{L("Sahne tipi", "Venue type")}</span><select name="venue_type">{opts}</select></label></div>
 <div class="yrow"><label><span>{L("Şehir", "City")} *</span><input name="city" required maxlength="80"></label>
 <label><span>{L("Ülke kodu (TR, DE…)", "Country code (TR, DE…)")}</span><input name="country" maxlength="2" pattern="[A-Za-z]{{2}}" value="{L("TR", "")}" placeholder="TR"></label></div>
+</fieldset>
+<fieldset><legend><span class="n">2</span>{L("Teknik bilgiler", "Technical details")}<small>{L("isteğe bağlı ama çok işe yarar", "optional but very useful")}</small></legend>
 <div class="yrow3"><label><span>{L("Sahne genişliği (m)", "Stage width (m)")}</span><input name="w" inputmode="decimal"></label>
 <label><span>{L("Derinlik (m)", "Depth (m)")}</span><input name="d" inputmode="decimal"></label>
 <label><span>{L("Yükseklik / grid (m)", "Height / grid (m)")}</span><input name="h" inputmode="decimal"></label></div>
-<label><span>{L("Asma noktaları ve yük kapasiteleri", "Rigging points and load capacities")}</span><textarea name="rigging" maxlength="2000"></textarea></label>
-<label><span>{L("Elektrik (güç, faz, soket)", "Power (capacity, phases, connectors)")}</span><textarea name="power" maxlength="1000"></textarea></label>
-<label><span>{L("Mevcut ışık parkı ve konsol", "House lighting inventory and console")}</span><textarea name="inventory" maxlength="4000"></textarea></label>
-<label><span>{L("Notlar (yükleme kapısı, erişim, kısıtlar)", "Notes (load-in door, access, restrictions)")}</span><textarea name="notes" maxlength="4000"></textarea></label>
+<label><span>{L("Asma noktaları ve yük kapasiteleri", "Rigging points and load capacities")}</span><textarea name="rigging" maxlength="2000" placeholder="{L("Örn. 24 motor noktası, her biri 500 kg; ön truss 12 m", "e.g. 24 motor points, 500 kg each; front truss 12 m")}"></textarea></label>
+<label><span>{L("Elektrik (güç, faz, soket)", "Power (capacity, phases, connectors)")}</span><textarea name="power" maxlength="1000" placeholder="{L("Örn. 3 × 125 A CEE, 2 × 63 A", "e.g. 3 × 125 A CEE, 2 × 63 A")}"></textarea></label>
+<label><span>{L("Mevcut ışık parkı ve konsol", "House lighting inventory and console")}</span><textarea name="inventory" maxlength="4000" placeholder="{L("Örn. 24 × Robe MegaPointe, 12 × LED wash, grandMA3 light", "e.g. 24 × Robe MegaPointe, 12 × LED wash, grandMA3 light")}"></textarea></label>
+<label><span>{L("Notlar (yükleme kapısı, erişim, kısıtlar)", "Notes (load-in door, access, restrictions)")}</span><textarea name="notes" maxlength="4000" placeholder="{L("Örn. yükleme kapısı 3 × 4 m, sahneye rampa ile ulaşılır", "e.g. load-in door 3 × 4 m, ramp access to stage")}"></textarea></label>
 <div class="yrow"><label><span>{L("Teknik iletişim e-postası (yayınlanır; kurumsal adres önerilir)", "Technical contact email (published; use a company address)")}</span><input type="email" name="contact_email" maxlength="120"></label>
 <label><span>{L("Web sitesi", "Website")}</span><input type="url" name="website" maxlength="300" placeholder="https://"></label></div>
 </fieldset>
-<fieldset><legend>{L("Dosyalar", "Files")}</legend>
+<fieldset><legend><span class="n">3</span>{L("Dosyalar", "Files")}</legend>
 <label><span>{L("PDF (zorunlu), DWG, DXF, MVR, JPG, PNG · dosya başına en fazla 50 MB", "PDF (required), DWG, DXF, MVR, JPG, PNG · up to 50 MB each")}</span><input type="file" name="files" multiple required accept=".pdf,.dwg,.dxf,.mvr,.jpg,.jpeg,.png,.webp"></label>
 <p class="tnote">{L("Yalnızca sahne ve teknik alan planlarını yükleyin. Tahliye, güvenlik ya da bina sistemleri planları, kişilerin tanınabildiği fotoğraflar ve kişisel veri içeren dosyalar yüklemeyin.", "Upload stage and technical-area plans only. Do not upload evacuation, security or building-systems plans, photos where people can be recognised, or files with personal data.")}</p>
 </fieldset>
+<fieldset><legend><span class="n">4</span>{L("Onay", "Confirm")}</legend>
 <label class="ychk"><input type="checkbox" name="authority" required><span>{L("Bu sahne adına yükleme yapmaya yetkiliyim ve dosyaların hak sahibiyim ya da hak sahibinden izin aldım.", "I am authorised to upload on behalf of this venue, and I own the rights to these files or have permission from the rights holder.")}</span></label>
 <label class="ychk"><input type="checkbox" name="license" required><span>{L('<a href="{{terms}}" target="_blank">Kullanım koşullarını</a> ve <a href="{{privacy}}" target="_blank">aydınlatma metnini</a> okudum; dosyaların koşullardaki lisansla herkese açık yayınlanmasını kabul ediyorum. E-posta ve IP adresimin kayıt için Supabase aracılığıyla yurt dışındaki (AB) sunuculara aktarılmasına açık rıza veriyorum.', 'I have read the <a href="{{terms}}" target="_blank">terms of use</a> and the <a href="{{privacy}}" target="_blank">privacy notice</a>; I agree that the files are published under the licence in the terms. I consent to my email and IP address being stored for this purpose on Supabase servers in the EU.')}</span></label>
+</fieldset>
 <button class="btn go" type="submit">{L("Onaya gönder", "Submit for review")}</button><p class="ymsg" hidden></p>
 </form></template>'''
 
@@ -219,7 +239,7 @@ def build():
         ctas = f'<div class="s-intro"><a class="btn go" href="{{{{add}}}}">{t["add_btn"]}</a><a class="btn" href="{{{{request}}}}">{t["req_btn"]}</a></div>'
         page(lang, 'list', t['list_title'], t['list_desc'],
              '<main id="main" class="pg">' + hero(t['list_kicker'], t['list_h1'], t['list_lead'], ctas) +
-             '<div class="wrap soonbody"><div data-s-page="list" data-s-links="{{links}}"></div>'
+             '<div class="wrap soonbody">' + steps(STEPS[lang]['list']) + '<div data-s-page="list" data-s-links="{{links}}"></div>'
              f'<p class="tnote">{"Yayınlanan bilgiler sahnelere aittir; kurulumdan önce sahneyle teyit edin." if tr else "Published information comes from the venues; confirm with the venue before load-in."} '
              f'<a href="{{{{terms}}}}">{"Kullanım koşulları" if tr else "Terms of use"}</a></p></div></main>')
         page(lang, 'venue', t['venue_title'], t['venue_desc'],
@@ -231,7 +251,7 @@ def build():
              f'<p class="tnote">{"Çiziminiz yok mu?" if tr else "No drawing yet?"} <a href="{{{{request}}}}">{t["req_btn"]}</a></p></div></main>')
         page(lang, 'request', t['req_title'], t['req_desc'],
              '<main id="main" class="pg">' + hero(t['req_kicker'], t['req_h1'], t['req_lead']) +
-             '<div class="wrap soonbody"><div data-s-page="request" data-s-links="{{links}}">' + req_form(lang) + '</div></div></main>')
+             '<div class="wrap soonbody">' + steps(STEPS[lang]['request']) + '<div data-s-page="request" data-s-links="{{links}}">' + req_form(lang) + '</div></div></main>')
         page(lang, 'admin', t['admin_title'], '', '<main id="main" class="pg"><div class="wrap soonbody" style="padding-top:32px"><h1>'
              + t['admin_title'].split(' – ')[0] + '</h1><div data-s-page="admin" data-s-links="{{links}}"></div></div></main>', robots='noindex,nofollow')
         page(lang, 'terms', t['terms_title'], t['terms_desc'], terms(lang), script=False)

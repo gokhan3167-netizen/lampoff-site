@@ -10,7 +10,10 @@ const T = {
     all: 'Tümü', search: 'Sahne ya da şehir ara',
     types: { theatre: 'Tiyatro', concert: 'Konser salonu', club: 'Kulüp', outdoor: 'Açık hava', multi: 'Çok amaçlı salon', tv: 'TV stüdyosu', other: 'Diğer' },
     kinds: { plan: 'Sahne planı', rider: 'Teknik şartname', cad: 'CAD çizimi (DWG/DXF)', mvr: 'MVR', photo: 'Fotoğraf', other: 'Diğer' },
-    w: 'Genişlik', d: 'Derinlik', h: 'Yükseklik', m: 'm', dims: 'Sahne ölçüleri',
+    w: 'Genişlik', d: 'Derinlik', h: 'Yükseklik', m: 'm', dims: 'Sahne ölçüleri', tech: 'Teknik bilgiler',
+    kshort: { plan: 'PDF', rider: 'PDF', cad: 'DWG/DXF', mvr: 'MVR', photo: 'Fotoğraf', other: 'Dosya' },
+    openPdf: 'PDF’i aç', openPhoto: 'Fotoğrafı aç', dl: 'indir', noFiles: 'Henüz dosya yok.',
+    warnShort: 'Bilgiler sahneden gelir. Asma, yük ve elektrik değerlerini kurulumdan önce sahneyle teyit edin.',
     rigging: 'Asma noktaları ve yük', power: 'Elektrik', inventory: 'Mevcut ışık parkı', notes: 'Notlar',
     contact: 'Teknik iletişim', website: 'Web sitesi', files: 'Çizimler ve dosyalar', download: 'İndir', open: 'Aç',
     lampoffMade: 'Çizim LampOff tarafından hazırlandı, sahne onayladı',
@@ -37,7 +40,10 @@ const T = {
     all: 'All', search: 'Search venue or city',
     types: { theatre: 'Theatre', concert: 'Concert hall', club: 'Club', outdoor: 'Outdoor', multi: 'Multi-purpose hall', tv: 'TV studio', other: 'Other' },
     kinds: { plan: 'Stage plan', rider: 'Technical specification', cad: 'CAD drawing (DWG/DXF)', mvr: 'MVR', photo: 'Photo', other: 'Other' },
-    w: 'Width', d: 'Depth', h: 'Height', m: 'm', dims: 'Stage dimensions',
+    w: 'Width', d: 'Depth', h: 'Height', m: 'm', dims: 'Stage dimensions', tech: 'Technical details',
+    kshort: { plan: 'PDF', rider: 'PDF', cad: 'DWG/DXF', mvr: 'MVR', photo: 'Photo', other: 'File' },
+    openPdf: 'Open PDF', openPhoto: 'Open photo', dl: 'download', noFiles: 'No files yet.',
+    warnShort: 'Information comes from the venue. Confirm rigging, load and power figures with the venue before load-in.',
     rigging: 'Rigging points and loads', power: 'Power', inventory: 'House lighting inventory', notes: 'Notes',
     contact: 'Technical contact', website: 'Website', files: 'Drawings and files', download: 'Download', open: 'Open',
     lampoffMade: 'Drawing prepared by LampOff, approved by the venue',
@@ -89,7 +95,7 @@ async function list(sb) {
     <select class="s-type" aria-label="type"><option value="">${esc(T.all)}</option>${Object.entries(T.types).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
     <p class="s-load">${esc(T.loading)}</p><div class="s-grid"></div>`;
   const { data, error } = await sb.from('venues')
-    .select('slug,name,city,country,venue_type,stage_width_m,stage_depth_m,prepared_by_lampoff')
+    .select('slug,name,city,country,venue_type,stage_width_m,stage_depth_m,prepared_by_lampoff,venue_files(kind)')
     .eq('status', 'approved').order('city').order('name').limit(1000);
   if (error) throw error;
   const grid = root.querySelector('.s-grid'), q = root.querySelector('.s-q'), ty = root.querySelector('.s-type');
@@ -100,8 +106,9 @@ async function list(sb) {
       (!term || (v.name + ' ' + v.city).toLocaleLowerCase(L).includes(term)));
     grid.innerHTML = rows.length ? rows.map((v) => `<a class="s-card" href="${esc(venueUrl(v.slug))}">
       <b>${esc(v.name)}</b><span>${esc(v.city)}${v.country !== 'TR' ? ', ' + esc(v.country) : ''} · ${esc(T.types[v.venue_type] || '')}</span>
-      ${v.stage_width_m && v.stage_depth_m ? `<small>${v.stage_width_m} × ${v.stage_depth_m} ${T.m}</small>` : ''}
-      ${v.prepared_by_lampoff ? `<em class="s-badge">LampOff</em>` : ''}</a>`).join('') : `<p class="yempty">${esc(T.none)}</p>`;
+      ${v.stage_width_m && v.stage_depth_m ? `<small>${esc(T.dims)}: ${v.stage_width_m} × ${v.stage_depth_m} ${T.m}</small>` : ''}
+      <span class="s-chips">${[...new Set((v.venue_files || []).map((f) => T.kshort[f.kind] || T.kshort.other))].map((k) => `<i>${esc(k)}</i>`).join('')}</span>
+      ${v.prepared_by_lampoff ? `<em class="s-badge">${L === 'en' ? 'Drawn by LampOff' : 'LampOff çizdi'}</em>` : ''}</a>`).join('') : `<p class="yempty">${esc(T.none)}</p>`;
   };
   q.addEventListener('input', draw); ty.addEventListener('change', draw); draw();
 }
@@ -117,26 +124,29 @@ async function venue(sb) {
   if (fe) throw fe;
   document.title = v.name + ' – ' + v.city + ' · LampOff';
   const urls = await signAll(sb, files);
-  const dims = [[T.w, v.stage_width_m], [T.d, v.stage_depth_m], [T.h, v.stage_height_m]].filter((x) => x[1] != null);
   const firstPdf = files.find((f) => /\.pdf$/i.test(f.path));
   const photos = files.filter((f) => f.kind === 'photo');
   const txt = (label, val) => val ? `<div class="row"><dt>${esc(label)}</dt><dd>${esc(val).replace(/\n/g, '<br>')}</dd></div>` : '';
+  const tiles = [[T.w, v.stage_width_m], [T.d, v.stage_depth_m], [T.h, v.stage_height_m]].filter((x) => x[1] != null);
+  const ext = (p) => p.split('.').pop().toLowerCase();
+  const btn = (f) => /\.pdf$/i.test(f.path) ? T.openPdf : f.kind === 'photo' ? T.openPhoto : ext(f.path).toUpperCase() + ' ' + T.dl;
   root.innerHTML = `
     <p class="kicker">${esc(v.city)}${v.country !== 'TR' ? ', ' + esc(v.country) : ''} · ${esc(T.types[v.venue_type] || '')}</p>
     <h1>${esc(v.name)}</h1>
     ${v.prepared_by_lampoff ? `<p class="s-badge big">${esc(T.lampoffMade)}</p>` : ''}
-    <p class="s-warn">${esc(T.disclaimer)}</p>
+    ${tiles.length ? `<div class="s-stats">${tiles.map((x) => `<div><b>${x[1]} ${T.m}</b><span>${esc(x[0])}</span></div>`).join('')}</div>` : ''}
+    <h2>${esc(T.files)}</h2>
+    ${files.length ? `<ul class="s-files">${files.map((f) => `<li><span class="s-ftype">${esc(T.kshort[f.kind] || ext(f.path).toUpperCase())}</span><span><b>${esc(f.title || f.path.split('/').pop())}</b><small>${esc(T.kinds[f.kind] || '')}${f.size_bytes ? ' · ' + fmtSize(f.size_bytes) : ''}</small></span>
+      ${urls[f.path] ? `<a class="btn" href="${esc(urls[f.path])}" target="_blank" rel="noopener">${esc(btn(f))}</a>` : ''}</li>`).join('')}</ul>` : `<p class="tnote">${esc(T.noFiles)}</p>`}
+    ${firstPdf && urls[firstPdf.path] ? `<iframe class="s-pdf" src="${esc(urls[firstPdf.path])}" title="${esc(firstPdf.title || 'PDF')}" loading="lazy"></iframe>` : ''}
+    ${photos.length ? `<div class="s-photos">${photos.filter((p) => urls[p.path]).map((p) => `<img src="${esc(urls[p.path])}" alt="${esc(p.title || v.name)}" loading="lazy">`).join('')}</div>` : ''}
+    <h2>${esc(T.tech)}</h2>
+    <p class="s-warn">${esc(T.warnShort)}</p>
     <dl class="req">
-      ${dims.length ? `<div class="row"><dt>${esc(T.dims)}</dt><dd>${dims.map((x) => esc(x[0]) + ' ' + x[1] + ' ' + T.m).join(' · ')}</dd></div>` : ''}
       ${txt(T.rigging, v.rigging)}${txt(T.power, v.power)}${txt(T.inventory, v.lighting_inventory)}${txt(T.notes, v.notes)}
       ${v.contact_email ? `<div class="row"><dt>${esc(T.contact)}</dt><dd><a href="mailto:${esc(v.contact_email)}">${esc(v.contact_email)}</a></dd></div>` : ''}
       ${v.website ? `<div class="row"><dt>${esc(T.website)}</dt><dd><a href="${esc(v.website)}" rel="noopener nofollow ugc" target="_blank">${esc(v.website)}</a></dd></div>` : ''}
     </dl>
-    <h2>${esc(T.files)}</h2>
-    <ul class="s-files">${files.map((f) => `<li><span><b>${esc(f.title || f.path.split('/').pop())}</b><small>${esc(T.kinds[f.kind] || '')}${f.size_bytes ? ' · ' + fmtSize(f.size_bytes) : ''}</small></span>
-      ${urls[f.path] ? `<a class="btn" href="${esc(urls[f.path])}" target="_blank" rel="noopener">${esc(/\.(pdf|jpe?g|png|webp)$/i.test(f.path) ? T.open : T.download)}</a>` : ''}</li>`).join('')}</ul>
-    ${firstPdf && urls[firstPdf.path] ? `<iframe class="s-pdf" src="${esc(urls[firstPdf.path])}" title="${esc(firstPdf.title || 'PDF')}" loading="lazy"></iframe>` : ''}
-    ${photos.length ? `<div class="s-photos">${photos.filter((p) => urls[p.path]).map((p) => `<img src="${esc(urls[p.path])}" alt="${esc(p.title || v.name)}" loading="lazy">`).join('')}</div>` : ''}
     <p class="tnote s-req-link"><a href="${esc(links.request)}">${esc(L === 'en' ? 'Want LampOff to draw your venue? Request a drawing.' : 'Sahnenizin çizimini LampOff hazırlasın mı? Talep gönderin.')}</a></p>
     <details class="s-report"><summary>${esc(T.report)}</summary>${reportForm()}</details>`;
   bindReport(sb, root.querySelector('.s-report form'), v.id);
