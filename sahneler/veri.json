@@ -1,4 +1,32 @@
 {
   "_aciklama": "Yayındaki sahneler. Nasıl eklenir: _kurulum/README.md. Alanlar: slug, name, name_en, city, country, type (theatre|concert|club|outdoor|multi|tv|other), w, d, h (metre), rigging, power, inventory, notes (+ _en sürümleri isteğe bağlı), contact_email, website, verified, lampoff, updated (YYYY-AA-GG), files: [{kind (plan|rider|cad|mvr|model3d|photo|other), title, path, size}]",
-  "sahneler": []
+  "sahneler": [
+    {
+      "slug": "melis-deneme-istanbul",
+      "name": "Melis (deneme sahnesi)",
+      "name_en": "Melis (test venue)",
+      "city": "İstanbul",
+      "country": "TR",
+      "type": "theatre",
+      "w": 12,
+      "d": 8,
+      "h": 10,
+      "rigging": "Ön ve orta hat: 12 m truss, 8 m yükseklikte, her biri 1000 kg",
+      "power": "3 faz",
+      "inventory": "10 × Era 600 (ön truss), grandMA2, 4 DMX hattı",
+      "notes": "Portal yok, kulisler 5 m, salon 15 × 9 m, tavan 10 m. Bu kayıt form denemesidir; model formdaki ölçülerden LampOff tarafından çizildi.",
+      "website": "https://www.lampofflighting.com",
+      "verified": false,
+      "lampoff": true,
+      "updated": "2026-12-10",
+      "files": [
+        {
+          "kind": "model3d",
+          "title": "3D model (formdan çizildi)",
+          "path": "melis-deneme-istanbul/model.glb",
+          "size": 137264
+        }
+      ]
+    }
+  ]
 }
