@@ -105,7 +105,7 @@ function bindForm(f, subject, onOk, extra) {
     const d = {};
     new FormData(f).forEach((v, k) => { if (typeof v === 'string') d[k] = (d[k] ? d[k] + ', ' : '') + v.trim(); });
     if (d._honey || Date.now() - t0 < 4000) { onOk(); return; }   // bot: sessizce yok say
-    Object.assign(d, { _subject: (/lampoff-site-yedek/deneme//.test(location.pathname) ? '[DENEME] ' : '') + subject, _template: 'table', _captcha: 'false', dil: L, sayfa: location.href, kontrol: 'lampoff-insan-' + Math.round((Date.now() - t0) / 1000) }, extra ? extra(d) : {});
+    Object.assign(d, { _subject: (location.pathname.indexOf('/lampoff-site-yedek/deneme/') === 0 ? '[DENEME] ' : '') + subject, _template: 'table', _captcha: 'false', dil: L, sayfa: location.href, kontrol: 'lampoff-insan-' + Math.round((Date.now() - t0) / 1000) }, extra ? extra(d) : {});
     delete d._honey;
     btn.disabled = true; btn.textContent = T.sending; out.hidden = true;
     try {
