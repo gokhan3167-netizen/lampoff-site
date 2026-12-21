@@ -1,0 +1,34 @@
+# Her gün App Store'daki son LampOff sürümünü kontrol eder.
+# Yeni sürüm varsa sürüm notlarını 11 dilde siteye ekler ve main'e kaydeder;
+# GitHub Pages siteyi birkaç dakika içinde yeniden yayınlar.
+# Elle çalıştırmak için: Actions > Sürümü güncelle > Run workflow.
+name: Sürümü güncelle
+on:
+  schedule:
+    - cron: '0 6 * * *'   # her gün 09:00 (Türkiye)
+  workflow_dispatch:
+    inputs:
+      tarih:
+        description: 'İsteğe bağlı: sitede yazacak çıkış tarihi (YYYY-MM-DD). Boşsa App Store tarihi.'
+        required: false
+permissions:
+  contents: write
+concurrency: surum-guncelle
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: App Store'u kontrol et ve siteyi güncelle
+        env:
+          TARIH: ${{ github.event.inputs.tarih }}
+        run: |
+          if [ -n "$TARIH" ]; then python3 _araclar/surum_guncelle.py --tarih "$TARIH"; else python3 _araclar/surum_guncelle.py; fi
+      - name: Değişiklik varsa kaydet
+        run: |
+          if git diff --quiet; then echo "Değişiklik yok."; exit 0; fi
+          v=$(grep -o '<h2>[0-9.]*</h2>' surumler/index.html | head -1 | tr -dc '0-9.')
+          git config user.name "lampoff-surum-botu"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Sürüm $v: sürüm notları ve sürüm numarası App Store'dan güncellendi"
+          git push
