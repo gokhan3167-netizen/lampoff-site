@@ -244,3 +244,17 @@ footer.ft .wrap>div{min-width:0}footer.ft a,footer.ft p{overflow-wrap:anywhere}
 .ma3steps{max-width:860px;color:var(--soft);padding-inline-start:22px;margin:16px 0 0}
 .ma3steps li{margin:0 0 12px;line-height:1.6}
 .ma3steps code{font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--deck);border:1px solid var(--rule);border-radius:6px;padding:1px 6px;word-break:break-all;direction:ltr;unicode-bidi:isolate}
+.cmp a.fl{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(242,154,31,.55);text-underline-offset:3px}
+.cmp a.fl:hover{color:var(--amber)}
+.ozpg .ozg{margin:0 0 48px;max-width:980px}
+.ozpg .ozg>h2{font:700 13px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);border-bottom:1px solid var(--rule);padding-bottom:10px}
+.ozl{display:grid;gap:20px;padding:22px 0;border-bottom:1px solid var(--rule);scroll-margin-top:90px}
+.ozl.resimli{grid-template-columns:minmax(0,1fr) minmax(0,260px);align-items:start}
+.ozl h3{font:700 24px/1.2 var(--cond);margin:0 0 8px;color:var(--ink)}
+.ozl p{margin:0;color:var(--soft);max-width:60ch}
+.ozl figure{margin:0}
+.ozl img{width:100%;height:auto;border-radius:14px;border:1px solid var(--rule);display:block}
+.ozl figure.wide{grid-column:1/-1}
+.ozl:target h3{color:var(--amber)}
+.geri{color:var(--amber);font-weight:600;text-decoration:none}
+@media(max-width:700px){.ozl.resimli{grid-template-columns:minmax(0,1fr)}.ozl figure{max-width:300px}.ozl figure.wide{max-width:none}}
