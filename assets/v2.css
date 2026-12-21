@@ -238,3 +238,9 @@ footer.ft .wrap>div{min-width:0}footer.ft a,footer.ft p{overflow-wrap:anywhere}
 [dir=rtl] .cmp td,[dir=rtl] .cmp thead th:not(:first-child){text-align:center}
 .tnote.small{font-size:13px}
 @media(max-width:600px){.cmp{font-size:14.5px}.cmp th,.cmp td{padding:10px 8px}.cmp thead th{font-size:17px}}
+.ma3 .ma3dl{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 8px}
+.ma3 .ma3dl .btn{background:var(--deck);color:var(--ink);border:1px solid var(--rule)}
+.ma3 .ma3dl .btn svg{width:18px;height:18px}
+.ma3steps{max-width:860px;color:var(--soft);padding-inline-start:22px;margin:16px 0 0}
+.ma3steps li{margin:0 0 12px;line-height:1.6}
+.ma3steps code{font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--deck);border:1px solid var(--rule);border-radius:6px;padding:1px 6px;word-break:break-all;direction:ltr;unicode-bidi:isolate}
