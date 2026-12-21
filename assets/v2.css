@@ -301,3 +301,10 @@ footer.ft .wrap>div{min-width:0}footer.ft a,footer.ft p{overflow-wrap:anywhere}
 @keyframes hyc1{0%,43%{opacity:1}45%,100%{opacity:0}}
 @keyframes hyc2{0%,43%{opacity:0}45%,100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.hyv>span,.hy-bar i,.hy-bar em,.hy-cap span{animation:none}.hy-glow{opacity:.6;transform:translate(-50%,-50%) scale(.8)}.hy-bar{opacity:1}.hy-bar i{height:40%}.hy-cap .c1{opacity:0}.hy-cap .c2{opacity:1}}
+/* Pro: Remote alt grupları */
+.cmp tr.rgrp th{padding-top:12px;padding-bottom:12px}
+.cmp .rad{display:block;font-weight:700;color:var(--ink);margin-bottom:6px}
+.cmp .cips{display:flex;flex-wrap:wrap;gap:6px}
+.cmp a.cip{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid var(--rule);font-size:13px;font-weight:500;color:var(--soft);text-decoration:none;white-space:nowrap}
+.cmp a.cip:hover,.cmp a.cip:focus-visible{border-color:var(--amber);color:var(--amber)}
+.ozalt{margin:26px 0 -8px;font:700 13px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
