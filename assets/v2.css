@@ -258,3 +258,23 @@ footer.ft .wrap>div{min-width:0}footer.ft a,footer.ft p{overflow-wrap:anywhere}
 .ozl:target h3{color:var(--amber)}
 .geri{color:var(--amber);font-weight:600;text-decoration:none}
 @media(max-width:700px){.ozl.resimli{grid-template-columns:minmax(0,1fr)}.ozl figure{max-width:300px}.ozl figure.wide{max-width:none}}
+/* Pro detay: Remote tuş gösterici */
+.ozl.resimli.kmdart{grid-template-columns:minmax(0,1fr) minmax(0,340px)}
+.kmd{background:#141414;border:1px solid #2c2c2c;border-radius:18px;padding:12px;color:#e8e8e8}
+.kmd input{position:absolute;opacity:0;pointer-events:none}
+.kmdh{margin:0 0 6px!important;font:600 12px/1.2 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:#9a9a9a!important}
+.kmd .ktab{display:flex;gap:6px;margin-bottom:10px}
+.kmd .ktab label{flex:1;text-align:center;padding:8px 4px;border-radius:10px;background:#242424;color:#ddd;font:600 13px/1.15 var(--cond);cursor:pointer;user-select:none}
+#km-eos:checked~.ktab label[for=km-eos],#km-ma:checked~.ktab label[for=km-ma],#km-hog:checked~.ktab label[for=km-hog]{background:#f28c1e;color:#111}
+#km-eos:focus-visible~.ktab label[for=km-eos],#km-ma:focus-visible~.ktab label[for=km-ma],#km-hog:focus-visible~.ktab label[for=km-hog]{outline:2px solid #f28c1e;outline-offset:2px}
+.kmd .kp{display:none}
+#km-eos:checked~.kp-eos,#km-ma:checked~.kp-ma,#km-hog:checked~.kp-hog{display:block}
+.kg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kg.sik{border:1px solid #6b4a1a;background:#251e14;border-radius:12px;padding:6px;margin-bottom:8px}
+.kg b,.kg i{display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;border-radius:9px;font:600 13px/1.1 var(--cond)}
+.kg b{background:#2b3038;color:#e8e8e8;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+.kg.sik b{background:#2f2a22;color:#f2a54a}
+.kg b.n{background:#3a4049;font-size:18px}
+.kg b.o{color:#f2a54a}.kg b.r{color:#f28b82}.kg b.c{color:#f5d04a}
+.kg b.e{background:#f28c1e;color:#111}.kg b.go{background:#2e9b55;color:#fff}.kg b.st{background:#b63a33;color:#fff}.kg b.ps{background:#c98a1b;color:#111}
+@media(max-width:700px){.ozl.resimli.kmdart{grid-template-columns:minmax(0,1fr)}.ozl figure.kmdf{max-width:360px}}
