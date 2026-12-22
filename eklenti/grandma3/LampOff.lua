@@ -19,7 +19,7 @@
 -- Show kaydedilince eklenti show'da kalır; show her açıldığında Plugin "LampOff" ile yeniden başlatılır.
 --
 -- Protokol (TCP, satır satır, UTF-8):
---   telefon → MA3 : <id> TAB <işlem> TAB <argüman>       işlem: hello · ping · cmd · patch · cues · presets · state
+--   telefon → MA3 : <id> TAB <işlem> TAB <argüman>       işlem: hello · ping · cmd · patch · cues · presets · state · types · retype · patchfx · libfind · libimp · cuevals · gdtfput · gdtfimp
 --   MA3 → telefon : tek satır JSON  {"id":5,"ok":true,...}  ya da olay  {"ev":"state",...}
 -- Komutlar CmdIndirect ile kuyruğa girer (konsolda yazılmış gibi): açılan bir onay penceresi eklentiyi kilitlemez.
 
@@ -30,7 +30,7 @@ local my_handle     = select(4, ...)
 
 local socket = require("socket")
 
-local VERSION      = "1.0.0"
+local VERSION      = "1.5.1"
 local DEFAULT_PORT = 9810
 local MAX_CLIENTS  = 4
 local STATE_EVERY  = 0.25          -- sn: seçili sequence / cue değişti mi
@@ -161,6 +161,339 @@ local function patchRows()
   return rows
 end
 
+---------------------------------------------------------------------------------------------------
+-- Fixture tipi (1.1, 21 Ara): show'daki tipler ve bir fixture'ın tipini / modunu değiştirme. MASADA HENÜZ DENENMEDİ.
+-- Değişiklik patch kopyasında yapılır (ChangeDestination "ShowData"."Patch"), ChangeDestination Root ile kaydedilir
+-- (Patch menüsünün "Save and Exit" sorusu açılmaz; gma3-mcp projesinin onPC 2.5.1 gözlemi). Patch değişikliğinin Oops'u yok.
+---------------------------------------------------------------------------------------------------
+local function typeRows(pt)
+  local rows = arr()
+  local fts = field(pt or Patch(), "FixtureTypes")
+  for i, ft in ipairs(kids(fts)) do
+    local modes = arr()
+    for j, m in ipairs(kids(field(ft, "DMXModes"))) do
+      modes[#modes + 1] = { i = j, name = txt(m, "name"), ch = num(m, "TotalFootprint") or num(m, "TOTALFOOTPRINT") }   -- onPC 2.5.1: TotalFootprint (DMXFootprint bir tablo)
+    end
+    rows[#rows + 1] = { i = i, no = num(ft, "no"), name = txt(ft, "name"), short = txt(ft, "ShortName"), make = txt(ft, "Manufacturer"), modes = modes }
+  end
+  return rows
+end
+
+local function findFid(pt, fid)
+  local hit
+  local function walk(h, depth)
+    if hit or depth > 6 then return end
+    for _, c in ipairs(kids(h)) do
+      if txt(c, "FID") == fid then hit = c; return end
+      walk(c, depth + 1)
+    end
+  end
+  for _, sg in ipairs(kids(field(pt, "Stages"))) do walk(field(sg, "Fixtures") or sg, 0); if hit then break end end
+  return hit
+end
+
+-- Patch kopyası oturumu (21 Ara, onPC 2.5.1.1 denemesinden sonra): kopyaya girip çıkmak CmdIndirect ile (eklentiden Cmd() ile
+-- ChangeDestination eklentiyi kilitledi: 1.1'in "retype"inden sonra hiçbir isteğe cevap vermedi). CmdIndirect sonraki karelerde işler,
+-- bu yüzden hedefe varılana kadar beklenir. Komut satırındaki "Patch Fixture 5 1.51" MA3'te "Illegal object" verir:
+-- adres de kopyada Set("Patch", "U.AAA") ile, tip / mod Set("ModeDirect", <DMX mode>) ile değiştirilir; Root'a dönmek kopyayı
+-- sorusuz kaydeder (Oops'u yok). Bilgi: gma3-mcp projesinin onPC 2.5.1 gözlemleri (CmdIndirect, ModeDirect, Set Patch).
+local function dest()
+  local ok, d = pcall(function() return tostring(CmdObj():Get("Destination", Enums.Roles.Display)) end)
+  if ok then return d end
+  return nil
+end
+local function copyOpen()
+  local ok, o = pcall(function() local sd = ShowData(); return Patch():Addr() == sd.Patch:Addr() and sd.Patch:Count() > 0 end)
+  return ok and o == true
+end
+local function modalOpen()
+  if type(GetTopModal) ~= "function" then return false end
+  local ok, m = pcall(GetTopModal)
+  return ok and m ~= nil and m ~= false
+end
+local function waitFor(f, sec)
+  for _ = 1, math.floor((sec or 5) / 0.05) do
+    local ok, v = pcall(f); if ok and v then return true end
+    coroutine.yield(0.05)
+  end
+  local ok, v = pcall(f); return ok and v and true or false
+end
+local function disp(h, name)
+  if not isH(h) then return nil end
+  local ok, v = pcall(function() return h:Get(name, Enums.Roles.Display) end)
+  if ok and v ~= nil then v = tostring(v):gsub("^%s+", ""):gsub("%s+$", ""); return v end
+  return nil
+end
+local function sameH(a, b)
+  if not isH(a) or not isH(b) then return false end
+  if a == b then return true end
+  local ok, r = pcall(function() return a:Addr() == b:Addr() end)
+  return ok and r == true
+end
+local function modeOf(fx)
+  local ok, m = pcall(function() return fx:Get("ModeDirect") end)
+  if ok and isH(m) then return m end
+  local v = field(fx, "ModeDirect"); if isH(v) then return v end
+  v = field(fx, "Mode"); if isH(v) then return v end
+  return nil
+end
+local function dmxText(a)
+  local u, n = tostring(a or ""):match("^(%d+)[%./](%d+)$")
+  u, n = tonumber(u), tonumber(n)
+  if not u or not n or u < 1 or u > 1024 or n < 1 or n > 512 then return nil end
+  return string.format("%d.%03d", u, n)
+end
+local function enterCopy()
+  if copyOpen() then return nil, "Patch kopyası zaten açık (masada Patch menüsü açık olabilir): önce masada Patch'i kapat" end
+  if dest() ~= "Root" then return nil, "komut satırı Root'ta değil (" .. tostring(dest()) .. "): masada ChangeDestination Root" end
+  if modalOpen() then return nil, "masada açık bir pencere / soru var: önce onu kapat" end
+  pcall(CmdIndirect, 'ChangeDestination "ShowData"."Patch"')
+  if not waitFor(copyOpen, 6) then pcall(CmdIndirect, "ChangeDestination Root"); return nil, "patch kopyası açılmadı" end
+  return ShowData().Patch
+end
+local function leaveCopy()
+  pcall(CmdIndirect, "ChangeDestination Root")   -- kopyayı kaydeder
+  return waitFor(function() return not copyOpen() and dest() == "Root" end, 8)
+end
+
+-- patchfx <fid> <tip|-> <mod|-> <adres|->   (adres U.A; "-" o kısım değişmez)
+local function patchFx(arg)
+  local fid, ti, mi, addr = tostring(arg or ""):match("^(%S+)%s+(%S+)%s+(%S+)%s+(%S+)")
+  if not fid then return nil, "biçim: fid tip mod adres" end
+  ti, mi = tonumber(ti), tonumber(mi)
+  local want = nil
+  if addr ~= "-" then want = dmxText(addr); if not want then return nil, "adres U.A olmalı (" .. addr .. ")" end end
+  if not ti and not want then return nil, "değişecek bir şey yok" end
+  local live = Patch()
+  if not findFid(live, fid) then return nil, "Fixture " .. fid .. " yok" end
+  if ti and not kids(field(live, "FixtureTypes"))[ti] then return nil, "tip " .. ti .. " show'da yok" end
+  local cp, e0 = enterCopy(); if not cp then return nil, e0 end
+  local err
+  local okw, ew = pcall(function()
+    local fx = findFid(cp, fid)
+    if not fx then err = "kopyada Fixture " .. fid .. " bulunamadı"; return end
+    local oldMode, oldPatch = modeOf(fx), disp(fx, "Patch") or ""
+    if ti then
+      local ft = kids(field(cp, "FixtureTypes"))[ti]
+      local md = ft and kids(field(ft, "DMXModes"))[mi or 1]
+      if not md then err = "kopyada tip / mod bulunamadı"; return end
+      pcall(function() fx:Set("ModeDirect", md) end)
+      if not sameH(modeOf(fx), md) then err = "mod atanamadı (ModeDirect tutmadı)"; return end
+    end
+    if want then
+      pcall(function() fx:Set("Patch", want) end)
+      if disp(fx, "Patch") ~= want then
+        local now = disp(fx, "Patch")
+        if ti and oldMode then pcall(function() fx:Set("ModeDirect", oldMode) end) end
+        pcall(function() fx:Set("Patch", oldPatch) end)
+        err = "adres yazılamadı (" .. want .. ", masada şimdi " .. tostring(now) .. ": adres dolu ya da sığmıyor olabilir); tip de geri alındı"
+        return
+      end
+    end
+  end)
+  local left = leaveCopy()
+  if not okw then return nil, tostring(ew) end
+  if err then return nil, err end
+  if not left then return nil, "kopyadan Root'a dönülemedi: masada ChangeDestination Root yaz" end
+  local fx = findFid(Patch(), fid)
+  local ft, md = fx and field(fx, "FixtureType"), fx and modeOf(fx)
+  local o = { fid = fid, type = isH(ft) and txt(ft, "name") or nil, mode = isH(md) and txt(md, "name") or nil, patch = fx and disp(fx, "Patch") or nil }
+  if want and o.patch ~= want then return nil, "kaydettikten sonra adres " .. tostring(o.patch) .. " (beklenen " .. want .. ")" end
+  return o
+end
+-- Bütün adresleri sıfırla (Melis 21 Ara: "masanın patch'ini komple 0'layıp planıma göre baştan patch"). Fixture'lar, tipleri ve
+-- programlama kalır; yalnız Patch alanı boşalır. Patch kopyasında yapılır, Root'a dönüşte kaydolur (MA3'te Oops yok).
+local function unpatchAll()
+  local cp, e0 = enterCopy(); if not cp then return nil, e0 end
+  local n, bad, seen = 0, {}, {}
+  local okw, ew = pcall(function()
+    local function walk(h, depth)
+      if depth > 6 then return end
+      for _, c in ipairs(kids(h)) do
+        local key = tostring(c); pcall(function() key = c:Addr() end)
+        if not seen[key] then
+          seen[key] = true
+          local p = disp(c, "Patch")
+          if (txt(c, "FID") or txt(c, "CID")) and p and p ~= "" and p ~= "-" then
+            pcall(function() c:Set("Patch", "") end)
+            local now = disp(c, "Patch")
+            if now and now ~= "" and now ~= "-" then bad[#bad + 1] = tostring(txt(c, "FID") or txt(c, "CID")) else n = n + 1 end
+          end
+        end
+        walk(c, depth + 1)
+      end
+    end
+    for _, sg in ipairs(kids(field(cp, "Stages"))) do walk(field(sg, "Fixtures") or sg, 0) end
+  end)
+  local left = leaveCopy()
+  if not okw then return nil, tostring(ew) end
+  if not left then return nil, "kopyadan Root'a dönülemedi: masada ChangeDestination Root yaz" end
+  local rest = 0
+  for _, r in ipairs(patchRows()) do if r.patch and r.patch ~= "" and r.patch ~= "-" then rest = rest + 1 end end
+  return { cleared = n, failed = bad, left = rest }
+end
+-- Yeni fixture (Melis 21 Ara: "planda olup masada olmayanları da ekle"): patch kopyasında ilk Stage'in Fixtures'ına yeni nesne,
+-- FID, tip/mod (show'daki tip no / mod no) ve adres. Kontrol edilir; tutmazsa yeni nesne silinir. MASADA DENENECEK.
+local function addFx(arg)
+  local fid, ti, mi, addr = tostring(arg or ""):match("^(%d+)%s+(%d+)%s+(%d+)%s+(%S+)")
+  if not fid then return nil, "biçim: fid tip mod adres|-" end
+  ti, mi = tonumber(ti), tonumber(mi)
+  local want = nil
+  if addr ~= "-" then want = dmxText(addr); if not want then return nil, "adres U.A olmalı (" .. addr .. ")" end end
+  if findFid(Patch(), fid) then return nil, "Fixture " .. fid .. " zaten var" end
+  if not kids(field(Patch(), "FixtureTypes"))[ti] then return nil, "tip " .. ti .. " show'da yok" end
+  local cp, e0 = enterCopy(); if not cp then return nil, e0 end
+  local err
+  local okw, ew = pcall(function()
+    local st = kids(field(cp, "Stages"))[1]
+    local fxs = st and (field(st, "Fixtures") or st)
+    if not isH(fxs) then err = "kopyada Stage / Fixtures bulunamadı"; return end
+    local fx
+    for _, how in ipairs({ "Acquire", "Append" }) do
+      if not isH(fx) then pcall(function() fx = fxs[how](fxs) end) end
+    end
+    if not isH(fx) then err = "yeni fixture nesnesi yaratılamadı"; return end
+    local function undo() pcall(function() fxs:Delete(fxs:Count()) end) end
+    pcall(function() fx:Set("FID", tonumber(fid)) end)
+    if txt(fx, "FID") ~= fid then undo(); err = "FID " .. fid .. " atanamadı"; return end
+    local ft = kids(field(cp, "FixtureTypes"))[ti]
+    local md = ft and kids(field(ft, "DMXModes"))[mi or 1]
+    if not md then undo(); err = "kopyada tip / mod bulunamadı"; return end
+    pcall(function() fx:Set("ModeDirect", md) end)
+    if not sameH(modeOf(fx), md) then undo(); err = "mod atanamadı"; return end
+    if want then
+      pcall(function() fx:Set("Patch", want) end)
+      if disp(fx, "Patch") ~= want then undo(); err = "adres yazılamadı (" .. want .. ": dolu ya da sığmıyor olabilir)"; return end
+    end
+  end)
+  local left = leaveCopy()
+  if not okw then return nil, tostring(ew) end
+  if err then return nil, err end
+  if not left then return nil, "kopyadan Root'a dönülemedi: masada ChangeDestination Root yaz" end
+  local fx = findFid(Patch(), fid)
+  if not fx then return nil, "kaydettikten sonra Fixture " .. fid .. " görünmüyor" end
+  return { fid = fid, patch = disp(fx, "Patch") }
+end
+local function retype(arg)
+  local fid, ti, mi = tostring(arg or ""):match("^(%S+)%s+(%d+)%s+(%d+)")
+  if not fid then return nil, "biçim: fid tip mod" end
+  return patchFx(fid .. " " .. ti .. " " .. mi .. " -")
+end
+
+-- GDTF'i telefondan al (gdtfput: ad parça toplam base64), kullanıcı fixture kütüphanesine yaz, show'a import et (gdtfimp: ad).
+-- Import biçimi gma3-mcp projesinin onPC 2.5.1 gözlemi: kopyanın FixtureTypes'ında  Import <no> /File "<dosya>" /Path "<klasör>". MASADA HENÜZ DENENMEDİ.
+local B64 = {}
+do local a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"; for i = 1, 64 do B64[a:byte(i)] = i - 1 end end
+local function unb64(str)
+  local out, bits, n = {}, 0, 0
+  for i = 1, #str do
+    local v = B64[str:byte(i)]
+    if v then
+      bits = bits * 64 + v; n = n + 6
+      if n >= 8 then n = n - 8; local b = math.floor(bits / 2 ^ n) % 256; out[#out + 1] = string.char(b); bits = bits % 2 ^ n end
+    end
+    if #out >= 4096 then out = { table.concat(out) } end
+  end
+  return table.concat(out)
+end
+local function userFixDir()
+  local ok, d = pcall(function() return GetPath(Enums.PathType.UserFixtures) end)
+  if ok and d and d ~= "" then return d end
+  ok, d = pcall(GetPath, "fixturetypes")
+  if ok and d and d ~= "" then return d end
+  return nil
+end
+local function gdtfPut(arg)
+  local name, i, n, data = tostring(arg or ""):match("^(%S+)%s+(%d+)%s+(%d+)%s+(%S*)$")
+  if not name or not name:match("^[%w%._@%-]+%.gdtf$") then return nil, "biçim: ad.gdtf parça toplam veri" end
+  i, n = tonumber(i), tonumber(n)
+  st.up = st.up or {}
+  if i == 1 then st.up[name] = {} end
+  local u = st.up[name]; if not u then return nil, "ilk parça gelmedi" end
+  u[i] = unb64(data)
+  if i < n then return { got = i } end
+  for k = 1, n do if not u[k] then return nil, "eksik parça " .. k end end
+  local dir = userFixDir(); if not dir then return nil, "kullanıcı fixture klasörü bulunamadı" end
+  local path = dir .. "/" .. name
+  local f, e = io.open(path, "wb"); if not f then return nil, "yazılamadı: " .. tostring(e) end
+  f:write(table.concat(u)); f:close(); st.up[name] = nil
+  return { path = path }
+end
+-- Masanın kendi fixture kütüphanesi (Melis 21 Ara: önce masanın kütüphanesi, GDTF yalnız orada yoksa). Kaynaklar ve Import
+-- biçimi gma3-mcp projesinin onPC 2.5.1 gözlemi: PathType GrandMA3Library (*.xml), GrandMA2Library (*.pxml), UserFixtures
+-- (*.xml, *.gdtf); kopyanın FixtureTypes'ında  Import <no> /File "<dosya>" /Path "<klasör>".
+local LIBS = {
+  { id = "ma3", pt = "GrandMA3Library", ext = { "xml" } },
+  { id = "ma2", pt = "GrandMA2Library", ext = { "pxml" } },
+  { id = "user", pt = "UserFixtures", ext = { "xml", "gdtf" } },
+}
+local function libDir(id)
+  for _, src in ipairs(LIBS) do
+    if src.id == id then
+      local ok, p = pcall(function() return GetPath(Enums.PathType[src.pt]) end)
+      if ok and type(p) == "string" and p ~= "" then return p end
+      if id == "user" then return userFixDir() end
+      return nil
+    end
+  end
+  return nil
+end
+-- libfind <kelimeler>: her kelime dosya adında geçen kütüphane dosyaları (en çok 60)
+local function libFind(q)
+  local words = {}
+  for w in (tostring(q or ""):lower():gsub("[_@]", " ")):gmatch("%S+") do words[#words + 1] = w end
+  if #words == 0 then return nil, "arama boş" end
+  local out, seen, dirs = arr(), {}, arr()
+  for _, src in ipairs(LIBS) do
+    local dir = libDir(src.id)
+    local info = { src = src.id, dir = dir, n = 0 }; dirs[#dirs + 1] = info
+    if dir then
+      for _, ext in ipairs(src.ext) do
+        local ok, list = pcall(DirList, dir, "*." .. ext)
+        if not ok then info.err = tostring(list) end
+        if ok and type(list) == "table" then
+          info.n = info.n + #list
+          for _, e in ipairs(list) do
+            local n = type(e) == "table" and e.name or e
+            if type(n) == "string" and #out < 60 and not seen[src.id .. n] then
+              local h, all = n:lower():gsub("[_@]", " "), true
+              for _, w in ipairs(words) do if not h:find(w, 1, true) then all = false; break end end
+              if all then seen[src.id .. n] = true; out[#out + 1] = { src = src.id, file = n } end
+            end
+          end
+        end
+      end
+    end
+  end
+  return { files = out, dirs = dirs }
+end
+local function importFile(dir, name)
+  if not tostring(name or ""):match("^[%w%._@%-%(%)%+ ]+%.%w+$") or name:find('"') then return nil, "dosya adı" end
+  local cp, e0 = enterCopy(); if not cp then return nil, e0 end
+  local before = #kids(field(cp, "FixtureTypes"))
+  pcall(CmdIndirect, 'ChangeDestination "FixtureTypes"')
+  waitFor(function() return dest() == "FixtureTypes" end, 4)
+  pcall(CmdIndirect, string.format('Import %d /File "%s" /Path "%s"', before + 1, name, dir))
+  local after = before
+  waitFor(function() after = #kids(field(cp, "FixtureTypes")); return after > before end, 30)
+  leaveCopy()
+  if after <= before then return nil, "import olmadı (" .. name .. ")" end
+  local live = Patch(); local lt = kids(field(live, "FixtureTypes"))
+  return { types = typeRows(live), type = txt(lt[#lt], "name") }
+end
+-- libimp <kaynak> <dosya>
+local function libImport(arg)
+  local id, name = tostring(arg or ""):match("^(%S+)%s+(.+)$")   -- uygulama TAB'ı boşluğa çevirir; dosya adında boşluk olabilir
+  if not id then return nil, "biçim: kaynak dosya" end
+  local dir = libDir(id); if not dir then return nil, id .. " kütüphanesinin klasörü bulunamadı" end
+  return importFile(dir, name)
+end
+local function gdtfImport(name)
+  if not tostring(name or ""):match("^[%w%._@%-]+%.gdtf$") then return nil, "dosya adı" end
+  local dir = userFixDir(); if not dir then return nil, "kullanıcı fixture klasörü bulunamadı" end
+  return importFile(dir, name)
+end
+
 local function seqOf(arg)
   local n = tonumber(arg)
   if n then return objList("Sequence " .. math.floor(n))[1] end
@@ -184,6 +517,61 @@ local function cueRows(arg)
     end
   end
   return { seq = num(seq, "no"), seqName = txt(seq, "name"), cues = rows }
+end
+
+-- cuevals <sequence> <cue> (1.5): cue'da KAYITLI değerler, ışık yakmadan, yalnız okuma (GetPresetData; onPC 2.5.1.1'de 21 Ara denendi).
+-- rows: [FID, özellik, mutlak %, adım sayısı (1'den çoksa efekt), fiziksel alt, fiziksel üst]. Önceki cue'dan süren (tracking) değerler
+-- burada YOKTUR; uygulama cue'ları sırayla okuyup biriktirir. rel: göreli değer sayısı, bad: çözülemeyen kanal sayısı.
+local CV_ATTR = { Dimmer = true, Pan = true, Tilt = true, ColorRGB_R = true, ColorRGB_G = true, ColorRGB_B = true,
+  ColorAdd_R = true, ColorAdd_G = true, ColorAdd_B = true, ColorSub_C = true, ColorSub_M = true, ColorSub_Y = true }
+local function cvRange(k, name)
+  local lo, hi
+  pcall(function()
+    local cf = GetChannelFunction(k, GetAttributeIndex(name))
+    lo, hi = num(cf, "PhysicalFrom"), num(cf, "PhysicalTo")
+  end)
+  if lo and hi and lo > hi then lo, hi = hi, lo end   -- 21 Ara onPC 2.5.1.1: kanal ters (270 → -270) olsa da yüzde hep küçük açıdan büyüğe
+  return lo, hi
+end
+local function cueVals(arg)
+  local sn, cn = tostring(arg or ""):match("^(%d+)%s+([%d%.]+)$")
+  if not sn then return nil, "biçim: sequence cue" end
+  if type(GetPresetData) ~= "function" then return nil, "bu MA3 sürümü cue değerlerini vermiyor (GetPresetData yok)" end
+  local seq = seqOf(sn); if not seq then return nil, "sequence bulunamadı" end
+  local cue
+  for _, c in ipairs(kids(seq)) do local n = cueNo(c); if n and math.abs(n - tonumber(cn)) < 0.0005 then cue = c; break end end
+  if not cue then return nil, "cue bulunamadı" end
+  local rows, rel, bad, other, dist = arr(), 0, 0, {}, nil
+  for _, part in ipairs(kids(cue)) do
+    dist = dist or txt(part, "TrackingDistance")   -- cue'da değil part'ta
+    local ok, d = pcall(GetPresetData, part, false, false)
+    if not ok then return nil, "cue değerleri okunamadı: " .. tostring(d) end
+    for k, v in pairs(type(d) == "table" and d or {}) do
+      if type(k) == "number" and type(v) == "table" and type(v[1]) == "table" then
+        local name, fid
+        pcall(function() name = GetAttributeByUIChannel(k).name end)
+        pcall(function()
+          local sf = GetSubfixture(GetUIChannel(k).sf_index)
+          fid = txt(sf, "FID")
+          for _ = 1, 4 do if fid and fid ~= "None" then break end; sf = sf:Parent(); fid = txt(sf, "FID") end   -- piksel / parça: üst fixture
+        end)
+        name = name and tostring(name) or nil
+        if not name or not fid or not tostring(fid):match("^%d") then bad = bad + 1
+        elseif not CV_ATTR[name] then other[name] = (other[name] or 0) + 1
+        else
+          local a, n = v[1].absolute, 0
+          for i in pairs(v) do if type(i) == "number" then n = n + 1 end end
+          if type(a) == "number" then
+            local row = arr({ tostring(fid), name, a, n })
+            if name == "Pan" or name == "Tilt" then local lo, hi = cvRange(k, name); if lo and hi then row[5], row[6] = lo, hi end end
+            rows[#rows + 1] = row
+          elseif v[1].relative ~= nil then rel = rel + 1
+          else bad = bad + 1 end
+        end
+      end
+    end
+  end
+  return { rows = rows, rel = rel, bad = bad, other = other, tracking = txt(seq, "Tracking"), release = txt(cue, "Release"), dist = dist }
 end
 
 local function presetRows(arg)
@@ -247,9 +635,27 @@ local function handle(cl, line)
   elseif op == "patch" then r.ok = true; r.rows = patchRows()
   elseif op == "cues" then
     local d, e = cueRows(arg); r.ok = d ~= nil; if d then for k, v in pairs(d) do r[k] = v end else r.error = e end
+  elseif op == "cuevals" then
+    local ok, d, e = pcall(cueVals, arg)
+    if ok and d then r.ok = true; for k, v in pairs(d) do r[k] = v end else r.ok = false; r.error = ok and e or tostring(d) end
   elseif op == "presets" then
     local d, e = presetRows(arg); r.ok = d ~= nil; if d then for k, v in pairs(d) do r[k] = v end else r.error = e end
   elseif op == "state" then r.ok = true; r.state = seqState()
+  elseif op == "types" then
+    local ok, t = pcall(typeRows); r.ok = ok; if ok then r.types = t else r.error = tostring(t) end
+  elseif op == "gdtfput" or op == "gdtfimp" or op == "libfind" or op == "libimp" then
+    local fn = ({ gdtfput = gdtfPut, gdtfimp = gdtfImport, libfind = libFind, libimp = libImport })[op]
+    local ok, d, e = pcall(fn, arg)
+    if ok and d then r.ok = true; for k, v in pairs(d) do r[k] = v end else r.ok = false; r.error = ok and e or tostring(d) end
+  elseif op == "addfx" then
+    local ok, d, e = pcall(addFx, arg)
+    if ok and d then r.ok = true; for k, v in pairs(d) do r[k] = v end else r.ok = false; r.error = ok and e or tostring(d) end
+  elseif op == "unpatchall" then
+    local ok, d, e = pcall(unpatchAll)
+    if ok and d then r.ok = true; for k, v in pairs(d) do r[k] = v end else r.ok = false; r.error = ok and e or tostring(d) end
+  elseif op == "retype" or op == "patchfx" then
+    local ok, d, e = pcall(op == "retype" and retype or patchFx, arg)
+    if ok and d then r.ok = true; for k, v in pairs(d) do r[k] = v end else r.ok = false; r.error = ok and e or tostring(d) end
   else r.ok = false; r.error = "bilinmeyen işlem: " .. op end
   return enc(r)
 end
