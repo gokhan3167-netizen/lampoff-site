@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
-"""App Store'daki son LampOff sürümünü okur; sitede yoksa 11 dilde ekler.
+"""Google Play ve App Store'daki son LampOff sürümünü okur; sitede yoksa 11 dilde ekler.
 
 Ne yapar:
   * Sürümler sayfalarının (surumler/, en/releases/ ...) en üstüne yeni sürümü,
     mağazadaki sürüm notlarıyla ekler ve "Son sürüm" etiketini taşır.
+  * Sürüm iki mağazada farklıysa yenisi yazılır; notlar önce Play'den alınır.
+  * İndir sayfalarındaki App Store satırı App Store'daki sürümü gösterir.
   * Ana sayfalardaki Teknik > Sürüm satırını, İndir sayfalarındaki sürüm
     numarasını ve schema.org softwareVersion değerini günceller.
 Kullanım:  python3 _araclar/surum_guncelle.py [--kuru] [--tarih 2026-12-09]
            --kuru: dosya yazmaz; --tarih: mağaza tarihi yerine bu tarih yazılır
-Kaynak:    https://itunes.apple.com/lookup (herkese açık, anahtar gerekmez).
+Kaynak:    Google Play mağaza sayfası ve https://itunes.apple.com/lookup
+           (ikisi de herkese açık, anahtar gerekmez).
 """
 import datetime, html, json, os, re, sys, time, urllib.request
 
 APP_ID = '6833090337'
+PLAY_ID = 'com.lampofflighting.app'
+# Google Play sayfa dili (hl), ülke (gl)
+PLAY = {'tr': ('tr', 'TR'), 'en': ('en', 'US'), 'de': ('de', 'DE'), 'fr': ('fr', 'FR'), 'es': ('es', 'ES'),
+        'pt': ('pt-BR', 'BR'), 'zh': ('zh-CN', 'US'), 'ja': ('ja', 'JP'), 'ru': ('ru', 'KZ'),
+        'fa': ('fa', 'US'), 'ar': ('ar', 'SA')}
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KURU = '--kuru' in sys.argv
 
@@ -75,6 +83,32 @@ def magaza(vitrin, dil):
     return None
 
 
+def play_oku(sayfa):
+    """Play sayfasının içindeki veriden sürüm, not ve tarihi alır; bulamazsa None."""
+    surum = re.search(r'"141":\[\[\["(\d+(?:\.\d+)+)"\]\]', sayfa)
+    notlar = re.search(r'"145":\[null,\[null,("(?:[^"\\]|\\.)*")\]\]', sayfa)
+    zaman = re.search(r'"146":\[\["[^"]*",\[(\d+)', sayfa)
+    if not (surum and zaman):
+        return None
+    metin = json.loads(notlar.group(1)) if notlar else ''
+    metin = html.unescape(re.sub(r'<br\s*/?>', '\n', metin))
+    an = datetime.datetime.fromtimestamp(int(zaman.group(1)), datetime.timezone.utc)
+    return {'version': surum.group(1), 'releaseNotes': metin, 'currentVersionReleaseDate': an.isoformat()}
+
+
+def play(dil):
+    hl, gl = PLAY[dil]
+    url = f'https://play.google.com/store/apps/details?id={PLAY_ID}&hl={hl}&gl={gl}'
+    for deneme in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                return play_oku(r.read().decode('utf-8'))
+        except Exception as e:
+            print('  tekrar: Play', dil, e, file=sys.stderr)
+            time.sleep(3 + deneme * 3)
+    return None
+
+
 def maddeler(notlar):
     parcalar = re.split(r'\s*[•\n]\s*', notlar or '')
     return [p.strip(' -–') for p in parcalar if p.strip(' -–')]
@@ -104,16 +138,39 @@ def bolum(surum, gun, notlar, dil):
     kutular = f'<div class="rbox"><h3>{YENI[dil]}</h3><ul>' + ''.join(li(IKON_YENI, m) for m in yeni) + '</ul></div>'
     if duz:
         kutular += f'<div class="rbox"><h3>{DUZ[dil]}</h3><ul>' + ''.join(li(IKON_DUZ, m) for m in duz) + '</ul></div>'
-    ozet = html.escape(yeni[0].rstrip('.') + '.', quote=False)
+    ozet = html.escape(yeni[0] if yeni[0][-1] in '.。!?！？' else yeni[0] + '.', quote=False)
     kimlik = 'v' + surum.replace('.', '-')
     return (f'<section class="rel2" id="{kimlik}"><header class="rhd"><h2>{surum}</h2><small>{tarih(gun, dil)}</small>'
             f'<span class="rlat">{SON[dil]}</span></header><p class="rsum">{ozet}</p><div class="rcols">{kutular}</div></section>')
 
 
+def app_store_satiri(surum):
+    """İndir sayfalarındaki App Store sürüm satırını App Store'daki sürüme getirir."""
+    for dil in DILLER:
+        yol = 'indir/index.html' if dil == 'tr' else f'{dil}/download/index.html'
+        s = oku(yol)
+        y = re.sub(r'(<dd>App Store</dd></div><div class="row"><dt>[^<]*</dt><dd>)[\d.]+(</dd>)',
+                   lambda m: m.group(1) + surum + m.group(2), s)
+        if y != s:
+            yaz(yol, y)
+            print('  App Store satırı güncellendi:', yol)
+
+
 def main():
-    ana = magaza('us', 'en_us')
-    if not ana:
-        sys.exit('App Store cevap vermedi; hiçbir şey değişmedi.')
+    apple, google = magaza('us', 'en_us'), play('en')
+    if not google:
+        print('UYARI: Google Play okunamadı; yalnız App Store kullanılıyor.', file=sys.stderr)
+    if not (apple or google):
+        sys.exit('Mağazalar cevap vermedi; hiçbir şey değişmedi.')
+    print('App Store:', apple and apple['version'], '| Google Play:', google and google['version'])
+    guncelle(apple, google)
+    if apple:  # en sonda: aşağıdaki toplu değişiklik bu satıra da dokunabilir
+        app_store_satiri(apple['version'])
+
+
+def guncelle(apple, google):
+    # Sürüm aynıysa Play öne geçer: notları 11 dilin hepsinde var
+    ana = max((k for k in (google, apple) if k), key=lambda k: surum_tuple(k['version']))
     yeni_surum = ana['version']
     zaman = datetime.datetime.fromisoformat(ana['currentVersionReleaseDate'].replace('Z', '+00:00'))
     gun = (zaman + datetime.timedelta(hours=3)).date()  # Türkiye saati
@@ -131,10 +188,17 @@ def main():
         yol = f'{klasor}/index.html'
         s = oku(yol)
         eski_tarih[dil] = re.search(r'<section class="rel2"[^>]*><header class="rhd"><h2>[^<]+</h2><small>([^<]+)</small>', s).group(1)
-        kayit = ana if vitrin in (None, 'us') else magaza(vitrin, mdil)
-        notlar = maddeler(kayit.get('releaseNotes')) if kayit and kayit.get('version') == yeni_surum else []
-        if not notlar or (vitrin is None and dil != 'en'):
-            if vitrin is not None: print(f'  {dil}: mağazada bu dilde not yok, İngilizce kullanıldı')
+        notlar = []
+        if google and google['version'] == yeni_surum:
+            kayit = play(dil)
+            if kayit and kayit['version'] == yeni_surum:
+                notlar = maddeler(kayit['releaseNotes'])
+        if not notlar and vitrin and apple and apple['version'] == yeni_surum:
+            kayit = magaza(vitrin, mdil)
+            if kayit and kayit.get('version') == yeni_surum:
+                notlar = maddeler(kayit.get('releaseNotes'))
+        if not notlar:
+            print(f'  {dil}: mağazada bu dilde not yok, İngilizce kullanıldı')
             notlar = en_notlar
         s = re.sub(r'<span class="rlat">[^<]*</span>', '', s, count=1)
         i = s.find('<section class="rel2"')
