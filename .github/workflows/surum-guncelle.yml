@@ -1,4 +1,4 @@
-# Her gün App Store'daki son LampOff sürümünü kontrol eder.
+# Her gün Google Play ve App Store'daki son LampOff sürümünü kontrol eder.
 # Yeni sürüm varsa sürüm notlarını 11 dilde siteye ekler ve main'e kaydeder;
 # GitHub Pages siteyi birkaç dakika içinde yeniden yayınlar.
 # Elle çalıştırmak için: Actions > Sürümü güncelle > Run workflow.
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       tarih:
-        description: 'İsteğe bağlı: sitede yazacak çıkış tarihi (YYYY-MM-DD). Boşsa App Store tarihi.'
+        description: 'İsteğe bağlı: sitede yazacak çıkış tarihi (YYYY-MM-DD). Boşsa mağaza tarihi.'
         required: false
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: App Store'u kontrol et ve siteyi güncelle
+      - name: Mağazaları kontrol et ve siteyi güncelle
         env:
           TARIH: ${{ github.event.inputs.tarih }}
         run: |
@@ -30,5 +30,5 @@ jobs:
           v=$(grep -o '<h2>[0-9.]*</h2>' surumler/index.html | head -1 | tr -dc '0-9.')
           git config user.name "lampoff-surum-botu"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Sürüm $v: sürüm notları ve sürüm numarası App Store'dan güncellendi"
+          git commit -am "Sürüm $v: sürüm notları ve sürüm numarası mağazadan güncellendi"
           git push
