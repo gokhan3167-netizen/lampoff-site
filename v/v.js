@@ -47,7 +47,7 @@ function suz(P) {
   for (const k of ["pipes", "fixtures", "shapes", "texts", "meas", "groups", "fgroups"]) o[k] = arr(o[k]);
   // Gerçek planlar bunun çok altında; daha büyüğü sayfayı kilitlemesin.
   if (o.fixtures.length > 5000 || o.pipes.length > 1000 || o.shapes.length + o.texts.length + o.meas.length > 5000) throw "bad";
-  for (const f of o.fixtures) { delete f.fdone; delete f.fdoneAt; delete f.fdoneBy; }
+  for (const f of o.fixtures) { delete f.fdone; delete f.fdoneAt; delete f.fdoneBy; delete f.kim; }
   const M = P.meta && typeof P.meta === "object" ? P.meta : {}; o.meta = {}; for (const k of KUNYE) o.meta[k] = S(own(M, k));
   o.stage = o.stage && typeof o.stage === "object" ? o.stage : { w: 12, d: 9 };
   if (typeof o.nextId !== "number") o.nextId = 1e6;

@@ -18,7 +18,7 @@ window.LV_TIPLER = {
 window.LV_DIL = {
   tr: {
     ro: "Salt-okunur", plan: "Plan", focus: "Focus listesi", patch: "Patch listesi", dl: ".loff indir", lang: "Dil", load: "Plan açılıyor…",
-    foot: "Plan linkin içindedir, hiçbir sunucuya gönderilmez. Paylaşıldığı andaki hâlini gösterir. 3D görünüm için .loff dosyasını indirip LampOff uygulamasında aç.",
+    foot: "Plan linkin içindedir, hiçbir sunucuya gönderilmez. Paylaşıldığı andaki hâlini gösterir. 3D görünüm için .loff dosyasını indirip LampOff uygulamasında aç. Linki alan herkes notları, plandaki yazıları ve grup adlarını da görebilir.",
     bad: "Bu link açılamadı", badT: "Link eksik kopyalanmış olabilir. Paylaşan kişiden linki yeniden iste.",
     old: "Tarayıcın bu linki açamıyor", oldT: "Tarayıcını güncelle (Chrome 103, Safari 16.4 veya Firefox 113 ve üzeri) ve linki yeniden aç.",
     none: "Bu adreste plan yok", noneT: "LampOff’tan paylaşılan planlar burada açılır. Sana gelen linkin tamamını aç.",
@@ -28,7 +28,7 @@ window.LV_DIL = {
   },
   en: {
     ro: "Read-only", plan: "Plot", focus: "Focus list", patch: "Patch list", dl: "Download .loff", lang: "Language", load: "Opening the plot…",
-    foot: "The plot is inside the link and is not sent to any server. It shows the plot as it was when shared. For 3D, download the .loff file and open it in the LampOff app.",
+    foot: "The plot is inside the link and is not sent to any server. It shows the plot as it was when shared. For 3D, download the .loff file and open it in the LampOff app. Anyone with the link can also see the notes, the text on the plot and the group names.",
     bad: "This link couldn’t be opened", badT: "The link may have been copied incompletely. Ask the sender to share it again.",
     old: "Your browser can’t open this link", oldT: "Update your browser (Chrome 103, Safari 16.4, Firefox 113 or later) and open the link again.",
     none: "There is no plot at this address", noneT: "Plots shared from LampOff open here. Open the complete link you received.",
@@ -38,7 +38,7 @@ window.LV_DIL = {
   },
   de: {
     ro: "Nur lesen", plan: "Plan", focus: "Focus-Liste", patch: "Patchliste", dl: ".loff laden", lang: "Sprache", load: "Plan wird geöffnet…",
-    foot: "Der Plan steckt im Link und wird an keinen Server gesendet. Er zeigt den Stand beim Teilen. Für 3D die .loff-Datei herunterladen und in der LampOff-App öffnen.",
+    foot: "Der Plan steckt im Link und wird an keinen Server gesendet. Er zeigt den Stand beim Teilen. Für 3D die .loff-Datei herunterladen und in der LampOff-App öffnen. Wer den Link hat, kann auch Notizen, Texte im Plan und Gruppennamen sehen.",
     bad: "Dieser Link lässt sich nicht öffnen", badT: "Der Link wurde vielleicht unvollständig kopiert. Lass ihn dir noch einmal schicken.",
     old: "Dein Browser kann diesen Link nicht öffnen", oldT: "Aktualisiere den Browser (ab Chrome 103, Safari 16.4 oder Firefox 113) und öffne den Link noch einmal.",
     none: "Unter dieser Adresse gibt es keinen Plan", noneT: "Hier öffnen sich Pläne, die aus LampOff geteilt wurden. Öffne den vollständigen Link, den du bekommen hast.",
@@ -48,7 +48,7 @@ window.LV_DIL = {
   },
   fr: {
     ro: "Lecture seule", plan: "Plan", focus: "Liste de focus", patch: "Liste de patch", dl: "Télécharger .loff", lang: "Langue", load: "Ouverture du plan…",
-    foot: "Le plan est dans le lien et n’est envoyé à aucun serveur. Il montre l’état au moment du partage. Pour la 3D, télécharge le fichier .loff et ouvre-le dans l’appli LampOff.",
+    foot: "Le plan est dans le lien et n’est envoyé à aucun serveur. Il montre l’état au moment du partage. Pour la 3D, télécharge le fichier .loff et ouvre-le dans l’appli LampOff. Toute personne qui a le lien peut aussi voir les notes, les textes du plan et les noms des groupes.",
     bad: "Impossible d’ouvrir ce lien", badT: "Le lien a peut-être été copié en partie. Demande à la personne de te le renvoyer.",
     old: "Ton navigateur ne peut pas ouvrir ce lien", oldT: "Mets ton navigateur à jour (Chrome 103, Safari 16.4, Firefox 113 ou plus récent), puis rouvre le lien.",
     none: "Aucun plan à cette adresse", noneT: "Les plans partagés depuis LampOff s’ouvrent ici. Ouvre le lien complet que tu as reçu.",
@@ -58,7 +58,7 @@ window.LV_DIL = {
   },
   es: {
     ro: "Solo lectura", plan: "Plano", focus: "Lista de focus", patch: "Lista de patch", dl: "Descargar .loff", lang: "Idioma", load: "Abriendo el plano…",
-    foot: "El plano va dentro del enlace y no se envía a ningún servidor. Muestra cómo estaba al compartirlo. Para el 3D, descarga el archivo .loff y ábrelo en la app LampOff.",
+    foot: "El plano va dentro del enlace y no se envía a ningún servidor. Muestra cómo estaba al compartirlo. Para el 3D, descarga el archivo .loff y ábrelo en la app LampOff. Quien tenga el enlace también puede ver las notas, los textos del plano y los nombres de los grupos.",
     bad: "No se pudo abrir este enlace", badT: "Puede que el enlace se haya copiado incompleto. Pide que te lo envíen otra vez.",
     old: "Tu navegador no puede abrir este enlace", oldT: "Actualiza el navegador (Chrome 103, Safari 16.4, Firefox 113 o posterior) y vuelve a abrir el enlace.",
     none: "No hay ningún plano en esta dirección", noneT: "Aquí se abren los planos compartidos desde LampOff. Abre el enlace completo que recibiste.",
@@ -68,7 +68,7 @@ window.LV_DIL = {
   },
   pt: {
     ro: "Só leitura", plan: "Planta", focus: "Lista de focus", patch: "Lista de patch", dl: "Transferir .loff", lang: "Idioma", load: "A abrir a planta…",
-    foot: "A planta vai dentro do link e não é enviada para nenhum servidor. Mostra como estava quando foi partilhada. Para o 3D, transfere o ficheiro .loff e abre-o na app LampOff.",
+    foot: "A planta vai dentro do link e não é enviada para nenhum servidor. Mostra como estava quando foi partilhada. Para o 3D, transfere o ficheiro .loff e abre-o na app LampOff. Quem tiver o link também pode ver as notas, os textos da planta e os nomes dos grupos.",
     bad: "Não foi possível abrir este link", badT: "O link pode ter sido copiado incompleto. Pede que to enviem outra vez.",
     old: "O teu navegador não consegue abrir este link", oldT: "Atualiza o navegador (Chrome 103, Safari 16.4, Firefox 113 ou mais recente) e volta a abrir o link.",
     none: "Não há nenhuma planta neste endereço", noneT: "As plantas partilhadas a partir do LampOff abrem aqui. Abre o link completo que recebeste.",
@@ -78,7 +78,7 @@ window.LV_DIL = {
   },
   zh: {
     ro: "只读", plan: "平面图", focus: "Focus 列表", patch: "配接表", dl: "下载 .loff", lang: "语言", load: "正在打开平面图…",
-    foot: "平面图数据就在链接内，不会发送到任何服务器。显示的是分享时的状态。如需查看 3D，请下载 .loff 文件并在 LampOff 应用中打开。",
+    foot: "平面图数据就在链接内，不会发送到任何服务器。显示的是分享时的状态。如需查看 3D，请下载 .loff 文件并在 LampOff 应用中打开。任何拿到链接的人也能看到备注、平面图上的文字和分组名称。",
     bad: "无法打开此链接", badT: "链接可能没有复制完整。请让对方重新分享。",
     old: "你的浏览器无法打开此链接", oldT: "请更新浏览器（Chrome 103、Safari 16.4、Firefox 113 或更高版本），然后重新打开链接。",
     none: "此地址没有平面图", noneT: "从 LampOff 分享的平面图会在这里打开。请打开你收到的完整链接。",
@@ -88,7 +88,7 @@ window.LV_DIL = {
   },
   ja: {
     ro: "閲覧専用", plan: "プラン", focus: "Focus リスト", patch: "パッチリスト", dl: ".loff を保存", lang: "言語", load: "プランを開いています…",
-    foot: "プランのデータはリンクの中にあり、サーバーには送信されません。共有した時点の内容を表示します。3D で見るには .loff ファイルを保存して LampOff アプリで開いてください。",
+    foot: "プランのデータはリンクの中にあり、サーバーには送信されません。共有した時点の内容を表示します。3D で見るには .loff ファイルを保存して LampOff アプリで開いてください。リンクを受け取った人は誰でも、メモ、プラン上の文字、グループ名も見ることができます。",
     bad: "このリンクを開けませんでした", badT: "リンクが途中までしかコピーされていない可能性があります。もう一度共有してもらってください。",
     old: "お使いのブラウザではこのリンクを開けません", oldT: "ブラウザを更新して（Chrome 103、Safari 16.4、Firefox 113 以降）、もう一度リンクを開いてください。",
     none: "このアドレスにプランはありません", noneT: "LampOff から共有されたプランがここで開きます。受け取ったリンク全体を開いてください。",
@@ -98,7 +98,7 @@ window.LV_DIL = {
   },
   ru: {
     ro: "Только просмотр", plan: "План", focus: "Focus-лист", patch: "Патч-лист", dl: "Скачать .loff", lang: "Язык", load: "План открывается…",
-    foot: "План находится внутри ссылки и никуда не отправляется. Показан таким, каким был в момент отправки. Чтобы посмотреть 3D, скачай файл .loff и открой его в приложении LampOff.",
+    foot: "План находится внутри ссылки и никуда не отправляется. Показан таким, каким был в момент отправки. Чтобы посмотреть 3D, скачай файл .loff и открой его в приложении LampOff. Все, у кого есть ссылка, видят также заметки, надписи на плане и названия групп.",
     bad: "Не удалось открыть ссылку", badT: "Возможно, ссылка скопирована не полностью. Попроси прислать её ещё раз.",
     old: "Твой браузер не может открыть эту ссылку", oldT: "Обнови браузер (Chrome 103, Safari 16.4, Firefox 113 или новее) и открой ссылку снова.",
     none: "По этому адресу нет плана", noneT: "Здесь открываются планы, отправленные из LampOff. Открой полученную ссылку целиком.",
@@ -108,7 +108,7 @@ window.LV_DIL = {
   },
   fa: {
     ro: "فقط‌خواندنی", plan: "پلان", focus: "فهرست focus", patch: "فهرست پچ", dl: "دانلود ‎.loff", lang: "زبان", load: "در حال باز کردن پلان…",
-    foot: "اطلاعات پلان داخل لینک است و به هیچ سروری فرستاده نمی‌شود. پلان را همان‌طور که هنگام اشتراک‌گذاری بوده نشان می‌دهد. برای نمای سه‌بعدی، فایل ‎.loff را دانلود و در برنامهٔ LampOff باز کن.",
+    foot: "اطلاعات پلان داخل لینک است و به هیچ سروری فرستاده نمی‌شود. پلان را همان‌طور که هنگام اشتراک‌گذاری بوده نشان می‌دهد. برای نمای سه‌بعدی، فایل ‎.loff را دانلود و در برنامهٔ LampOff باز کن. هر کسی که لینک را داشته باشد، یادداشت‌ها، نوشته‌های روی پلان و نام گروه‌ها را هم می‌بیند.",
     bad: "این لینک باز نشد", badT: "شاید لینک کامل کپی نشده باشد. از فرستنده بخواه دوباره آن را بفرستد.",
     old: "مرورگرت نمی‌تواند این لینک را باز کند", oldT: "مرورگر را به‌روز کن (Chrome 103، Safari 16.4، Firefox 113 یا جدیدتر) و لینک را دوباره باز کن.",
     none: "در این نشانی پلانی نیست", noneT: "پلان‌هایی که از LampOff به اشتراک گذاشته شده‌اند اینجا باز می‌شوند. لینکی را که گرفته‌ای کامل باز کن.",
@@ -118,7 +118,7 @@ window.LV_DIL = {
   },
   ar: {
     ro: "للقراءة فقط", plan: "المخطط", focus: "قائمة الـ focus", patch: "قائمة الباتش", dl: "تنزيل ‎.loff", lang: "اللغة", load: "جارٍ فتح المخطط…",
-    foot: "بيانات المخطط داخل الرابط ولا تُرسل إلى أي خادم. يظهر المخطط كما كان وقت المشاركة. للعرض ثلاثي الأبعاد نزّل ملف ‎.loff وافتحه في تطبيق LampOff.",
+    foot: "بيانات المخطط داخل الرابط ولا تُرسل إلى أي خادم. يظهر المخطط كما كان وقت المشاركة. للعرض ثلاثي الأبعاد نزّل ملف ‎.loff وافتحه في تطبيق LampOff. يمكن لكل من لديه الرابط أن يرى أيضاً الملاحظات والنصوص على المخطط وأسماء المجموعات.",
     bad: "تعذّر فتح هذا الرابط", badT: "ربما نُسخ الرابط ناقصاً. اطلب من المُرسل مشاركته مرة أخرى.",
     old: "متصفحك لا يستطيع فتح هذا الرابط", oldT: "حدّث المتصفح (Chrome 103 أو Safari 16.4 أو Firefox 113 أو أحدث) ثم افتح الرابط من جديد.",
     none: "لا يوجد مخطط في هذا العنوان", noneT: "تُفتح هنا المخططات المشاركة من LampOff. افتح الرابط الكامل الذي وصلك.",
