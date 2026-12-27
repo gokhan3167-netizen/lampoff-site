@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Google Play ve App Store'daki son LampOff sürümünü okur; sitede yoksa 11 dilde ekler.
+"""Google Play'deki son LampOff Android sürümünü okur; sitede yoksa 11 dilde ekler.
 
 Ne yapar:
-  * Sürümler sayfalarının (surumler/, en/releases/ ...) en üstüne yeni sürümü,
-    mağazadaki sürüm notlarıyla ekler ve "Son sürüm" etiketini taşır.
-  * Sürüm iki mağazada farklıysa yenisi yazılır; notlar önce Play'den alınır.
-  * İndir sayfalarındaki App Store satırı App Store'daki sürümü gösterir.
-  * Ana sayfalardaki Teknik > Sürüm satırını, İndir sayfalarındaki sürüm
+  * Sürümler sayfalarının (surumler/, en/releases/ ...) en üstüne yeni Android
+    sürümünü Play'deki sürüm notlarıyla ekler ve "Son sürüm" etiketini taşır.
+  * Ana sayfalardaki Teknik > Sürüm satırını, İndir sayfalarındaki Android sürüm
     numarasını ve schema.org softwareVersion değerini günceller.
+  * iPhone/iPad'in numarası ayrıdır: App Store'daki sürüm yalnız İndir
+    sayfalarındaki App Store satırına yazılır, Android numarasını değiştirmez.
+  * Android numarası 7.12.x'ten sonra 1.1 ile yeniden başladı. İlk 1.x sürümünde
+    üstte duran 7.x notları "Önceki sürümler" arşivine taşınır, silinmez.
 Kullanım:  python3 _araclar/surum_guncelle.py [--kuru] [--tarih 2026-12-09]
            --kuru: dosya yazmaz; --tarih: mağaza tarihi yerine bu tarih yazılır
 Kaynak:    Google Play mağaza sayfası ve https://itunes.apple.com/lookup
@@ -116,8 +118,19 @@ def maddeler(notlar):
     return [p.strip(' -–') for p in parcalar if p.strip(' -–')]
 
 
-def surum_tuple(s):
-    return tuple(int(x) for x in re.findall(r'\d+', s))
+def sira(s):
+    """Sıralama anahtarı: 7.x eski numaralama, 1.1 ile başlayan yeni numaralama ondan sonra gelir."""
+    v = tuple(int(x) for x in re.findall(r'\d+', s))
+    return (v[0] < 7, v)
+
+
+def arsivle(s, son_eski):
+    """Üstte duran sürüm bölümlerini "Önceki sürümler" arşivinin başına taşır."""
+    i = s.index('<section class="rel2"')
+    a = s.index('<details class="rold">')
+    j = s.index('</summary>', a) + len('</summary>')
+    baslik = re.sub(r'(<small>[\d.]+ – )[\d.]+(</small>)', lambda m: m.group(1) + son_eski + m.group(2), s[a:j])
+    return s[:i] + baslik + s[i:a] + s[j:]
 
 
 def oku(yol):
@@ -160,76 +173,73 @@ def app_store_satiri(surum):
 
 def main():
     apple, google = magaza('us', 'en_us'), play('en')
-    if not google:
-        print('UYARI: Google Play okunamadı; yalnız App Store kullanılıyor.', file=sys.stderr)
     if not (apple or google):
         sys.exit('Mağazalar cevap vermedi; hiçbir şey değişmedi.')
     print('App Store:', apple and apple['version'], '| Google Play:', google and google['version'])
-    guncelle(apple, google)
-    if apple:  # en sonda: aşağıdaki toplu değişiklik bu satıra da dokunabilir
+    if not google:
+        print('UYARI: Google Play okunamadı; Android sürümüne dokunulmadı.', file=sys.stderr)
+    elif google['version'] in ATLA:
+        print('Play\'deki sürüm atlanıyor (dağıtımı durduruldu).')
+    else:
+        guncelle(google)
+    if apple:
         app_store_satiri(apple['version'])
 
 
-def guncelle(apple, google):
-    # Sürüm aynıysa Play öne geçer: notları 11 dilin hepsinde var
-    adaylar = [k for k in (google, apple) if k and k['version'] not in ATLA]
-    if not adaylar:
-        print('Mağazadaki sürüm atlanıyor (dağıtımı durduruldu); site değişmedi.')
-        return
-    ana = max(adaylar, key=lambda k: surum_tuple(k['version']))
-    yeni_surum = ana['version']
-    zaman = datetime.datetime.fromisoformat(ana['currentVersionReleaseDate'].replace('Z', '+00:00'))
+def guncelle(google):
+    yeni_surum = google['version']
+    zaman = datetime.datetime.fromisoformat(google['currentVersionReleaseDate'].replace('Z', '+00:00'))
     gun = (zaman + datetime.timedelta(hours=3)).date()  # Türkiye saati
     if '--tarih' in sys.argv:
         gun = datetime.date.fromisoformat(sys.argv[sys.argv.index('--tarih') + 1])
-    tr_sayfa = oku('surumler/index.html')
-    eski_surum = re.search(r'<section class="rel2"[^>]*><header class="rhd"><h2>([^<]+)</h2>', tr_sayfa).group(1)
-    if surum_tuple(yeni_surum) <= surum_tuple(eski_surum):
+    ust = re.search(r'<section class="rel2"[^>]*><header class="rhd"><h2>([^<]+)</h2>', oku('surumler/index.html'))
+    eski_surum = ust.group(1)
+    if sira(yeni_surum) <= sira(eski_surum):
         print(f'Site güncel ({eski_surum}).')
         return
     print(f'Yeni sürüm: {eski_surum} -> {yeni_surum} ({gun})')
-    en_notlar = maddeler(ana.get('releaseNotes'))
-    eski_tarih = {}
-    for dil, (klasor, vitrin, mdil) in DILLER.items():
-        yol = f'{klasor}/index.html'
-        s = oku(yol)
-        eski_tarih[dil] = re.search(r'<section class="rel2"[^>]*><header class="rhd"><h2>[^<]+</h2><small>([^<]+)</small>', s).group(1)
-        notlar = []
-        if google and google['version'] == yeni_surum:
-            kayit = play(dil)
-            if kayit and kayit['version'] == yeni_surum:
-                notlar = maddeler(kayit['releaseNotes'])
-        if not notlar and vitrin and apple and apple['version'] == yeni_surum:
-            kayit = magaza(vitrin, mdil)
-            if kayit and kayit.get('version') == yeni_surum:
-                notlar = maddeler(kayit.get('releaseNotes'))
+    yeniden = sira(yeni_surum)[0] and not sira(eski_surum)[0]  # 7.x -> 1.x geçişi
+    # Bütün diller okunup hazırlanır, sonra yazılır: yarım kalmış güncelleme olmaz
+    yazilacak = {}
+    for dil, (klasor, _, _) in DILLER.items():
+        kayit = play(dil)
+        if kayit and kayit['version'] == yeni_surum and maddeler(kayit['releaseNotes']):
+            notlar = maddeler(kayit['releaseNotes'])
+        else:
+            print(f'  {dil}: Play\'de bu dilde not yok, İngilizce kullanıldı')
+            notlar = maddeler(google.get('releaseNotes'))
         if not notlar:
-            print(f'  {dil}: mağazada bu dilde not yok, İngilizce kullanıldı')
-            notlar = en_notlar
-        s = re.sub(r'<span class="rlat">[^<]*</span>', '', s, count=1)
-        i = s.find('<section class="rel2"')
-        s = s[:i] + bolum(yeni_surum, gun, notlar, dil) + s[i:]
-        yaz(yol, s)
+            sys.exit('Play\'de sürüm notu yok; site değişmedi.')
+        yol = f'{klasor}/index.html'
+        s = re.sub(r'<span class="rlat">[^<]*</span>', '', oku(yol), count=1)
+        if yeniden:
+            s = arsivle(s, eski_surum)
+            i = s.index('<details class="rold">')
+        else:
+            i = s.index('<section class="rel2"')
+        yazilacak[yol] = s[:i] + bolum(yeni_surum, gun, notlar, dil) + s[i:]
+        # Numara yalnız bilinen yerlerde değişir: "1.1" gibi kısa numaralar SVG çizimlerinde de geçer
+        t = tarih(gun, dil)
+        ana = 'index.html' if dil == 'tr' else f'{dil}/index.html'
+        indir = 'indir/index.html' if dil == 'tr' else f'{dil}/download/index.html'
+        yazilacak[ana] = degistir(ana, oku(ana), [
+            (r'(<dd>)[\d.]+ · [^·<]+( · Android )', yeni_surum + ' · ' + t),
+            (r'("softwareVersion": ")[\d.]+(")', yeni_surum)])
+        yazilacak[indir] = degistir(indir, oku(indir), [
+            (r'(<p class="kicker">LampOff )[\d.]+( · Android</p>)', yeni_surum),
+            (r'(<dd>)[\d.]+ · [^·<]+(</dd>)', yeni_surum + ' · ' + t)])
         time.sleep(1)
-    # Sürüm numarası geçen diğer sayfalar (sürümler sayfaları hariç)
-    surum_klasorleri = {v[0] for v in DILLER.values()}
-    for kok, _, dosyalar in os.walk(KOK):
-        if '/.git' in kok or '/_araclar' in kok:
-            continue
-        for ad in dosyalar:
-            if not ad.endswith('.html'):
-                continue
-            yol = os.path.relpath(os.path.join(kok, ad), KOK)
-            if os.path.dirname(yol) in surum_klasorleri:
-                continue
-            s = oku(yol)
-            if eski_surum not in s:
-                continue
-            dil = yol.split('/')[0] if yol.split('/')[0] in DILLER else 'tr'
-            s = s.replace(f'{eski_surum} · {eski_tarih[dil]}', f'{yeni_surum} · {tarih(gun, dil)}')
-            s = s.replace(eski_surum, yeni_surum)
-            yaz(yol, s)
-            print('  güncellendi:', yol)
+    for yol, s in yazilacak.items():
+        yaz(yol, s)
+        print('  güncellendi:', yol)
+
+
+def degistir(yol, s, kurallar):
+    for desen, yeni in kurallar:
+        s, n = re.subn(desen, lambda m: m.group(1) + yeni + m.group(2), s)
+        if n != 1:
+            sys.exit(f'{yol}: sürüm yeri {n} kez bulundu ({desen}); site değişmedi.')
+    return s
 
 
 if __name__ == '__main__':
