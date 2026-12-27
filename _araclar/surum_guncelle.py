@@ -23,6 +23,8 @@ PLAY = {'tr': ('tr', 'TR'), 'en': ('en', 'US'), 'de': ('de', 'DE'), 'fr': ('fr',
         'fa': ('fa', 'US'), 'ar': ('ar', 'SA')}
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KURU = '--kuru' in sys.argv
+# Dağıtımı durdurulan sürümler: mağaza sayfası gösterse bile siteye yazılmaz
+ATLA = {'7.12.16'}
 
 # dil: (sürümler sayfası, App Store vitrini, mağaza dili)
 DILLER = {
@@ -170,7 +172,11 @@ def main():
 
 def guncelle(apple, google):
     # Sürüm aynıysa Play öne geçer: notları 11 dilin hepsinde var
-    ana = max((k for k in (google, apple) if k), key=lambda k: surum_tuple(k['version']))
+    adaylar = [k for k in (google, apple) if k and k['version'] not in ATLA]
+    if not adaylar:
+        print('Mağazadaki sürüm atlanıyor (dağıtımı durduruldu); site değişmedi.')
+        return
+    ana = max(adaylar, key=lambda k: surum_tuple(k['version']))
     yeni_surum = ana['version']
     zaman = datetime.datetime.fromisoformat(ana['currentVersionReleaseDate'].replace('Z', '+00:00'))
     gun = (zaman + datetime.timedelta(hours=3)).date()  # Türkiye saati
