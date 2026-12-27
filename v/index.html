@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Salt-okunur plan sayfası. Plan yalnız adresin # bölümünde taşınır; connect-src 'none' sayfanın hiçbir yere veri göndermemesini sağlar. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#16191D">
+<title>LampOff</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link href="../assets/fonts/fonts.css" rel="stylesheet">
+<link href="v.css?v=1" rel="stylesheet">
+</head>
+<body>
+<header>
+  <img src="../assets/logo-96.png" alt="" width="32" height="32">
+  <div class="t"><h1><bdi id="ttl">LampOff</bdi></h1><div class="m" id="meta"></div></div>
+  <span class="ro" data-i="ro"></span>
+  <button id="dl" data-i="dl" hidden></button>
+  <select id="lang"></select>
+</header>
+<nav id="tabs" role="tablist" hidden>
+  <button role="tab" id="tPlan" data-tab="plan" aria-controls="vPlan" data-i="plan"></button>
+  <button role="tab" id="tFocus" data-tab="focus" aria-controls="vFocus" data-i="focus"></button>
+  <button role="tab" id="tPatch" data-tab="patch" aria-controls="vPatch" data-i="patch"></button>
+</nav>
+<main>
+  <section id="vPlan" role="tabpanel" aria-labelledby="tPlan" hidden>
+    <svg id="plan" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
+    <div class="zb"><button id="zi" data-a="zi">+</button><button id="zo" data-a="zo">−</button><button id="zf" data-a="zf">⤢</button></div>
+  </section>
+  <section id="vFocus" role="tabpanel" aria-labelledby="tFocus" class="tbl" hidden></section>
+  <section id="vPatch" role="tabpanel" aria-labelledby="tPatch" class="tbl" hidden></section>
+  <div id="msg" class="msg" role="status"></div>
+</main>
+<footer><span data-i="foot"></span> <a id="home" href="../">lampofflighting.com</a></footer>
+<noscript><p class="msg">JavaScript is required to open this plot.</p></noscript>
+<script src="diller.js?v=1"></script>
+<script src="nesneler.js?v=1"></script>
+<script src="v.js?v=1"></script>
+</body>
+</html>
