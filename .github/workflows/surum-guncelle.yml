@@ -1,6 +1,5 @@
-# Her gün Google Play ve App Store'daki son LampOff sürümünü kontrol eder.
-# Yeni Android sürümü varsa notlarını 11 dilde siteye ekler ve main'e kaydeder
-# (App Store sürümü yalnız İndir sayfasındaki iPhone satırına yazılır);
+# Her gün Google Play'deki güncel LampOff Android sürümünü kontrol eder.
+# Yeni sürüm varsa numarasını ve notlarını 11 dilde siteye yazar, main'e kaydeder;
 # GitHub Pages siteyi birkaç dakika içinde yeniden yayınlar.
 # Elle çalıştırmak için: Actions > Sürümü güncelle > Run workflow.
 name: Sürümü güncelle
@@ -20,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Mağazaları kontrol et ve siteyi güncelle
+      - name: Google Play'i kontrol et ve siteyi güncelle
         env:
           TARIH: ${{ github.event.inputs.tarih }}
         run: |
@@ -28,8 +27,8 @@ jobs:
       - name: Değişiklik varsa kaydet
         run: |
           if git diff --quiet; then echo "Değişiklik yok."; exit 0; fi
-          v=$(grep -o '<h2>[0-9.]*</h2>' surumler/index.html | head -1 | sed 's/<[^>]*>//g')
+          v=$(grep -o '<h2>LampOff [0-9.]*</h2>' surumler/index.html | sed 's/<[^>]*>//g; s/LampOff //')
           git config user.name "lampoff-surum-botu"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Sürüm $v: sürüm notları ve sürüm numarası mağazadan güncellendi"
+          git commit -am "Sürüm $v: sürüm notları ve sürüm numarası Google Play'den güncellendi"
           git push

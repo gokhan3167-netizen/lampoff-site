@@ -1,23 +1,21 @@
 #!/usr/bin/env python3
-"""Google Play'deki son LampOff Android sürümünü okur; sitede yoksa 11 dilde ekler.
+"""Google Play'deki güncel LampOff Android sürümünü okur; site eskiyse 11 dilde günceller.
 
 Ne yapar:
-  * Sürümler sayfalarının (surumler/, en/releases/ ...) en üstüne yeni Android
-    sürümünü Play'deki sürüm notlarıyla ekler ve "Son sürüm" etiketini taşır.
+  * Sürüm sayfalarında (surumler/, en/releases/ ...) tek bir güncel sürüm durur.
+    Yeni sürüm çıkınca numarasını, tarihini ve Play'deki "Yenilikler" metnini
+    yazar; önceki sürümün notları sayfada kalmaz (geçmişi git'te durur).
+    Ücretsiz ve Pro özellik özeti elle yazılır, betik ona dokunmaz.
   * Ana sayfalardaki Teknik > Sürüm satırını, İndir sayfalarındaki Android sürüm
     numarasını ve schema.org softwareVersion değerini günceller.
-  * iPhone/iPad'in numarası ayrıdır: App Store'daki sürüm yalnız İndir
-    sayfalarındaki App Store satırına yazılır, Android numarasını değiştirmez.
-  * Android numarası 7.12.x'ten sonra 1.1 ile yeniden başladı. İlk 1.x sürümünde
-    üstte duran 7.x notları "Önceki sürümler" arşivine taşınır, silinmez.
+  * iPhone/iPad'in numarası ayrıdır ve sitede yazmaz; App Store gösterir.
+  * Android numarası 7.12.x'ten sonra 1.1 ile yeniden başladı: 7.x her zaman eski sayılır.
 Kullanım:  python3 _araclar/surum_guncelle.py [--kuru] [--tarih 2026-12-09]
            --kuru: dosya yazmaz; --tarih: mağaza tarihi yerine bu tarih yazılır
-Kaynak:    Google Play mağaza sayfası ve https://itunes.apple.com/lookup
-           (ikisi de herkese açık, anahtar gerekmez).
+Kaynak:    Google Play mağaza sayfası (herkese açık, anahtar gerekmez).
 """
 import datetime, html, json, os, re, sys, time, urllib.request
 
-APP_ID = '6833090337'
 PLAY_ID = 'com.lampofflighting.app'
 # Google Play sayfa dili (hl), ülke (gl)
 PLAY = {'tr': ('tr', 'TR'), 'en': ('en', 'US'), 'de': ('de', 'DE'), 'fr': ('fr', 'FR'), 'es': ('es', 'ES'),
@@ -28,15 +26,7 @@ KURU = '--kuru' in sys.argv
 # Dağıtımı durdurulan sürümler: mağaza sayfası gösterse bile siteye yazılmaz
 ATLA = {'7.12.16'}
 
-# dil: (sürümler sayfası, App Store vitrini, mağaza dili)
-DILLER = {
-    'tr': ('surumler', 'tr', 'tr_tr'), 'en': ('en/releases', 'us', 'en_us'),
-    'de': ('de/releases', 'ch', 'de_ch'), 'fr': ('fr/releases', 'ca', 'fr_ca'),
-    'es': ('es/releases', 'mx', 'es_mx'), 'pt': ('pt/releases', 'br', 'pt_br'),
-    'zh': ('zh/releases', 'cn', 'zh_cn'), 'ja': ('ja/releases', 'jp', 'ja_jp'),
-    'ru': ('ru/releases', 'kz', 'ru_ru'), 'fa': ('fa/releases', None, None),  # App Store'da Farsça metin yok: İngilizce
-    'ar': ('ar/releases', 'sa', 'ar'),
-}
+DILLER = {'tr': 'surumler', **{d: f'{d}/releases' for d in ('en', 'de', 'fr', 'es', 'pt', 'zh', 'ja', 'ru', 'fa', 'ar')}}
 AYLAR = {
     'tr': 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık',
     'en': 'January February March April May June July August September October November December',
@@ -48,8 +38,6 @@ AYLAR = {
     'fa': 'ژانویه فوریه مارس آوریل مه ژوئن ژوئیه اوت سپتامبر اکتبر نوامبر دسامبر',
     'ar': 'يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر',
 }
-SON = {'tr': 'Son sürüm', 'en': 'Latest', 'de': 'Aktuell', 'fr': 'Dernière', 'es': 'Última',
-       'pt': 'Mais recente', 'zh': '最新', 'ja': '最新', 'ru': 'Последняя', 'fa': 'آخرین', 'ar': 'الأحدث'}
 YENI = {'tr': 'Yenilikler', 'en': 'What’s new', 'de': 'Neu', 'fr': 'Nouveautés', 'es': 'Novedades',
         'pt': 'Novidades', 'zh': '新功能', 'ja': '新機能', 'ru': 'Новое', 'fa': 'تازه‌ها', 'ar': 'الجديد'}
 DUZ = {'tr': 'İyileştirmeler ve düzeltmeler', 'en': 'Improvements and fixes',
@@ -72,19 +60,6 @@ def tarih(d, dil):
     if dil == 'ru': return f'{d.day} {ay} {d.year} г.'
     s = f'{d.day} {ay} {d.year}'
     return s.translate(FA_RAKAM) if dil == 'fa' else s
-
-
-def magaza(vitrin, dil):
-    url = f'https://itunes.apple.com/lookup?id={APP_ID}&country={vitrin}&lang={dil}'
-    for deneme in range(4):
-        try:
-            with urllib.request.urlopen(url, timeout=30) as r:
-                sonuc = json.load(r).get('results') or []
-            return sonuc[0] if sonuc else None
-        except Exception as e:  # Apple ara sıra boş cevap verir
-            print('  tekrar:', vitrin, dil, e, file=sys.stderr)
-            time.sleep(3 + deneme * 3)
-    return None
 
 
 def play_oku(sayfa):
@@ -124,15 +99,6 @@ def sira(s):
     return (v[0] < 7, v)
 
 
-def arsivle(s, son_eski):
-    """Üstte duran sürüm bölümlerini "Önceki sürümler" arşivinin başına taşır."""
-    i = s.index('<section class="rel2"')
-    a = s.index('<details class="rold">')
-    j = s.index('</summary>', a) + len('</summary>')
-    baslik = re.sub(r'(<small>[\d.]+ – )[\d.]+(</small>)', lambda m: m.group(1) + son_eski + m.group(2), s[a:j])
-    return s[:i] + baslik + s[i:a] + s[j:]
-
-
 def oku(yol):
     with open(os.path.join(KOK, yol), encoding='utf-8') as f:
         return f.read()
@@ -144,7 +110,7 @@ def yaz(yol, metin):
             f.write(metin)
 
 
-def bolum(surum, gun, notlar, dil):
+def yenilikler(notlar, dil):
     yeni = [m for m in notlar if not DUZ_RE.search(m)]
     duz = [m for m in notlar if DUZ_RE.search(m)]
     if not yeni:
@@ -153,37 +119,19 @@ def bolum(surum, gun, notlar, dil):
     kutular = f'<div class="rbox"><h3>{YENI[dil]}</h3><ul>' + ''.join(li(IKON_YENI, m) for m in yeni) + '</ul></div>'
     if duz:
         kutular += f'<div class="rbox"><h3>{DUZ[dil]}</h3><ul>' + ''.join(li(IKON_DUZ, m) for m in duz) + '</ul></div>'
-    ozet = html.escape(yeni[0] if yeni[0][-1] in '.。!?！？' else yeni[0] + '.', quote=False)
-    kimlik = 'v' + surum.replace('.', '-')
-    return (f'<section class="rel2" id="{kimlik}"><header class="rhd"><h2>{surum}</h2><small>{tarih(gun, dil)}</small>'
-            f'<span class="rlat">{SON[dil]}</span></header><p class="rsum">{ozet}</p><div class="rcols">{kutular}</div></section>')
-
-
-def app_store_satiri(surum):
-    """İndir sayfalarındaki App Store sürüm satırını App Store'daki sürüme getirir."""
-    for dil in DILLER:
-        yol = 'indir/index.html' if dil == 'tr' else f'{dil}/download/index.html'
-        s = oku(yol)
-        y = re.sub(r'(<dd>App Store</dd></div><div class="row"><dt>[^<]*</dt><dd>)[\d.]+(</dd>)',
-                   lambda m: m.group(1) + surum + m.group(2), s)
-        if y != s:
-            yaz(yol, y)
-            print('  App Store satırı güncellendi:', yol)
+    tek = '' if duz else ' one'
+    return f'<div class="rcols{tek}" id="yenilikler" style="margin-bottom:16px">{kutular}</div><!--/yenilikler-->'
 
 
 def main():
-    apple, google = magaza('us', 'en_us'), play('en')
-    if not (apple or google):
-        sys.exit('Mağazalar cevap vermedi; hiçbir şey değişmedi.')
-    print('App Store:', apple and apple['version'], '| Google Play:', google and google['version'])
+    google = play('en')
     if not google:
-        print('UYARI: Google Play okunamadı; Android sürümüne dokunulmadı.', file=sys.stderr)
-    elif google['version'] in ATLA:
+        sys.exit('Google Play okunamadı; site değişmedi.')
+    print('Google Play:', google['version'])
+    if google['version'] in ATLA:
         print('Play\'deki sürüm atlanıyor (dağıtımı durduruldu).')
     else:
         guncelle(google)
-    if apple:
-        app_store_satiri(apple['version'])
 
 
 def guncelle(google):
@@ -192,16 +140,14 @@ def guncelle(google):
     gun = (zaman + datetime.timedelta(hours=3)).date()  # Türkiye saati
     if '--tarih' in sys.argv:
         gun = datetime.date.fromisoformat(sys.argv[sys.argv.index('--tarih') + 1])
-    ust = re.search(r'<section class="rel2"[^>]*><header class="rhd"><h2>([^<]+)</h2>', oku('surumler/index.html'))
-    eski_surum = ust.group(1)
+    eski_surum = re.search(r'<h2>LampOff ([\d.]+)</h2>', oku('surumler/index.html')).group(1)
     if sira(yeni_surum) <= sira(eski_surum):
         print(f'Site güncel ({eski_surum}).')
         return
     print(f'Yeni sürüm: {eski_surum} -> {yeni_surum} ({gun})')
-    yeniden = sira(yeni_surum)[0] and not sira(eski_surum)[0]  # 7.x -> 1.x geçişi
     # Bütün diller okunup hazırlanır, sonra yazılır: yarım kalmış güncelleme olmaz
     yazilacak = {}
-    for dil, (klasor, _, _) in DILLER.items():
+    for dil, klasor in DILLER.items():
         kayit = play(dil)
         if kayit and kayit['version'] == yeni_surum and maddeler(kayit['releaseNotes']):
             notlar = maddeler(kayit['releaseNotes'])
@@ -211,15 +157,13 @@ def guncelle(google):
         if not notlar:
             sys.exit('Play\'de sürüm notu yok; site değişmedi.')
         yol = f'{klasor}/index.html'
-        s = re.sub(r'<span class="rlat">[^<]*</span>', '', oku(yol), count=1)
-        if yeniden:
-            s = arsivle(s, eski_surum)
-            i = s.index('<details class="rold">')
-        else:
-            i = s.index('<section class="rel2"')
-        yazilacak[yol] = s[:i] + bolum(yeni_surum, gun, notlar, dil) + s[i:]
-        # Numara yalnız bilinen yerlerde değişir: "1.1" gibi kısa numaralar SVG çizimlerinde de geçer
         t = tarih(gun, dil)
+        s = re.sub(r'<div class="rcols[^"]*" id="yenilikler".*?<!--/yenilikler-->', '', oku(yol), flags=re.S)
+        yazilacak[yol] = degistir(yol, s, [
+            (r'(<h2>LampOff )[\d.]+(</h2>)', yeni_surum),
+            (r'(<header class="rhd"><h2>[^<]*</h2><small>)[^<]*(</small>)', t),
+            (r'(<p class="rsum">[^<]*</p>)(<div class="rcols">)', yenilikler(notlar, dil))])
+        # Numara yalnız bilinen yerlerde değişir: "1.1" gibi kısa numaralar SVG çizimlerinde de geçer
         ana = 'index.html' if dil == 'tr' else f'{dil}/index.html'
         indir = 'indir/index.html' if dil == 'tr' else f'{dil}/download/index.html'
         yazilacak[ana] = degistir(ana, oku(ana), [
