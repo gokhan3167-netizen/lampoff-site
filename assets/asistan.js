@@ -1,4 +1,4 @@
-/* LampOff Asistanı paneli (ÖNİZLEME, hiçbir sayfaya bağlı değil; canlıdaki panel assets/sohbet.js, ona dokunulmaz)
+/* LampOff Asistanı: sitenin bütün sayfalarındaki sohbet paneli (29 Aralık 2026; öncesi assets/sohbet.js, geri dönüş için duruyor)
    Yapay zeka yok: cevaplar assets/asistan/<dil>.json içindeki hazır şablonlardır, soru tarayıcıdan çıkmaz.
    Önce assets/asistan-motor.js yüklenir. Ayar: window.LampOffAsistan = {
      onizleme: true              "Ekibe yaz" formu hiçbir yere göndermez
