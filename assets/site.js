@@ -9,7 +9,9 @@ ok.hidden=true;er.hidden=true;b.disabled=true;b.textContent=f.dataset.sending||'
 var d={};new FormData(f).forEach(function(v,k){d[k]=typeof v=='string'?v.trim():v});d._captcha='false';
 if(d._honey||Date.now()-t0<4000||('yorum' in d&&String(d.yorum).split(/\s+/).length<2)){fake();b.disabled=false;b.textContent=bt;return}
 d.kontrol='lampoff-insan-'+Math.round((Date.now()-t0)/1000);
-fetch(f.action,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
+/* form servisi 25 sn cevap vermezse bekletme, hata iletisini göster */
+var kes=window.AbortController?new AbortController():null,sn=kes&&setTimeout(function(){kes.abort()},25000);
+fetch(f.action,{signal:kes?kes.signal:undefined,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
 .then(function(r){return r.json().then(function(j){if(!r.ok||String(j.success)!=='true')throw 0})})
 .then(fake)
-.catch(function(){er.hidden=false}).then(function(){b.disabled=false;b.textContent=bt})});})();
+.catch(function(){er.hidden=false}).then(function(){clearTimeout(sn);b.disabled=false;b.textContent=bt})});})();
