@@ -1,0 +1,66 @@
+Merhaba! 👋 LampOff hakkında ne merak ediyorsun?
+Merhaba! Nasıl yardımcı olabilirim?
+Ben LampOff Asistanı 🙂 Yapay zeka değilim; siteden hazırlanmış kısa cevaplar veriyorum.
+Rica ederim 🙂 Aklına başka bir şey gelirse buradayım.
+Tamam 🙂 Başka bir şey olursa yaz.
+Harika! Buradan devam edebilirsin.
+Bu konuda bilgim yok. LampOff hakkında sorarsan yardımcı olabilirim 🙂
+Bunu bilmiyorum, yanlış da yönlendirmek istemem. İstersen ekibe soralım.
+Tabii 🙂 Mesajını bırak, e-postayla dönelim.
+Hangi ürünü merak ediyorsun?
+Hangisinden başlayalım?
+LampOff ve LampOff Pro’yu bugün kullanabilirsin. Remote kapalı testte; Cue, Sound ve Studio ise yolda 🙂
+LampOff’la ışık planını, patch listeni ve rider’ını telefonunda hazırlarsın. Ücretsiz 🙂
+LampOff Pro’yla ETC Eos, grandMA2 ve grandMA3’ü telefonundan kontrol edersin. Aynı ağda olmanız yeter.
+Remote’u denemek ister misin? Android kapalı testte. Google Play hesabınla başvurabilirsin.
+Cue’da ses, video ve ışık cue’larını tek listeden yöneteceksin. Windows ve macOS için geliştiriyoruz.
+Sound’la ses planını hazırlayıp masanı telefonundan kontrol edeceksin. Android ve iPhone için geliştiriyoruz.
+Studio, LampOff projeni bilgisayarda gerçekçi bir 3D sahnede açacak. Windows ve macOS için hazırlıyoruz.
+Henüz değil 🙂 {p} üzerinde çalışıyoruz. İstersen çıkınca haber alabilirsin.
+Herkese açık sürümün tarihi henüz belli değil. Android kapalı testine şimdiden başvurabilirsin 🙂
+{p} için henüz bir fiyat açıklamadık.
+LampOff ücretsiz; reklam yok, hesap da istemez 🙂 Pro ise isteğe bağlı bir abonelik.
+Pro’nun fiyatını, satın almadan önce Google Play’de ülkene göre görürsün. İstediğin zaman iptal edebilirsin.
+Pro henüz iPhone ve iPad’de yok, şimdilik yalnız Android’de. Ücretsiz LampOff’u App Store’dan indirebilirsin.
+Bir abonelik 3 cihaza kadar çalışır. İnternet olmadan da 14 gün açık kalır.
+Google Play’de Abonelikler bölümünden iptal edebilirsin. Ödediğin sürenin sonuna kadar Pro açık kalır.
+grandMA3 için masada çalışan LampOff eklentisi gerekiyor. Kurulumu adım adım anlattık 🙂
+Remote’u ETC Eos, grandMA2, grandMA3, Hog 4, Titan ve MagicQ için geliştiriyoruz. Test sürüyor, özellikler masaya göre değişir.
+Remote’un iPhone sürümü hazırlanıyor. Kapalı test şimdilik Android’de.
+{p} için açık bir test yok. İstersen çıkınca haber alabilirsin 🙂
+LampOff iPhone ve iPad’de de ücretsiz 🙂 App Store’dan indirebilirsin.
+LampOff’u Google Play’den ya da App Store’dan ücretsiz indirebilirsin 🙂
+Bilgisayar için LampOff Studio’yu hazırlıyoruz. İstersen çıkınca haber alabilirsin.
+İlk açılıştan sonra internet gerekmez 🙂
+Projelerin yalnız kendi telefonunda ya da tabletinde durur, hesap gerekmez. Yedek için .loff dosyası kaydedebilirsin.
+Planını MVR ile grandMA3 ve ETC Eos’a, XML ile grandMA2’ye taşıyabilirsin. Masaya telefondan bağlanmak için Pro var.
+PDF, MVR, CSV ve DXF dosyalarını açabilirsin. SketchUp, OBJ ve AutoCAD çizimlerini Dönüştürücü hazırlar.
+Mesafe ve hüzme çapı planından hesaplanır, lux bazı fixture’larda tahminidir. Truss yükünü üreticinin tablosuyla mutlaka karşılaştır.
+LampOff 11 dilde 🙂 Türkçe de var.
+Güncel sürüm bilgisini ve yenilikleri tek sayfada bulabilirsin.
+Örnekli, resimli bir kılavuzumuz var 🙂 Uygulamada da ⋮ › Yardım’da.
+Kılavuzdaki “{t}” bölümü yardımcı olabilir.
+Rider’ın planından tek PDF olarak çıkar: ölçekli plan, patch ve ekipman listesiyle.
+Projelerin cihazında kalır. Burada yazdıkların da tarayıcından çıkmaz.
+LampOff’ta “{t}” var, aradığın bu olabilir mi?
+LampOff Pro’da “{t}” var, aradığın bu olabilir mi?
+{p} için “{t}” üzerinde çalışıyoruz 🙂
+Biraz hızlı gittik 🙂 Bir dakika sonra yeniden sorar mısın?
+Şu an cevabı getiremedim. Biraz sonra yeniden dener misin?
+Haber ver
+Katıl
+İndir
+Ürünleri göster
+Göster
+Pro’yu gör
+Kılavuzu aç
+Dönüştürücüyü aç
+Geri
+Fiyatı ne kadar?
+Ne zaman çıkacak?
+Hangi masalarla çalışıyor?
+Pro ne yapıyor?
+iPhone’da var mı?
+LampOff Asistanı
+Hazır cevaplar, yapay zeka değil
+Yazdıkların tarayıcından çıkmaz.

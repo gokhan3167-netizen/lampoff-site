@@ -1,0 +1,66 @@
+Hallo! 👋 Was möchtest du über LampOff wissen?
+Hallo! Wie kann ich dir helfen?
+Ich bin der LampOff-Assistent 🙂 Ich bin keine KI, sondern gebe kurze, vorbereitete Antworten von unserer Website.
+Gern geschehen 🙂 Ich bin da, wenn dir noch etwas einfällt.
+Alles klar 🙂 Schreib einfach, wenn du etwas brauchst.
+Super! Hier geht es weiter.
+Dazu weiß ich leider nichts. Bei Fragen zu LampOff helfe ich dir gern 🙂
+Das weiß ich nicht, und ich möchte dir nichts Falsches sagen. Sollen wir das Team fragen?
+Klar 🙂 Hinterlass eine Nachricht, wir antworten per E-Mail.
+Um welches Produkt geht es dir?
+Womit fangen wir an?
+LampOff und LampOff Pro kannst du heute schon nutzen. Remote ist im geschlossenen Test, Cue, Sound und Studio sind unterwegs 🙂
+Mit LampOff erstellst du Lichtplan, Patchliste und Rider auf dem Handy. Kostenlos 🙂
+Mit LampOff Pro steuerst du ETC Eos, grandMA2 und grandMA3 vom Handy aus. Ihr müsst nur im selben Netzwerk sein.
+Möchtest du Remote ausprobieren? Es ist auf Android im geschlossenen Test. Du kannst dich mit deinem Google-Play-Konto bewerben.
+Mit Cue wirst du Ton-, Video- und Licht-Cues aus einer Liste fahren. Wir entwickeln es für Windows und macOS.
+Mit Sound wirst du deinen Ton planen und dein Mischpult vom Handy aus steuern. Wir entwickeln es für Android und iPhone.
+Studio wird dein LampOff-Projekt am Computer in einer realistischen 3D-Bühne öffnen. Wir bereiten es für Windows und macOS vor.
+Noch nicht 🙂 Wir arbeiten an {p}. Möchtest du Bescheid bekommen, wenn es so weit ist?
+Ein öffentlicher Termin steht noch nicht fest. Für den geschlossenen Android-Test kannst du dich schon bewerben 🙂
+Für {p} haben wir noch keinen Preis bekannt gegeben.
+LampOff ist kostenlos, ohne Werbung und ohne Konto 🙂 Pro ist ein optionales Abo.
+Den Pro-Preis für dein Land zeigt Google Play vor dem Kauf. Kündigen kannst du jederzeit.
+Pro gibt es noch nicht für iPhone und iPad, vorerst nur für Android. Das kostenlose LampOff findest du im App Store.
+Ein Abo läuft auf bis zu 3 Geräten. Ohne Internet bleibt Pro noch 14 Tage aktiv.
+Kündigen kannst du in Google Play unter Abos. Pro bleibt bis zum Ende des bezahlten Zeitraums aktiv.
+Für grandMA3 brauchst du das LampOff-Plugin auf dem Pult. Die Einrichtung haben wir Schritt für Schritt beschrieben 🙂
+Wir entwickeln Remote für ETC Eos, grandMA2, grandMA3, Hog 4, Titan und MagicQ. Der Test läuft noch, die Funktionen hängen vom Pult ab.
+Remote für iPhone ist in Vorbereitung. Der geschlossene Test läuft vorerst auf Android.
+Für {p} gibt es keinen offenen Test. Möchtest du Bescheid bekommen, wenn es so weit ist? 🙂
+LampOff ist auch auf iPhone und iPad kostenlos 🙂 Du findest es im App Store.
+LampOff bekommst du kostenlos bei Google Play oder im App Store 🙂
+Für den Computer bereiten wir LampOff Studio vor. Möchtest du Bescheid bekommen, wenn es so weit ist?
+Nach dem ersten Start brauchst du kein Internet 🙂
+Deine Projekte bleiben nur auf deinem Handy oder Tablet, ganz ohne Konto. Als Backup kannst du eine .loff-Datei speichern.
+Deinen Plan bringst du per MVR zu grandMA3 und ETC Eos und per XML zu grandMA2. Für die direkte Verbindung vom Handy gibt es Pro.
+Du kannst PDF, MVR, CSV und DXF öffnen. SketchUp-, OBJ- und AutoCAD-Zeichnungen bereitet der Konverter vor.
+Wurfweite und Strahlgröße werden aus deinem Plan berechnet, Lux ist bei manchen Fixtures geschätzt. Vergleiche Truss-Lasten immer mit der Herstellertabelle.
+LampOff gibt es in 11 Sprachen 🙂 Deutsch ist dabei.
+Die aktuelle Version und alle Neuerungen findest du auf einer Seite.
+Es gibt ein bebildertes Handbuch, zurzeit auf Türkisch und Englisch 🙂
+Im Handbuch könnte der Abschnitt „{t}“ helfen. Er ist zurzeit auf Englisch.
+Dein Rider entsteht aus dem Plan als ein PDF, mit maßstäblichem Plan, Patch und Geräteliste.
+Deine Projekte bleiben auf deinem Gerät. Auch was du hier schreibst, bleibt in deinem Browser.
+In LampOff gibt es „{t}“. Suchst du das?
+In LampOff Pro gibt es „{t}“. Suchst du das?
+Wir arbeiten für {p} an „{t}“ 🙂
+Das ging schnell 🙂 Fragst du in einer Minute noch einmal?
+Ich konnte die Antwort gerade nicht laden. Versuchst du es gleich noch einmal?
+Bescheid geben
+Teilnehmen
+Herunterladen
+Produkte zeigen
+Zeigen
+Pro ansehen
+Handbuch öffnen
+Konverter öffnen
+Zurück
+Was kostet es?
+Wann erscheint es?
+Mit welchen Pulten funktioniert es?
+Was kann Pro?
+Gibt es das für iPhone?
+LampOff-Assistent
+Vorbereitete Antworten, keine KI
+Was du schreibst, bleibt in deinem Browser.

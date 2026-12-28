@@ -1,0 +1,66 @@
+Olá! 👋 O que você quer saber sobre a LampOff?
+Olá! Como posso ajudar?
+Sou o assistente da LampOff 🙂 Não sou uma IA: dou respostas curtas, preparadas a partir do site.
+De nada 🙂 Estou aqui se surgir mais alguma coisa.
+Tudo bem 🙂 É só escrever se precisar.
+Ótimo! Você pode continuar por aqui.
+Sobre isso eu não sei. Mas se for sobre a LampOff, posso ajudar 🙂
+Isso eu não sei, e não quero passar uma informação errada. Vamos perguntar à equipe?
+Claro 🙂 Deixe uma mensagem e respondemos por e-mail.
+Qual produto você quer conhecer?
+Por qual começamos?
+Você já pode usar o LampOff e o LampOff Pro. O Remote está em teste fechado, e Cue, Sound e Studio estão a caminho 🙂
+Com o LampOff você prepara o mapa de luz, a lista de patch e o rider no celular. É grátis 🙂
+Com o LampOff Pro você controla ETC Eos, grandMA2 e grandMA3 pelo celular. Basta estar na mesma rede.
+Quer experimentar o Remote? Ele está em teste fechado no Android. Você pode se inscrever com sua conta do Google Play.
+O Cue vai rodar seus cues de som, vídeo e luz em uma só lista. Estamos desenvolvendo para Windows e macOS.
+O Sound vai ajudar a planejar o som e controlar a mesa pelo celular. Estamos desenvolvendo para Android e iPhone.
+O Studio vai abrir seu projeto LampOff no computador, em um palco 3D realista. Estamos preparando para Windows e macOS.
+Ainda não 🙂 Estamos trabalhando no {p}. Quer receber um aviso quando sair?
+Ainda não há data para o lançamento público. Você já pode se inscrever no teste fechado no Android 🙂
+Ainda não anunciamos um preço para o {p}.
+O LampOff é grátis, sem anúncios e sem conta 🙂 O Pro é uma assinatura opcional.
+O Google Play mostra o preço do Pro no seu país antes da compra. Você pode cancelar quando quiser.
+O Pro ainda não está no iPhone nem no iPad, por enquanto só no Android. O LampOff grátis está na App Store.
+Uma assinatura funciona em até 3 aparelhos. Sem internet, o Pro continua ativo por 14 dias.
+Você pode cancelar no Google Play, em Assinaturas. O Pro continua ativo até o fim do período pago.
+Para o grandMA3 é preciso o plugin LampOff na mesa. A instalação está explicada passo a passo 🙂
+Estamos desenvolvendo o Remote para ETC Eos, grandMA2, grandMA3, Hog 4, Titan e MagicQ. O teste continua e os recursos variam conforme a mesa.
+O Remote para iPhone está em preparação. Por enquanto, o teste fechado é no Android.
+Não há teste aberto para o {p}. Quer receber um aviso quando sair? 🙂
+O LampOff também é grátis no iPhone e no iPad 🙂 Está na App Store.
+Você pode baixar o LampOff grátis no Google Play ou na App Store 🙂
+Para computador, estamos preparando o LampOff Studio. Quer receber um aviso quando sair?
+Depois de abrir pela primeira vez, não precisa de internet 🙂
+Seus projetos ficam só no seu celular ou tablet, sem conta. Você pode salvar um arquivo .loff como backup.
+Você leva o mapa para grandMA3 e ETC Eos em MVR, e para grandMA2 em XML. Para conectar à mesa pelo celular, existe o Pro.
+Você pode abrir arquivos PDF, MVR, CSV e DXF. O Conversor prepara desenhos do SketchUp, OBJ e AutoCAD.
+A distância e o tamanho do facho são calculados pelo mapa; o lux às vezes é estimado. Confira sempre a carga da truss na tabela do fabricante.
+O LampOff está em 11 idiomas 🙂 O português é um deles.
+A versão atual e as novidades estão em uma só página.
+Temos um guia ilustrado, por enquanto em turco e inglês 🙂
+A seção “{t}” do guia pode ajudar. Por enquanto ela está em inglês.
+Seu rider sai do mapa em um único PDF, com o mapa em escala, o patch e a lista de equipamentos.
+Seus projetos ficam no seu aparelho. O que você escreve aqui também não sai do navegador.
+O LampOff tem “{t}”. É isso que você procura?
+O LampOff Pro tem “{t}”. É isso que você procura?
+Estamos trabalhando em “{t}” para o {p} 🙂
+Fomos rápido demais 🙂 Pode perguntar de novo daqui a um minuto?
+Não consegui carregar a resposta. Pode tentar de novo daqui a pouco?
+Quero ser avisado
+Participar
+Baixar
+Ver produtos
+Ver
+Ver o Pro
+Abrir o guia
+Abrir o Conversor
+Voltar
+Quanto custa?
+Quando sai?
+Com quais mesas funciona?
+O que o Pro faz?
+Tem no iPhone?
+Assistente LampOff
+Respostas prontas, sem IA
+O que você escreve não sai do navegador.

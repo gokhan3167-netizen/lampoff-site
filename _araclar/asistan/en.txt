@@ -1,0 +1,66 @@
+Hi! 👋 What would you like to know about LampOff?
+Hi! How can I help?
+I’m the LampOff Assistant 🙂 I’m not AI; I give short, ready-made answers based on our site.
+You’re welcome 🙂 I’m here if anything else comes up.
+No problem 🙂 Just write if you need anything.
+Great! You can carry on from here.
+I don’t know about that one. Ask me anything about LampOff, though 🙂
+I don’t know that, and I don’t want to point you the wrong way. Shall we ask the team?
+Of course 🙂 Leave a message and we’ll reply by email.
+Which product do you have in mind?
+Which one shall we start with?
+You can use LampOff and LampOff Pro today. Remote is in closed testing, and Cue, Sound and Studio are on the way 🙂
+With LampOff you prepare your lighting plot, patch list and rider on your phone. It’s free 🙂
+LampOff Pro lets you control ETC Eos, grandMA2 and grandMA3 from your phone. You just need to be on the same network.
+Want to try Remote? It’s in closed testing on Android. You can apply with your Google Play account.
+Cue will run your sound, video and light cues from one list. We’re building it for Windows and macOS.
+Sound will help you plan your audio and control your desk from your phone. We’re building it for Android and iPhone.
+Studio will open your LampOff project on a computer, in a realistic 3D stage. We’re preparing it for Windows and macOS.
+Not yet 🙂 We’re working on {p}. Want to hear when it’s out?
+There’s no public release date yet. You can already apply for the closed test on Android 🙂
+We haven’t announced a price for {p} yet.
+LampOff is free, with no ads and no account 🙂 Pro is an optional subscription.
+Google Play shows the Pro price for your country before you buy. You can cancel any time.
+Pro isn’t on iPhone or iPad yet, only on Android for now. The free LampOff is on the App Store.
+One subscription works on up to 3 devices. It also stays on for 14 days without internet.
+You can cancel under Subscriptions in Google Play. Pro stays on until the end of the period you paid for.
+grandMA3 needs the LampOff plugin running on the console. We’ve written the setup step by step 🙂
+We’re building Remote for ETC Eos, grandMA2, grandMA3, Hog 4, Titan and MagicQ. Testing is ongoing, and features vary by console.
+Remote for iPhone is in preparation. For now the closed test is on Android.
+There’s no open test for {p}. Want to hear when it’s out? 🙂
+LampOff is free on iPhone and iPad too 🙂 You’ll find it on the App Store.
+You can get LampOff free from Google Play or the App Store 🙂
+We’re preparing LampOff Studio for computers. Want to hear when it’s out?
+After the first launch you don’t need internet 🙂
+Your projects stay only on your own phone or tablet, with no account. You can save a .loff file as a backup.
+You can take your plot to grandMA3 and ETC Eos as MVR, and to grandMA2 as XML. To connect to the desk from your phone, there’s Pro.
+You can open PDF, MVR, CSV and DXF files. The Converter prepares SketchUp, OBJ and AutoCAD drawings.
+Throw and beam size are calculated from your plot; lux is an estimate for some fixtures. Always check truss loads against the manufacturer’s table.
+LampOff comes in 11 languages 🙂 English is one of them.
+You’ll find the current version and what’s new on one page.
+We have an illustrated guide with examples 🙂 It’s also in the app under ⋮ › Help.
+The “{t}” section of the guide may help.
+Your rider comes out of the plot as one PDF, with the scaled plot, patch and equipment list.
+Your projects stay on your device. What you type here stays in your browser too.
+LampOff has “{t}”. Could that be what you’re after?
+LampOff Pro has “{t}”. Could that be what you’re after?
+We’re working on “{t}” for {p} 🙂
+That was quick 🙂 Could you ask again in a minute?
+I couldn’t get the answer just now. Could you try again shortly?
+Notify me
+Join
+Download
+Show products
+Show me
+See Pro
+Open the guide
+Open the Converter
+Back
+How much is it?
+When is it coming out?
+Which consoles does it work with?
+What does Pro do?
+Is it on iPhone?
+LampOff Assistant
+Ready-made answers, not AI
+What you type stays in your browser.
