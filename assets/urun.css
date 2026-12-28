@@ -1,0 +1,41 @@
+/* LampOff Remote ve LampOff Sound: ürün sayfası (.urun), ana sayfa kartları (.xurun), indirme sayfası satırları (.uindir). cue.css üstüne gelir. */
+.u-remote{--ur:#FF5A46}.u-sound{--ur:#3FD67F}
+.uad{display:flex;align-items:center;gap:14px;margin:0;font:700 clamp(24px,2.6vw,32px)/1 'Barlow Condensed','Arial Narrow',sans-serif;color:#fff}
+.uad img,.uindir .us>img{border-radius:12px;border:0;flex:none}
+.urun .uad img{width:56px;height:56px}
+.urun .cue-hero{background:radial-gradient(60% 90% at 78% 30%,color-mix(in srgb,var(--ur) 24%,transparent),transparent 70%),#000}
+[dir=rtl] .urun .cue-hero{background:radial-gradient(60% 90% at 22% 30%,color-mix(in srgb,var(--ur) 24%,transparent),transparent 70%),#000}
+.urun .cue-hero h1{margin:22px 0 0;max-width:12em;font-size:clamp(44px,6.4vw,88px);line-height:1;text-wrap:balance}
+:is([lang=ru],[lang=zh],[lang=ja],[lang=fa],[lang=ar]) .urun .cue-hero h1{font-family:var(--body);font-size:clamp(34px,4.6vw,62px);line-height:1.22;letter-spacing:0}
+.urun .uekran img{width:clamp(240px,25vw,330px);border-radius:28px;border-color:rgba(255,255,255,.24)}
+.urun .cue-ilk{padding-bottom:clamp(24px,4vw,56px)}
+.uikili{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,96px);margin-bottom:clamp(64px,9vw,120px)}
+.uikili .ub{display:grid;grid-template-rows:subgrid;grid-row:span 2;gap:28px;justify-items:start}
+.ub h2{margin:0;font-size:clamp(28px,3.2vw,42px);line-height:1.12;text-wrap:balance}
+.ub.tel img{max-width:330px;border-radius:26px}.ub.kare img{max-width:520px}
+.ub.genis{margin-bottom:clamp(64px,9vw,120px)}.ub.genis img{margin-top:28px;border-radius:22px}
+.ub.yan{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,5vw,72px);align-items:center;margin-bottom:clamp(28px,4vw,48px)}
+.ub.masalar{margin-bottom:clamp(28px,4vw,48px)}.ub.masalar .cs>p:not(.cnot){max-width:44em}
+.urun .ugn{margin:0 0 clamp(48px,7vw,88px)}
+.urun #test{scroll-margin-top:90px}
+.urun #test .posta{margin-top:18px}
+.xurun{background:#000;padding:clamp(8px,2vw,24px) 0 clamp(56px,8vw,96px);scroll-margin-top:70px}
+.ukartlar{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ukart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);gap:16px;overflow:hidden;border-radius:20px;height:430px;background:radial-gradient(80% 90% at 85% 20%,color-mix(in srgb,var(--ur) 26%,transparent),transparent 72%),#0d0f12}
+[dir=rtl] .ukart{background:radial-gradient(80% 90% at 15% 20%,color-mix(in srgb,var(--ur) 26%,transparent),transparent 72%),#0d0f12}
+.uk1{display:flex;flex-direction:column;align-items:flex-start;padding:28px 0 28px;padding-inline-start:28px}
+.uk1 .uad{font-size:26px}.uk1 .uad img{width:48px;height:48px}
+.uk1 h3{margin:20px 0 0;font-size:clamp(22px,2.1vw,28px);line-height:1.2;color:#fff;text-wrap:balance}
+.ukart .when,.uindir .when{margin:10px 0 0;font-weight:600;color:var(--amber-2)}
+.uk1 .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:20px}
+.uk2{padding-top:32px;padding-inline-end:24px}
+.uk2 img{display:block;width:100%;height:auto;border-radius:18px;border:1px solid rgba(255,255,255,.2)}
+.uindir{margin:clamp(40px,6vw,72px) 0 28px}
+.uindir h2{margin:0 0 8px}
+.uindir .us{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:20px 0;border-top:1px solid rgba(255,255,255,.14)}
+.uindir h3{margin:0;font-size:20px}.uindir .us p{margin:4px 0 0}
+.uindir .ctas{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+@media (max-width:960px){.ukartlar{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.uikili,.ub.yan{grid-template-columns:minmax(0,1fr)}.uikili{gap:56px}.uikili .ub{display:block}.uikili .ub img,.ub.yan img{margin-top:22px}.urun .uekran img{margin:0 auto}
+.ukart{height:auto;min-height:400px}.uk1{padding-block:22px;padding-inline-start:20px}.uk2{padding-inline-end:16px;max-height:430px}
+.uindir .us{grid-template-columns:auto minmax(0,1fr)}.uindir .ctas{grid-column:1/-1}}
