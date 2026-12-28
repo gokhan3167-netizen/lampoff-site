@@ -25,6 +25,9 @@
 .cue .yform [hidden]{display:none}
 .cue .yform input[type=email],.cue .yform select{width:100%;font-size:16px}
 .cue .yform .yrow{align-items:end}
+.cue .posta{margin:10px 0 0;color:#D9DCE1}
+.cue .posta a{color:var(--amber-2);font-weight:600;overflow-wrap:anywhere}
+.cue-hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
 /* ana sayfadaki kart */
 .xcue{position:relative;isolation:isolate;overflow:hidden;background:#000;scroll-margin-top:70px}
 .xcuei{max-width:1240px;margin:0 auto;padding:clamp(72px,10vw,130px) 16px clamp(56px,7vw,88px)}
