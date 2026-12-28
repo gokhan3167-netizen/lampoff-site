@@ -3,19 +3,19 @@ function _0x5876(_0x1f8156,_0x330bf5){_0x1f8156=_0x1f8156-0x1a4;const _0x14b465=
    Teşekkür iletisi YALNIZ servis success:true dönünce gösterilir; istek atılmayan hiçbir yol başarı göstermez. */
 (function(){var f=document.querySelector('.yform');if(!f)return;
 var b=f.querySelector('button[type=submit]'),ok=f.querySelector('.ymsg.ok'),er=f.querySelector('.ymsg.err'),bt=b.textContent;
-/* [ilk 4 sn içinde gönderildi, bekleme bitti, 25 sn cevap yok, yorum tek kelime] */
+/* [ilk 4 sn içinde gönderildi, bekleme bitti, cevap yok ya da anlaşılmadı, yorum tek kelime] */
 var M={
-tr:['Henüz gönderilmedi. Düğme birkaç saniye içinde yeniden açılacak, yazdıkların duruyor.','Şimdi gönderebilirsin.','Gönderimin ulaştığını doğrulayamadık. Yazdıkların duruyor; biraz sonra tekrar dene ya da {m} adresine yaz.','Henüz gönderilmedi. Yorumunu birkaç kelimeyle yazar mısın?'],
-en:['Not sent yet. The button will be back in a few seconds, and what you entered is still here.','You can send it now.','We couldn’t confirm that it reached us. What you entered is still here. Try again in a little while or write to {m}.','Not sent yet. Please write your review in a few words.'],
-de:['Noch nicht gesendet. Der Button ist in ein paar Sekunden wieder aktiv, deine Eingaben bleiben erhalten.','Jetzt kannst du senden.','Wir konnten nicht bestätigen, dass es angekommen ist. Deine Eingaben bleiben erhalten. Versuch es etwas später noch einmal oder schreib an {m}.','Noch nicht gesendet. Bitte schreib deine Bewertung in ein paar Worten.'],
-fr:['Pas encore envoyé. Le bouton sera de nouveau actif dans quelques secondes, et la saisie est conservée.','L’envoi est maintenant possible.','Nous n’avons pas pu confirmer la réception. La saisie est conservée : nouvel essai possible un peu plus tard, ou par e-mail à {m}.','Pas encore envoyé. Merci d’écrire l’avis en quelques mots.'],
-es:['Aún no se ha enviado. El botón volverá a activarse en unos segundos y tus datos siguen aquí.','Ya puedes enviarlo.','No hemos podido confirmar que nos haya llegado. Tus datos siguen aquí. Inténtalo de nuevo dentro de un rato o escribe a {m}.','Aún no se ha enviado. Escribe tu opinión en unas pocas palabras.'],
-pt:['Ainda não foi enviado. O botão volta em alguns segundos e o que você preencheu continua aqui.','Agora você pode enviar.','Não conseguimos confirmar o recebimento. O que você preencheu continua aqui. Tente de novo daqui a pouco ou escreva para {m}.','Ainda não foi enviado. Escreva sua avaliação em algumas palavras.'],
-zh:['尚未发送。按钮几秒后恢复可用，你填写的内容仍然保留。','现在可以发送了。','我们无法确认是否已收到。你填写的内容仍然保留，请稍后重试，或写信至 {m}。','尚未发送。请用几个词写下你的评价。'],
-ja:['まだ送信されていません。数秒後にもう一度ボタンを押せます。入力内容はそのまま残っています。','送信できるようになりました。','届いたかどうかを確認できませんでした。入力内容は残っています。しばらくしてからもう一度お試しいただくか、{m} までご連絡ください。','まだ送信されていません。レビューをもう少し詳しくお書きください。'],
-ru:['Ещё не отправлено. Кнопка снова станет активной через несколько секунд, введённые данные сохранены.','Теперь можно отправить.','Не удалось подтвердить, что сообщение дошло. Введённые данные сохранены. Попробуйте ещё раз чуть позже или напишите на {m}.','Ещё не отправлено. Напишите отзыв хотя бы в нескольких словах.'],
-fa:['هنوز ارسال نشده است. دکمه تا چند ثانیهٔ دیگر دوباره فعال می‌شود و نوشته‌ها سر جایشان می‌مانند.','اکنون می‌توانید ارسال کنید.','نتوانستیم تأیید کنیم که به دست ما رسیده است. نوشته‌ها سر جایشان هستند. کمی بعد دوباره امتحان کنید یا به {m} بنویسید.','هنوز ارسال نشده است. لطفاً نظرتان را در چند کلمه بنویسید.'],
-ar:['لم يُرسَل بعد. سيعود الزر للعمل خلال ثوانٍ، وما كتبته محفوظ هنا.','يمكنك الإرسال الآن.','لم نتمكن من تأكيد وصوله إلينا. ما كتبته محفوظ هنا. حاول مجدداً بعد قليل أو راسلنا على {m}.','لم يُرسَل بعد. اكتب رأيك في بضع كلمات من فضلك.']};
+tr:['Henüz gönderilmedi. Düğme birkaç saniye içinde yeniden açılacak, yazdıkların duruyor.','Şimdi gönderebilirsin.','Gönderimin ulaşıp ulaşmadığını şu an doğrulayamıyoruz; bize ulaşmış olabilir. Lütfen yeniden gönderme. Yazdıkların formda duruyor. Emin olmak istersen {m} adresine yaz.','Henüz gönderilmedi. Yorumunu birkaç kelimeyle yazar mısın?'],
+en:['Not sent yet. The button will be back in a few seconds, and what you entered is still here.','You can send it now.','We can’t confirm right now whether this reached us; it may have. Please don’t send it again. What you entered is still in the form. To make sure, write to {m}.','Not sent yet. Please write your review in a few words.'],
+de:['Noch nicht gesendet. Der Button ist in ein paar Sekunden wieder aktiv, deine Eingaben bleiben erhalten.','Jetzt kannst du senden.','Wir können gerade nicht bestätigen, ob es angekommen ist; möglicherweise ist es schon da. Bitte sende es nicht noch einmal. Deine Eingaben stehen weiter im Formular. Wenn du sichergehen willst, schreib an {m}.','Noch nicht gesendet. Bitte schreib deine Bewertung in ein paar Worten.'],
+fr:['Pas encore envoyé. Le bouton sera de nouveau actif dans quelques secondes, et la saisie est conservée.','L’envoi est maintenant possible.','Impossible de confirmer pour l’instant si l’envoi nous est parvenu ; il est peut-être déjà arrivé. Merci de ne pas le renvoyer. La saisie reste dans le formulaire. Pour en avoir le cœur net, un e-mail à {m} suffit.','Pas encore envoyé. Merci d’écrire l’avis en quelques mots.'],
+es:['Aún no se ha enviado. El botón volverá a activarse en unos segundos y tus datos siguen aquí.','Ya puedes enviarlo.','Ahora mismo no podemos confirmar si nos ha llegado; es posible que sí. Por favor, no lo envíes otra vez. Tus datos siguen en el formulario. Si quieres asegurarte, escribe a {m}.','Aún no se ha enviado. Escribe tu opinión en unas pocas palabras.'],
+pt:['Ainda não foi enviado. O botão volta em alguns segundos e o que você preencheu continua aqui.','Agora você pode enviar.','No momento não conseguimos confirmar se chegou até nós; pode ter chegado. Por favor, não envie de novo. O que você preencheu continua no formulário. Para ter certeza, escreva para {m}.','Ainda não foi enviado. Escreva sua avaliação em algumas palavras.'],
+zh:['尚未发送。按钮几秒后恢复可用，你填写的内容仍然保留。','现在可以发送了。','目前无法确认我们是否已收到，可能已经收到。请不要重复发送。你填写的内容仍保留在表单中。如需确认，请写信至 {m}。','尚未发送。请用几个词写下你的评价。'],
+ja:['まだ送信されていません。数秒後にもう一度ボタンを押せます。入力内容はそのまま残っています。','送信できるようになりました。','届いたかどうかを現在確認できません。すでに届いている可能性があります。再送信はお控えください。入力内容はフォームに残っています。確認したい場合は {m} までご連絡ください。','まだ送信されていません。レビューをもう少し詳しくお書きください。'],
+ru:['Ещё не отправлено. Кнопка снова станет активной через несколько секунд, введённые данные сохранены.','Теперь можно отправить.','Сейчас мы не можем подтвердить, дошло ли сообщение; возможно, оно уже у нас. Пожалуйста, не отправляйте его повторно. Введённые данные остались в форме. Чтобы убедиться, напишите на {m}.','Ещё не отправлено. Напишите отзыв хотя бы в нескольких словах.'],
+fa:['هنوز ارسال نشده است. دکمه تا چند ثانیهٔ دیگر دوباره فعال می‌شود و نوشته‌ها سر جایشان می‌مانند.','اکنون می‌توانید ارسال کنید.','فعلاً نمی‌توانیم تأیید کنیم که به دست ما رسیده است یا نه؛ شاید رسیده باشد. لطفاً دوباره ارسال نکنید. نوشته‌ها در فرم باقی مانده‌اند. برای اطمینان به {m} بنویسید.','هنوز ارسال نشده است. لطفاً نظرتان را در چند کلمه بنویسید.'],
+ar:['لم يُرسَل بعد. سيعود الزر للعمل خلال ثوانٍ، وما كتبته محفوظ هنا.','يمكنك الإرسال الآن.','لا يمكننا الآن تأكيد ما إذا كان قد وصل إلينا، وربما وصل. يُرجى عدم إرساله مرة أخرى. ما كتبته ما زال في النموذج. للتأكد راسلنا على {m}.','لم يُرسَل بعد. اكتب رأيك في بضع كلمات من فضلك.']};
 var m=M[(document.documentElement.lang||'en').slice(0,2)]||M.en,ACIK=4000,SURE=25000,t0=performance.now(),mesgul=false,no='',son='';
 var bi=document.createElement('p');bi.className='ymsg bilgi';bi.hidden=true;bi.style.color='#f2c15f';er.parentNode.insertBefore(bi,er);
 bi.setAttribute('role','status');ok.setAttribute('role','status');er.setAttribute('role','alert');
@@ -36,9 +36,10 @@ if('yorum' in d&&d.yorum.split(/\s+/).length<2&&!/[\u3040-\u30ff\u3400-\u9fff\ua
 var oz=JSON.stringify(d);if(oz!==son){son=oz;no=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)}
 d.gonderim_no=no;d.kontrol='lampoff-insan-'+Math.round(gecen/1000);
 dugme(true,f.dataset.sending||'…');
-/* 25 sn cevap yoksa bekletme: istek ulaşmış da olabilir, bu yüzden "gönderilemedi" değil "doğrulayamadık" denir */
-var gec=false,kes=window.AbortController?new AbortController():null,sn=kes&&setTimeout(function(){gec=true;kes.abort()},SURE);
+/* "Gönderilemedi" yalnız kesin bilinince denir: servis açıkça reddetti ya da cihaz çevrimdışıydı. Zaman aşımı, kopan bağlantı
+   ve okunamayan yanıtta istek ulaşmış olabilir; "doğrulayamıyoruz" denir ve yeniden gönderme istenmez (Melis 28 Ara) */
+var kesin=navigator.onLine===false,kes=window.AbortController?new AbortController():null,sn=kes&&setTimeout(function(){kes.abort()},SURE);
 fetch(f.action,{signal:kes?kes.signal:undefined,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
-.then(function(r){return r.json().then(function(j){if(!r.ok||String(j&&j.success)!=='true')throw 0})})
+.then(function(r){return r.json().then(function(j){if(!r.ok||String(j&&j.success)!=='true'){kesin=true;throw 0}})})
 .then(basari)
-.catch(function(){if(gec)bilgi(m[2]);else goster(er)}).then(function(){clearTimeout(sn);dugme(false)})})})();
+.catch(function(){if(kesin)goster(er);else bilgi(m[2])}).then(function(){clearTimeout(sn);dugme(false)})})})();
