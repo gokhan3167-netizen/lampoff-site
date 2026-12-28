@@ -23,7 +23,8 @@
 .cue-hero .ctas{margin-top:22px}
 .cue .haber{scroll-margin-top:90px}
 .cue .yform [hidden]{display:none}
-.cue .yform input[type=email]{width:100%;max-width:460px;font-size:16px}
+.cue .yform input[type=email],.cue .yform select{width:100%;font-size:16px}
+.cue .yform .yrow{align-items:end}
 /* ana sayfadaki kart */
 .xcue{position:relative;isolation:isolate;overflow:hidden;background:#000;scroll-margin-top:70px}
 .xcuei{max-width:1240px;margin:0 auto;padding:clamp(72px,10vw,130px) 16px clamp(56px,7vw,88px)}
