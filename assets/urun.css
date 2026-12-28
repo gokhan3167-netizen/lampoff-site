@@ -19,6 +19,9 @@
 .urun .ugn{margin:0 0 clamp(48px,7vw,88px)}
 .urun #test{scroll-margin-top:90px}
 .urun #test .posta{margin-top:18px}
+.urun #test h3{margin:22px 0 0;font-size:19px;line-height:1.35}
+.urun .adim{margin:10px 0 0;padding-inline-start:1.4em;max-width:44em;line-height:1.6}
+.urun .adim li{margin:6px 0}.urun .adim li::marker{color:var(--ur);font-weight:700}
 .xurun{background:#000;padding:clamp(8px,2vw,24px) 0 clamp(56px,8vw,96px);scroll-margin-top:70px}
 .ukartlar{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .ukart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);gap:16px;overflow:hidden;border-radius:20px;height:430px;background:radial-gradient(80% 90% at 85% 20%,color-mix(in srgb,var(--ur) 26%,transparent),transparent 72%),#0d0f12}
