@@ -1,0 +1,20 @@
+{
+  // KURULMADI. Melis'in kararı olmadan deploy edilmez (bkz. BENIOKU.md).
+  "name": "lampoff-cue-onay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "send_email": [{ "name": "EMAIL" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "lampoff-cue-onay", "database_id": "KURULUMDA-YAZILIR" }],
+  "queues": { "consumers": [{ "queue": "cue-onay-olaylari", "max_retries": 3 }] },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": {
+    "MOD": "kapali",
+    "TEST_ALICILAR": "",
+    "ILET": "KURULUMDA-YAZILIR",
+    "GONDEREN": "cue@posta.lampofflighting.com",
+    "YANIT": "info@lampofflighting.com",
+    "GUNLUK_SINIR": "100"
+  }
+  // Gizli değer: OZET_ANAHTARI (wrangler secret put)
+}

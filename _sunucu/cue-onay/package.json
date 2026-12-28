@@ -1,0 +1,1 @@
+{ "name": "lampoff-cue-onay", "private": true, "type": "module", "scripts": { "test": "node --test" }, "dependencies": { "postal-mime": "^2.4.4" }, "devDependencies": { "wrangler": "^4.0.0" } }
