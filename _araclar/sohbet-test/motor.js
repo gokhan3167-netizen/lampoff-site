@@ -1,0 +1,2 @@
+const fs=require('fs'),M=require('/home/user/sohbet/assets/sohbet-motor.js');const m=d=>new M(x=>JSON.parse(fs.readFileSync(`/home/user/sohbet/assets/sohbet/${x}.json`)),d);
+(async()=>{for(const [d,q,o] of JSON.parse(fs.readFileSync(0))){const r=await m(d).yerel(q,o);console.log(`\n[${d}>${r.dil}] ${q}\n   ${r.metin.replace(/\n/g,'\n   ')}\n   ${r.bilinmiyor?'BİLİNMİYOR ':''}${r.kaynak.map(k=>k.u.slice(28)).join(' , ')}`)}})()
