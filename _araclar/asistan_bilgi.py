@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""LampOff AI sohbetinin bilgi kaynağı: sitenin kendi sayfalarından 11 dilde assets/sohbet/<dil>.json üretir.
-  python3 _araclar/sohbet_bilgi.py       (site metni her değiştiğinde yeniden çalıştır)
-Elle yazılmış ürün bilgisi yoktur; her kayıt bir sayfa ve bölüm adresi taşır."""
+"""LampOff Asistanı (yapay zeka değil): assets/asistan/<dil>.json = {m: hazır cevaplar, b: aranacak site bölümleri}
+  python3 _araclar/asistan_bilgi.py       (site metni ya da cevap şablonu değiştiğinde yeniden çalıştır)
+Cevaplar _araclar/asistan/<dil>.txt içinde, satır sırası anahtar.txt ile aynı. Ürün durumu değişince 11 dosya da güncellenir.
+Panelin sabit yazıları assets/asistan.js içindeki /*M*/ ... /*M*/ arasına yazılır."""
 import json, re
 from pathlib import Path
 from bs4 import BeautifulSoup as B
@@ -73,9 +74,13 @@ def uret(d):
         for e in ana(d, 'guide').find_all('section', id=True): ek('k-' + e['id'], 'guide', re.sub(r'^\d+ · ', '', yaz(e.h2)), blok(e), e['id'], 'kilavuz')
     return o
 if __name__ == '__main__':
-    (K / 'assets/sohbet').mkdir(exist_ok=True); ilk = None
+    (K / 'assets/asistan').mkdir(exist_ok=True); ilk = None; AN = (K / '_araclar/asistan/anahtar.txt').read_text().split(); UI = {}
     for d in DIL:
         o = uret(d); idl = [x['i'] for x in o if not x['i'].startswith(('k-', 'donustur'))]
         ilk = ilk or idl; assert idl == ilk, (d, set(ilk) ^ set(idl)); assert len(set(x['i'] for x in o)) == len(o)
         for x in o: assert (K / x['u'].split('#')[0]).exists(), x['u']
-        s = json.dumps(o, ensure_ascii=False, separators=(',', ':')); (K / f'assets/sohbet/{d}.json').write_text(s, 'utf-8'); print(d, len(o), len(s.encode()) // 1024, 'KB')
+        L = (K / f'_araclar/asistan/{d}.txt').read_text('utf-8').splitlines(); assert len(L) == len(AN) and all(L), d; m = dict(zip(AN, L))
+        for k in m: assert set(re.findall(r'\{\w\}', m[k])) == {'tarih': {'{p}'}, 'fiyatYok': {'{p}'}, 'testYok': {'{p}'}, 'bolum': {'{t}'}, 'ozApp': {'{t}'}, 'ozPro': {'{t}'}, 'ozYakin': {'{p}', '{t}'}}.get(k, set()), (d, k)
+        UI[d] = {k: m[k] for k in 'ad rozet not hi hata limit bGeri bUrunler sTarih sFiyat sMasa sPro sProIphone bHaber bKatil bIndir bPro'.split()}
+        s = json.dumps({'m': m, 'b': o}, ensure_ascii=False, separators=(',', ':')); (K / f'assets/asistan/{d}.json').write_text(s, 'utf-8'); print(d, len(o), len(s.encode()) // 1024, 'KB')
+    p = K / 'assets/asistan.js'; j = p.read_text('utf-8'); a, _, c = j.split('/*M*/'); p.write_text(a + '/*M*/' + json.dumps(UI, ensure_ascii=False, separators=(',', ':')) + '/*M*/' + c, 'utf-8')

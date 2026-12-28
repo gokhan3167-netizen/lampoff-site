@@ -1,0 +1,66 @@
+Bonjour ! 👋 Que veux-tu savoir sur LampOff ?
+Bonjour ! Comment puis-je t’aider ?
+Je suis l’assistant LampOff 🙂 Je ne suis pas une IA : je donne des réponses courtes, préparées à partir du site.
+Avec plaisir 🙂 Je suis là si tu as une autre question.
+Pas de souci 🙂 Écris-moi si besoin.
+Super ! Tu peux continuer ici.
+Je n’ai pas d’info là-dessus. Mais pour LampOff, je peux t’aider 🙂
+Je ne sais pas, et je ne veux pas t’induire en erreur. On demande à l’équipe ?
+Bien sûr 🙂 Laisse un message, nous te répondrons par e-mail.
+Quel produit t’intéresse ?
+On commence par lequel ?
+LampOff et LampOff Pro sont déjà disponibles. Remote est en test fermé ; Cue, Sound et Studio arrivent 🙂
+Avec LampOff, tu prépares ton plan de feux, ta liste de patch et ton rider sur ton téléphone. C’est gratuit 🙂
+Avec LampOff Pro, tu contrôles ETC Eos, grandMA2 et grandMA3 depuis ton téléphone. Il suffit d’être sur le même réseau.
+Envie d’essayer Remote ? Il est en test fermé sur Android. Tu peux postuler avec ton compte Google Play.
+Cue gérera tes cues son, vidéo et lumière dans une seule liste. Nous le développons pour Windows et macOS.
+Sound t’aidera à préparer ton plan son et à contrôler ta console depuis ton téléphone. Nous le développons pour Android et iPhone.
+Studio ouvrira ton projet LampOff sur ordinateur, dans une scène 3D réaliste. Nous le préparons pour Windows et macOS.
+Pas encore 🙂 Nous travaillons sur {p}. Veux-tu être prévenu à la sortie ?
+La date de sortie publique n’est pas encore fixée. Tu peux déjà postuler au test fermé sur Android 🙂
+Nous n’avons pas encore annoncé de prix pour {p}.
+LampOff est gratuit, sans pub ni compte 🙂 Pro est un abonnement facultatif.
+Google Play affiche le prix de Pro pour ton pays avant l’achat. Tu peux résilier à tout moment.
+Pro n’est pas encore sur iPhone ni iPad, seulement sur Android pour l’instant. LampOff gratuit est sur l’App Store.
+Un abonnement fonctionne sur 3 appareils au maximum. Sans internet, Pro reste actif 14 jours.
+Tu peux résilier dans Google Play, rubrique Abonnements. Pro reste actif jusqu’à la fin de la période payée.
+Pour grandMA3, il faut le plugin LampOff sur la console. L’installation est expliquée pas à pas 🙂
+Nous développons Remote pour ETC Eos, grandMA2, grandMA3, Hog 4, Titan et MagicQ. Le test continue et les fonctions varient selon la console.
+Remote pour iPhone est en préparation. Pour l’instant, le test fermé est sur Android.
+Il n’y a pas de test ouvert pour {p}. Veux-tu être prévenu à la sortie ? 🙂
+LampOff est gratuit aussi sur iPhone et iPad 🙂 Tu le trouveras sur l’App Store.
+Tu peux télécharger LampOff gratuitement sur Google Play ou l’App Store 🙂
+Pour l’ordinateur, nous préparons LampOff Studio. Veux-tu être prévenu à la sortie ?
+Après le premier lancement, pas besoin d’internet 🙂
+Tes projets restent uniquement sur ton téléphone ou ta tablette, sans compte. Tu peux enregistrer un fichier .loff comme sauvegarde.
+Ton plan passe vers grandMA3 et ETC Eos en MVR, et vers grandMA2 en XML. Pour te connecter à la console depuis ton téléphone, il y a Pro.
+Tu peux ouvrir des fichiers PDF, MVR, CSV et DXF. Le Convertisseur prépare les dessins SketchUp, OBJ et AutoCAD.
+La portée et la taille du faisceau sont calculées à partir du plan ; les lux sont parfois estimés. Vérifie toujours les charges de truss avec le tableau du fabricant.
+LampOff existe en 11 langues 🙂 Le français en fait partie.
+La version actuelle et les nouveautés sont réunies sur une page.
+Il y a un guide illustré, pour l’instant en turc et en anglais 🙂
+La partie « {t} » du guide peut t’aider. Elle est pour l’instant en anglais.
+Ton rider sort du plan en un seul PDF, avec le plan à l’échelle, le patch et la liste du matériel.
+Tes projets restent sur ton appareil. Ce que tu écris ici reste aussi dans ton navigateur.
+LampOff propose « {t} ». C’est ce que tu cherches ?
+LampOff Pro propose « {t} ». C’est ce que tu cherches ?
+Pour {p}, nous travaillons sur « {t} » 🙂
+On est allés un peu vite 🙂 Peux-tu redemander dans une minute ?
+Je n’ai pas pu charger la réponse. Tu peux réessayer dans un instant ?
+Me prévenir
+Participer
+Télécharger
+Voir les produits
+Voir
+Voir Pro
+Ouvrir le guide
+Ouvrir le Convertisseur
+Retour
+Combien ça coûte ?
+Quand est-ce que ça sort ?
+Avec quelles consoles ça marche ?
+Que fait Pro ?
+C’est disponible sur iPhone ?
+Assistant LampOff
+Réponses préparées, sans IA
+Ce que tu écris reste dans ton navigateur.

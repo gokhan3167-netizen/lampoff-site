@@ -1,0 +1,66 @@
+你好！👋 想了解 LampOff 的什么？
+你好！有什么可以帮你？
+我是 LampOff 助手 🙂 我不是 AI，只根据网站内容提供准备好的简短回答。
+不客气 🙂 还有问题随时问我。
+好的 🙂 需要时再找我。
+太好了！可以从这里继续。
+这个我不了解。不过关于 LampOff 的问题，我可以帮忙 🙂
+这个我不清楚，也不想误导你。要不要问问团队？
+当然 🙂 留下消息，我们会用邮件回复。
+你想了解哪款产品？
+先从哪一个开始？
+LampOff 和 LampOff Pro 现在就能用。Remote 正在封闭测试，Cue、Sound 和 Studio 还在路上 🙂
+用 LampOff 可以在手机上准备灯位图、配接表和 Rider，而且免费 🙂
+LampOff Pro 让你用手机控制 ETC Eos、grandMA2 和 grandMA3，只需在同一网络内。
+想试试 Remote 吗？它正在 Android 上封闭测试，可以用你的 Google Play 账号申请。
+Cue 将在一个列表里管理音响、视频和灯光 Cue。我们正在为 Windows 和 macOS 开发。
+Sound 将帮你准备音响方案，并用手机控制调音台。我们正在为 Android 和 iPhone 开发。
+Studio 将在电脑上以逼真的 3D 舞台打开 LampOff 项目。我们正在为 Windows 和 macOS 准备。
+还没有 🙂 我们正在开发 {p}。发布时要通知你吗？
+正式发布日期还没定。现在可以先申请 Android 封闭测试 🙂
+{p} 的价格还没有公布。
+LampOff 免费，没有广告，也不用注册账号 🙂 Pro 是可选订阅。
+购买前，Google Play 会显示你所在国家或地区的 Pro 价格。可以随时取消。
+Pro 还没有 iPhone 和 iPad 版，目前只支持 Android。免费的 LampOff 可在 App Store 下载。
+一份订阅最多可用于 3 台设备。没有网络时，Pro 也能继续使用 14 天。
+可以在 Google Play 的“订阅”里取消。Pro 会保留到已付费周期结束。
+grandMA3 需要在控台上运行 LampOff 插件。安装步骤我们都写好了 🙂
+Remote 正在为 ETC Eos、grandMA2、grandMA3、Hog 4、Titan 和 MagicQ 开发。测试仍在进行，功能因控台而异。
+Remote 的 iPhone 版正在准备中，目前封闭测试只在 Android 上进行。
+{p} 目前没有开放测试。发布时要通知你吗？🙂
+LampOff 在 iPhone 和 iPad 上同样免费 🙂 可以在 App Store 下载。
+LampOff 可以在 Google Play 或 App Store 免费下载 🙂
+电脑版 LampOff Studio 正在准备中。发布时要通知你吗？
+首次打开之后就不需要联网了 🙂
+项目只保存在你自己的手机或平板上，无需账号。可以另存 .loff 文件作为备份。
+灯位图可以用 MVR 导入 grandMA3 和 ETC Eos，用 XML 导入 grandMA2。想用手机直接连接控台，可以用 Pro。
+可以打开 PDF、MVR、CSV 和 DXF 文件。SketchUp、OBJ 和 AutoCAD 图纸可以先用转换器处理。
+投射距离和光斑大小根据灯位图计算，部分灯具的照度是估算值。Truss 载荷请务必对照厂家表格。
+LampOff 支持 11 种语言 🙂 中文也在其中。
+当前版本和新功能都在同一个页面里。
+我们有图文指南，目前提供土耳其语和英语版 🙂
+指南中的“{t}”一节可能有帮助，目前是英文版。
+Rider 直接由灯位图生成一个 PDF，包含按比例的灯位图、配接表和设备清单。
+项目保存在你的设备上。你在这里输入的内容也不会离开浏览器。
+LampOff 有“{t}”功能，是你想找的吗？
+LampOff Pro 有“{t}”功能，是你想找的吗？
+我们正在为 {p} 开发“{t}” 🙂
+有点太快了 🙂 一分钟后再问我好吗？
+刚才没能取到回答。过一会儿再试试好吗？
+通知我
+参加
+下载
+查看产品
+查看
+了解 Pro
+打开指南
+打开转换器
+返回
+多少钱？
+什么时候发布？
+支持哪些控台？
+Pro 有什么功能？
+iPhone 能用吗？
+LampOff 助手
+准备好的回答，不是 AI
+你输入的内容不会离开浏览器。
